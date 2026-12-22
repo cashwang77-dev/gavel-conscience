@@ -1,6 +1,6 @@
 // 劇本與流程
 const G0 = () => ({
-  case: 1, C: C0(), D: D0(), tri: { emp: 0, rea: 0, law: 0 }, act: 0, gut: {}, st: { emp: 0, rea: 0, law: 0, pub: 0, tired: 0 }, opened: {}, marks: [], scale: {},
+  case: 1, C: C0(), D: D0(), F: F0(), tri: { emp: 0, rea: 0, law: 0 }, act: 0, gut: {}, st: { emp: 0, rea: 0, law: 0, pub: 0, tired: 0 }, opened: {}, marks: [], scale: {},
   asked: [], obj: null, imp: null, log: [], ap59: null, zhou: 0, honest: null, pardonIdea: false,
   sent: null, reasons: [], appx: 'none', words: null, B: { opened: {}, marks: [], ap59: null, sent: null }
 });
@@ -59,6 +59,7 @@ const DOCS_B = [
 
 Object.assign(NAME, NAME2); Object.assign(CARDS, CARDS2); Object.assign(THINK, THINK2);
 Object.assign(NAME, NAME3); Object.assign(CARDS, CARDS3); Object.assign(THINK, THINK3);
+Object.assign(NAME, NAME4); Object.assign(CARDS, CARDS4); Object.assign(THINK, THINK4);
 
 // ── 面板：新聞 ──
 const GUT = [{ t: '不該處罰', v: 0 }, { t: '輕判、給緩刑', v: 18 }, { t: '3～5年', v: 48 }, { t: '5～10年', v: 90 }, { t: '10～20年', v: 180 }, { t: '無期徒刑以上', v: 999 }];
@@ -563,14 +564,15 @@ function revealFinal() {
 const CASES = {
   1: { t: '第一案｜最後的照顧', d: '八旬母親與臥床五十年的兒子。爭點：該不該酌減刑度？', acts: ACTS },
   2: { t: '第二案｜最後一班車', d: '年輕員警在列車上遭刺身亡，兩份精神鑑定結論不同。爭點：他要負多少責任？', acts: ACTS2 },
-  3: { t: '第三案｜同一份卷宗', d: '殺警案，被告自白過，卻一直喊冤。你要簽下死刑嗎？爭點：你有多確定？', acts: ACTS3 }
+  3: { t: '第三案｜同一份卷宗', d: '殺警案，被告自白過，卻一直喊冤。你要簽下死刑嗎？爭點：你有多確定？', acts: ACTS3 },
+  4: { t: '第四案｜九張票', d: '受暴三十多年的妻子，殺了熟睡的丈夫。你和六位素人一起評議。爭點：九個人，怎麼決定一個數字？', acts: ACTS4 }
 };
 const rec1 = () => { try { return JSON.parse(localStorage.getItem('hcxz_rec1') || 'null'); } catch (e) { return null; } };
 async function run(from) {
   const acts = CASES[G.case].acts;
   for (let i = from; i < acts.length; i++) {
     G.act = i; save();
-    await UI.card(acts[i].n, ['', '第一案　最後的照顧', '第二案　最後一班車', '第三案　同一份卷宗'][G.case]);
+    await UI.card(acts[i].n, CASES[G.case].t.replace('｜', '　'));
     await acts[i].f();
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
@@ -584,10 +586,10 @@ function title() {
   const cont = G.act > 0;
   UI.panel(`<div class="ttl"><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
     <p class="lead">如果你是法官，你會怎麼判？</p>
-    ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
+    ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
     <div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}</b><span>${c.d}</span></button>`).join('')}</div>
     <button class="lk" id="ab">關於本作</button>
-    <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張。</p></div>`, (p, done) => {
+    <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人。</p></div>`, (p, done) => {
     p.classList.add('tp');
     p.querySelectorAll('[data-case]').forEach(b => b.onclick = () => done({ from: 0, c: +b.dataset.case }));
     if (cont) p.querySelector('#c').onclick = () => done({ from: G.act });
@@ -603,12 +605,12 @@ function title() {
 function about() {
   UI.panel(`<div class="wrap"><h2>關於本作</h2>
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
-    <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」。玩過第一案，後面的案子會多一項跨案對照。</p>
+    <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>你是審判長王法官。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。評價看的是你的理由：證據是否支撐結論、前後標準是否一致、程序是否合法。</p>
     <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；遊戲中的宣判，以宣讀主文與蓋院印呈現。</p>
     <p class="note">人名皆為化名；法庭對話、筆錄與留言為改編，判決結果依公開判決與新聞。本作不構成法律意見。</p>
-    <p class="note">長照專線 1966｜家庭照顧者關懷專線 0800-507-272｜安心專線 1925（24小時）</p>
+    <p class="note">長照專線 1966｜家庭照顧者關懷專線 0800-507-272｜安心專線 1925（24小時）｜家暴與保護 113</p>
     <div class="bar"><span></span><button class="pri" id="go">返回</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done()).then(title);
 }
 

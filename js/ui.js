@@ -89,7 +89,7 @@ const UI = {};
 
   // 背景音樂：Gemini 生成的兩首純演奏曲，依場景交叉淡入淡出；第一次點擊後才能播放（瀏覽器規定）
   const TR = { court: 'audio/bgm_court.mp3', night: 'audio/bgm_night.mp3' };
-  const SCENE = { title: 'court', court: 'court', street: 'court', chambers: 'night', night: 'night', station: 'night', ktv: 'night' };
+  const SCENE = { title: 'court', court: 'court', street: 'court', chambers: 'night', night: 'night', station: 'night', ktv: 'night', room: 'night' };
   const tr = {}; let want = null, muted = false;
   try { muted = localStorage.getItem('hcxz_mute') === '1'; } catch (e) { }
   const node = k => {
