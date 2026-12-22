@@ -574,17 +574,26 @@ const CASES = {
   5: { t: '第五案｜五年', d: '一場夏夜派對起火，近五百人死傷，法律的上限只有五年。爭點：刑度裝不下的，該放在哪裡？', acts: ACTS5 }
 };
 const rec1 = () => { try { return JSON.parse(localStorage.getItem('hcxz_rec1') || 'null'); } catch (e) { return null; } };
+// 選單「回標題」：案件回到這一幕的開頭存好；故事與快審不動到案件存檔
+let snap = null;
+UI.where = () => {
+  if ($('#app').classList.contains('life')) return { t: '法官的日常・同一把尺', o: '這一段下次重來' };
+  if (!snap) return null;
+  const c = CASES[G.case], n = c.acts.length;
+  return { t: `${c.t}　${c.acts[G.act].n}（${G.act + 1}／${n}）`, r: (G.act + 1) / n, o: G.act ? '從這一幕接著玩' : '還在第一幕，下次重來' };
+};
+UI.leave = () => { if (snap) try { localStorage.setItem('hcxz1', snap); } catch (e) { } location.reload(); };
 async function run(from) {
   const acts = CASES[G.case].acts;
   await Stage.full(G.case); UI.logReset();
   for (let i = from; i < acts.length; i++) {
-    G.act = i; save();
-    await UI.card(acts[i].n, CASES[G.case].t.replace('｜', '　'));
+    G.act = i; save(); snap = JSON.stringify(G);
+    await UI.card(acts[i].n, `${CASES[G.case].t.replace('｜', '　')}　${i + 1}／${acts.length}`);
     await acts[i].f();
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
-  LIFE.finish(G);
+  LIFE.finish(G); snap = null;
   G = G0(); save(); UI.hud();
   if (LIFE.open()) await life(async () => { if (await lifeGate()) await LIFE.play(LIFE.G.read); });
   title();

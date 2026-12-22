@@ -33,12 +33,13 @@ const UI = {};
     nm.textContent = name || ''; log(name, text);
     opts.innerHTML = ''; tx.textContent = ''; LAW.hide(); dlg.classList.remove('next');
     if ('who' in o) Stage.focus(o.who);
-    let i = 0, done = false;
-    const fin = () => { done = true; clearInterval(t); tx.innerHTML = LAW.html(text); LAW.dlg(tx); dlg.classList.add('next'); };
+    let i = 0, done = false; dlg.setAttribute('aria-busy', 'true'); // 逐字顯示時先不報讀，整句好了再念
+    const fin = () => { done = true; clearInterval(t); dlg.removeAttribute('aria-busy'); tx.innerHTML = LAW.html(text); LAW.dlg(tx); dlg.classList.add('next'); };
     const t = setInterval(() => {
       i++; tx.textContent = text.slice(0, i);
       if (i >= text.length) fin();
     }, RM ? 1 : 24);
+    if (UI.fast) fin();
     adv = () => { if (!done) return fin(); adv = null; UI.sfx('tick'); res(); };
   });
 
@@ -139,9 +140,36 @@ const UI = {};
     if (document.hidden) { for (const k in tr) tr[k].a.pause(); ac.suspend(); } else { ac.resume(); apply(); }
   });
   const mb = $('#mute');
+  UI.sound = () => { mb.click(); return !muted; }; UI.sound.on = () => !muted;
   const paint = () => { mb.textContent = muted ? '🔇' : '🎵'; mb.setAttribute('aria-label', muted ? '開啟音樂' : '關閉音樂'); mb.classList.toggle('off', muted); };
   mb.onclick = e => { e.stopPropagation(); muted = !muted; try { localStorage.setItem('hcxz_mute', muted ? '1' : '0'); } catch (x) { } paint(); apply(); };
   paint();
+
+  // 選單：進度、音樂、字級、文字速度、回標題
+  const conf = k => { try { return localStorage.getItem('hcxz_' + k) === '1'; } catch (e) { return false; } };
+  const keep = (k, v) => { try { localStorage.setItem('hcxz_' + k, v ? '1' : '0'); } catch (e) { } };
+  let big = conf('big'); UI.fast = conf('fast');
+  document.documentElement.classList.toggle('big', big);
+  const mn = document.createElement('div'); mn.id = 'menu'; mn.setAttribute('role', 'dialog'); mn.setAttribute('aria-label', '選單'); $('#app').append(mn);
+  const close = () => { mn.classList.remove('on'); $('#menubtn').focus({ preventScroll: true }); };
+  const draw = () => {
+    const w = UI.where?.();
+    mn.innerHTML = `<div class="in"><h2>選單</h2>${w ? `<p>${w.t}</p>${w.r ? `<div class="pg"><i style="width:${Math.round(w.r * 100)}%"></i></div>` : ''}` : ''}
+      <button type="button" data-m="snd">音樂<b>${UI.sound.on() ? '開' : '關'}</b></button>
+      <button type="button" data-m="big">文字大小<b>${big ? '大' : '標準'}</b></button>
+      <button type="button" data-m="fast">文字出現方式<b>${UI.fast ? '整句' : '逐字'}</b></button>
+      ${w ? `<button type="button" data-m="out">回標題<b>${w.o}</b></button>` : ''}
+      <button type="button" class="pri" data-m="x">繼續</button></div>`;
+  };
+  mn.addEventListener('click', e => {
+    e.stopPropagation(); const m = e.target.closest('[data-m]')?.dataset.m;
+    if (m === 'x' || e.target === mn) return close();
+    if (m === 'out') return UI.leave();
+    if (m === 'snd') UI.sound(); else if (m === 'big') { keep('big', big = !big); document.documentElement.classList.toggle('big', big); } else if (m === 'fast') keep('fast', UI.fast = !UI.fast); else return;
+    draw(); mn.querySelector(`[data-m=${m}]`).focus({ preventScroll: true });
+  });
+  addEventListener('keydown', e => { if (mn.classList.contains('on')) { if (e.key === 'Escape') close(); e.stopPropagation(); } }, true);
+  $('#menubtn').onclick = e => { e.stopPropagation(); LAW.hide(); draw(); mn.classList.add('on'); mn.querySelector('.pri').focus({ preventScroll: true }); };
 }
 
 const fmt = s => {

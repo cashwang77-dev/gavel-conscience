@@ -129,11 +129,12 @@ Stage.boot = async () => {
   // 只載標題圖就進標題，其餘在背景載入；開庭前用 Stage.full(案號) 等這一案的場景與基本表情，其他表情邊玩邊補
   const im = await ART.get('bg_title');
   window.__imgs = im ? [['bg_title', im]] : [];
-  new Phaser.Game({
+  const game = new Phaser.Game({
     type: Phaser.AUTO, parent: 'stage', width: 960, height: 540, backgroundColor: '#000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [MainScene], banner: false
   });
+  new ResizeObserver(() => { if (game.scale?.canvas) game.scale.refresh(); }).observe($('#stage')); // 版面改變（橫放、轉向）時畫面跟著調整
   await Stage.ready;
   Promise.all(ART.list.map(([k]) => Stage.fetch(k))).then(() => { Stage.done = true; UI.bgm(); });
 };
