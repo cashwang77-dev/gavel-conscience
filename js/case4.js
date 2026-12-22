@@ -489,7 +489,7 @@ function revealF() {
       <li>沒有適用第59條。法院承認，客觀上足以讓人同情；但前一晚沒有肢體暴力，被害人已熟睡、沒有立即危險，也已有暫時保護令、社工與警察多次提議庇護。減輕後最低5年，不算過重。</li>
       <li>長期受暴、婚姻中的處境、子女的原諒、被害人兄妹的意見，都寫進了量刑理由。</li>
       <li>依新聞報導，審判長在宣判後表示，國民法官提出的一些想法，是職業法官沒有想到的。也有婦女團體批評，審理沒有充分採用家暴的專業意見，呼籲引入專家證人。</li>
-      <li>宣判後，法院在8月裁定可以繳交20萬元保證金停止羈押。之後是否上訴，我們在判決系統與新聞中沒有查到資料。</li></ul></div>
+      <li>宣判後，法院在8月裁定可以繳交20萬元保證金停止羈押。依2023年10月的新聞報導，她放棄上訴、入監服刑，檢方也沒有上訴，成為第一件定讞的國民法官判決。</li></ul></div>
     <div class="ana"><h3>你這位審判長</h3><ul class="cks">${n.join('')}</ul></div>
     <div class="ana"><h3>情、理、法，你放下了誰？</h3><div class="tri mini">${['emp', 'rea', 'law'].map(k => `<div class="tc t-${k}"><b>${K[k]}</b><p>${T[k] ? '放下了' : '還抱著'}</p></div>`).join('')}</div></div>${cross}
     <div class="ana pers"><div>${radar()}</div><div><h3>你是：${P[0]}</h3><p>${P[1]}</p></div></div>
@@ -499,6 +499,7 @@ function revealF() {
       <li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0030320" target="_blank" rel="noopener">全國法規資料庫：國民法官法</a>（評議順序與計票，第81至83條）</li>
       <li><a href="https://www.cna.com.tw/news/asoc/202307210308.aspx" target="_blank" rel="noopener">中央社：宣判報導</a></li>
       <li><a href="https://www.twreporter.org/a/taiwan-citizen-judge-first-sentence" target="_blank" rel="noopener">報導者：首案審理全紀錄</a></li>
+      <li><a href="https://tw.news.yahoo.com/%E9%A6%96%E8%B5%B7%E5%9C%8B%E6%B0%91%E6%B3%95%E5%AE%98%E5%88%A4%E6%B1%BA%E5%AE%9A%E8%AE%9E-%E6%96%B0%E5%8C%97%E6%AE%BA%E5%A4%AB%E6%A1%88%E5%88%A47%E5%B9%B42%E6%9C%88%E5%A4%96%E7%95%8C%E8%81%B2%E6%8F%B4-%E5%A5%B9%E6%94%BE%E6%A3%84%E4%B8%8A%E8%A8%B4%E5%9D%90%E7%89%A2%E5%8E%BB-104818577.html" target="_blank" rel="noopener">Yahoo新聞：首件國民法官判決定讞</a></li>
       <li><a href="https://news.pts.org.tw/article/647428" target="_blank" rel="noopener">公視新聞網</a>、<a href="https://www.thenewslens.com/article/184231" target="_blank" rel="noopener">關鍵評論網</a></li></ul>
       <p class="note">真實的評議內容依法保密，沒有人知道他們說了什麼、投了幾票。本作的六位國民法官、發言、票數與每個人的數字，全部是虛構。人名為化名，法庭對話與留言為改編。刑度投票簡化了真實的討論過程。本作不構成法律意見。</p>
       <p class="note">如果你或身邊的人正在受到家庭暴力：113 保護專線（24小時）｜有立即危險請打 110｜安心專線 1925</p></div>
