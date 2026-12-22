@@ -111,10 +111,21 @@ const ART = { list: [] };
   const PIC = /^((zhou|chen|pros|def|defA|carer|fam|defB|defC|mom|docA|docB|defD|defE|famD|docF|defF|dau|wmom|defG|vic|dad|j[1-6])_[nsa]|bg_(court|chambers|night|street|title|station|ktv|room|care|stage))$/;
   ART.list = ART.list.filter(([k]) => !k.startsWith('fg_'));
   const img = (src, ok, bad) => { const i = new Image(), t = setTimeout(() => { i.onload = i.onerror = null; bad(); }, 10000); i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); bad(); }; i.src = src; }; // 單張圖逾 10 秒改用備用圖，避免整個遊戲卡在載入
-  let live = 0; const wait = [], slot = () => live < 10 ? (live++, Promise.resolve()) : new Promise(r => wait.push(r)), free = () => { const n = wait.shift(); n ? n() : live--; }; // 一次最多抓 10 張，避免排隊中的圖被誤判逾時
-  ART.load = () => Promise.all(ART.list.map(([k, svg]) => slot().then(() => new Promise(r => {
-    const fb = () => img(svg, i => r([k, i]), () => r(null));
-    const u = 'img/' + k.replace('docF', 'docB').replace(/^(j\d)_.$/, '$1') + '.webp', ok = i => r([k, i]);
-    PIC.test(k) ? img(u, ok, () => img(u + '?r', ok, fb)) : fb(); // 失敗先重試一次
-  })).finally(free))).then(a => a.filter(Boolean));
+  // 依需要載入：ART.get(圖名) 只抓一次；first=true 會插到隊伍前面。一次最多抓 10 張，避免排隊中的圖被誤判逾時
+  const got = {}, wait = []; let live = 0;
+  const pump = () => { while (live < 10 && wait.length) { live++; wait.shift().run(); } };
+  const pull = (k, svg, r) => {
+    const fb = () => img(svg, r, () => r(null)), u = 'img/' + k.replace('docF', 'docB').replace(/^(j\d)_.$/, '$1') + '.webp';
+    PIC.test(k) ? img(u, r, () => img(u + '?r', r, fb)) : fb(); // 失敗先重試一次
+  };
+  ART.get = (k, first) => {
+    const at = wait.findIndex(x => x.k === k);
+    if (first && at > 0) wait.unshift(wait.splice(at, 1)[0]);
+    if (!got[k]) {
+      const svg = ART.list.find(x => x[0] === k)?.[1];
+      got[k] = svg ? new Promise(r => { wait[first ? 'unshift' : 'push']({ k, run: () => pull(k, svg, im => { live--; r(im); pump(); }) }); }) : Promise.resolve(null);
+      pump();
+    }
+    return got[k];
+  };
 }

@@ -576,6 +576,7 @@ const CASES = {
 const rec1 = () => { try { return JSON.parse(localStorage.getItem('hcxz_rec1') || 'null'); } catch (e) { return null; } };
 async function run(from) {
   const acts = CASES[G.case].acts;
+  await Stage.full(G.case); UI.logReset();
   for (let i = from; i < acts.length; i++) {
     G.act = i; save();
     await UI.card(acts[i].n, CASES[G.case].t.replace('｜', '　'));
@@ -588,16 +589,16 @@ async function run(from) {
   if (LIFE.open()) await life(async () => { if (await lifeGate()) await LIFE.play(LIFE.G.read); });
   title();
 }
-async function life(f) { $('#app').classList.add('life'); try { await f(); } finally { $('#app').classList.remove('life'); } }
+async function life(f) { await Stage.full(0); UI.logReset(); $('#app').classList.add('life'); try { await f(); } finally { $('#app').classList.remove('life'); } }
 
 function title() {
   Stage.bg('title');
   $('#dlg').classList.add('hide');
-  const cont = G.act > 0;
+  const cont = G.act > 0, dn = LIFE.G.done;
   UI.panel(`<div class="ttl"><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
     <p class="lead">如果你是法官，你會怎麼判？</p>
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
-    <div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}</b><span>${c.d}</span></button>`).join('')}</div>
+    <div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
     <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿各案的故事。每判完一案，解開一章。'}</span></button>
       <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button></div>
     <button class="lk" id="ab">關於本作</button>
@@ -629,10 +630,12 @@ async function extra(x) {
 const WARN = { 1: '照顧者殺人、長期照顧的壓力', 2: '員警殉職、精神疾病', 3: '員警殉職、死刑、刑求主張', 4: '家庭暴力、伴侶間的殺人', 5: '火災、多人傷亡、失去子女' };
 const HELP = { 1: '長照專線 1966｜家庭照顧者關懷專線 0800-507-272', 2: '犯罪被害人保護協會 0800-005-850', 3: '犯罪被害人保護協會 0800-005-850', 4: '保護專線 113（24小時）｜立即危險請撥 110', 5: '犯罪被害人保護協會 0800-005-850' };
 function notice(c) {
+  Stage.ahead(c);
   return UI.panel(`<div class="wrap"><p class="kick">開庭之前</p><h2>這個故事，改編自真實案件。</h2>
     <p>案件裡的每一個人，都有還在生活的家人。逝去的人不是劇情，被告的家人也沒有犯錯。</p>
     <p>遊戲中的人名是化名，對話、心情與留言都是虛構。請不要搜尋、公開或打擾任何一方的當事人與家屬。</p>
     <p><b>內容提醒：</b>${WARN[c]}。你可以隨時關掉，下次再繼續。</p>
+    ${G.act > 0 ? `<p class="ovr"><b>注意：</b>第${'　一二三四五'[G.case]}案還沒判完（停在「${CASES[G.case].acts[G.act].n}」）。現在開始${G.case === c ? '，會從頭來過' : '新的一案，那邊的進度就會清掉'}。想接著玩，請按「先不要」，再按標題的「繼續」。</p>` : ''}
     <p class="note">${HELP[c]}｜安心專線 1925（24小時）</p>
     <div class="bar"><button id="no">先不要</button><button class="pri" id="go">我了解，開始</button></div></div>`, (p, done) => {
     p.querySelector('#go').onclick = () => done(true);

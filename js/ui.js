@@ -11,9 +11,26 @@ const UI = {};
     if ((e.key === 'Enter' || e.key === ' ') && adv && !opts.children.length) { e.preventDefault(); go(); }
   });
 
+  // 回看：留下最近的對話，點太快也找得回來
+  const LOG = [], log = (n, t) => { if (t) { LOG.push([n, t]); if (LOG.length > 80) LOG.shift(); } };
+  UI.logReset = () => { LOG.length = 0; };
+  const bk = document.createElement('div'); bk.id = 'back'; bk.setAttribute('role', 'dialog'); bk.setAttribute('aria-label', '回看對話');
+  bk.innerHTML = '<div class="in"><h2>回看對話</h2><div class="ls"></div><button class="pri" type="button">關閉</button></div>';
+  $('#app').append(bk);
+  const shut = () => { bk.classList.remove('on'); $('#logbtn').focus({ preventScroll: true }); };
+  bk.addEventListener('click', e => { e.stopPropagation(); if (e.target === bk) shut(); });
+  bk.querySelector('button').onclick = shut;
+  addEventListener('keydown', e => { if (bk.classList.contains('on')) { if (e.key === 'Escape') shut(); if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); shut(); } } }, true);
+  $('#logbtn').onclick = e => {
+    e.stopPropagation(); LAW.hide();
+    const ls = bk.querySelector('.ls'); ls.textContent = LOG.length ? '' : '還沒有對話。';
+    for (const [n, t] of LOG) { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = n || ''; if (n) p.append(b); p.append(t); ls.append(p); }
+    bk.classList.add('on'); ls.scrollTop = ls.scrollHeight; bk.querySelector('button').focus({ preventScroll: true });
+  };
+
   UI.say = (name, text, o = {}) => new Promise(res => {
     dlg.classList.toggle('inner', !!o.inner);
-    nm.textContent = name || '';
+    nm.textContent = name || ''; log(name, text);
     opts.innerHTML = ''; tx.textContent = ''; LAW.hide(); dlg.classList.remove('next');
     if ('who' in o) Stage.focus(o.who);
     let i = 0, done = false;
@@ -28,12 +45,12 @@ const UI = {};
   UI.choice = (text, list, o = {}) => new Promise(res => {
     adv = null;
     dlg.classList.toggle('inner', !!o.inner);
-    nm.textContent = o.name || ''; tx.innerHTML = LAW.html(text || ''); LAW.dlg(tx); dlg.classList.remove('next');
+    log(o.name, text); nm.textContent = o.name || ''; tx.innerHTML = LAW.html(text || ''); LAW.dlg(tx); dlg.classList.remove('next');
     opts.innerHTML = '';
     for (const it of list) {
       const b = document.createElement('button');
       b.textContent = it.t; b.disabled = !!it.dis;
-      b.onclick = e => { e.stopPropagation(); opts.innerHTML = ''; UI.sfx('tick'); res(it); };
+      b.onclick = e => { e.stopPropagation(); opts.innerHTML = ''; UI.sfx('tick'); log('你選擇', it.t); res(it); };
       opts.append(b);
     }
     dlg.scrollTop = 0;
@@ -101,6 +118,7 @@ const UI = {};
   };
   const apply = () => {
     if (!ac) return;
+    if (!Stage.done || document.hidden) return; // 圖片優先，載完才抓音樂
     if (want && !muted) node(want);
     for (const k in tr) {
       const on = k === want && !muted, t = tr[k], now = ac.currentTime;
@@ -115,6 +133,11 @@ const UI = {};
     removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock);
   };
   addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+  // 切到別的分頁或 App 就停音樂，回來再接著播
+  document.addEventListener('visibilitychange', () => {
+    if (!ac) return;
+    if (document.hidden) { for (const k in tr) tr[k].a.pause(); ac.suspend(); } else { ac.resume(); apply(); }
+  });
   const mb = $('#mute');
   const paint = () => { mb.textContent = muted ? '🔇' : '🎵'; mb.setAttribute('aria-label', muted ? '開啟音樂' : '關閉音樂'); mb.classList.toggle('off', muted); };
   mb.onclick = e => { e.stopPropagation(); muted = !muted; try { localStorage.setItem('hcxz_mute', muted ? '1' : '0'); } catch (x) { } paint(); apply(); };

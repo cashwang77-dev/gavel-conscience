@@ -14,9 +14,12 @@ const Stage = {
       if (old) sc.tweens.add({ targets: old, alpha: 0, duration: this.d(400), onComplete: () => old.destroy() });
       this[k] = null;
     }
-    this.clear();
+    this.clear(); this.now = name;
     const add = (key, depth, prop) => {
-      if (!sc.textures.exists(key)) return;
+      if (!sc.textures.exists(key)) { // 圖還在路上：到了再補上
+        if (prop === 'bgI') Stage.fetch(key, true).then(() => { if (this.now === name && !this.bgI && sc.textures.exists(key)) { add(key, depth, prop); if (name === 'street') this.drift(); } });
+        return;
+      }
       const im = sc.add.image(480, 270, key).setDisplaySize(960, 540).setDepth(depth).setAlpha(0);
       sc.tweens.add({ targets: im, alpha: 1, duration: this.d(450) });
       this[prop] = im;
@@ -36,7 +39,7 @@ const Stage = {
     const key = id + '_' + ex, cur = this.slots[slot];
     if (cur && cur.id === id) {
       if (cur.ex !== ex) {
-        cur.img.setTexture(key); cur.ex = ex;
+        cur.ex = ex; this.put(cur, key);
         sc.tweens.add({ targets: cur.img, scale: { from: 1.05, to: 1 }, duration: this.d(220), ease: 'Back.easeOut' });
       }
       return;
@@ -45,7 +48,13 @@ const Stage = {
     const x = this.X[slot], from = x + (x < 480 ? -60 : x > 480 ? 60 : 0);
     const img = sc.add.image(from, 540, key).setOrigin(.5, 1).setDepth(5).setAlpha(0);
     sc.tweens.add({ targets: img, x, alpha: 1, duration: this.d(380), ease: 'Cubic.easeOut' });
-    this.slots[slot] = { id, ex, img };
+    this.put(this.slots[slot] = { id, ex, img }, key);
+  },
+  put(cur, key) {
+    if (this.sc.textures.exists(key)) return cur.img.setTexture(key).setVisible(true);
+    const base = cur.id + '_n'; // 這個表情還沒到：先用基本表情頂著
+    if (this.sc.textures.exists(base)) cur.img.setTexture(base); else if (cur.img.texture.key === '__MISSING') cur.img.setVisible(false);
+    this.fetch(key, true).then(() => { if (cur.img.active && cur.id + '_' + cur.ex === key && this.sc.textures.exists(key)) cur.img.setTexture(key).setVisible(true); });
   },
   hide(slot) {
     const cur = this.slots[slot]; if (!cur) return;
@@ -106,12 +115,36 @@ class MainScene extends Phaser.Scene {
   }
 }
 
+// 每一案用到的人物與場景；新增案件要在這裡補一行（漏了也不會壞，只是圖會晚一點出現）
+const NEED = {
+  0: 'chen zhou wmom bg_chambers bg_court bg_street bg_care',
+  1: 'zhou chen pros defA defB def carer fam bg_street bg_chambers bg_court bg_night',
+  2: 'zhou chen pros defC def mom docA docB bg_street bg_chambers bg_court bg_night bg_station',
+  3: 'zhou chen pros defD defE def famD fam docF bg_street bg_chambers bg_court bg_night bg_ktv',
+  4: 'zhou chen pros defF def dau j1 j2 j3 j4 j5 j6 bg_street bg_chambers bg_court bg_night bg_room',
+  5: 'zhou chen pros defG def vic dad bg_street bg_chambers bg_court bg_night bg_care bg_stage'
+};
+Stage.fetch = (k, first) => ART.get(k, first).then(im => { if (im && !Stage.sc.textures.exists(k)) Stage.sc.textures.addImage(k, im); });
 Stage.boot = async () => {
-  window.__imgs = await ART.load();
+  // 只載標題圖就進標題，其餘在背景載入；開庭前用 Stage.full(案號) 等這一案的場景與基本表情，其他表情邊玩邊補
+  const im = await ART.get('bg_title');
+  window.__imgs = im ? [['bg_title', im]] : [];
   new Phaser.Game({
     type: Phaser.AUTO, parent: 'stage', width: 960, height: 540, backgroundColor: '#000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [MainScene], banner: false
   });
-  return Stage.ready;
+  await Stage.ready;
+  Promise.all(ART.list.map(([k]) => Stage.fetch(k))).then(() => { Stage.done = true; UI.bgm(); });
+};
+Stage.keys = (c, all) => { const a = NEED[c].split(' '), p = a.filter(k => !k.startsWith('bg_')); return [...a.filter(k => k.startsWith('bg_')), ...p.map(k => k + '_n'), ...(all ? p.flatMap(k => [k + '_s', k + '_a']) : [])]; };
+Stage.ahead = c => { for (const k of Stage.keys(c, true).reverse()) ART.get(k, true); }; // 選了案子就先抓那一案
+Stage.full = async c => {
+  const ks = Stage.keys(c).filter(k => !Stage.sc.textures.exists(k)); if (!ks.length) return;
+  Stage.ahead(c);
+  const d = document.createElement('div'); d.id = 'load';
+  d.innerHTML = '<div>卷宗準備中……<i><b></b></i></div>'; $('#app').append(d);
+  let n = 0;
+  await Promise.all(ks.map(k => Stage.fetch(k, true).then(() => { d.querySelector('b').style.width = Math.round(++n / ks.length * 100) + '%'; })));
+  d.remove();
 };
