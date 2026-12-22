@@ -110,7 +110,7 @@ const ART = { list: [] };
   // 2026-12 改版：角色與背景改用 Gemini 繪製的插畫（img/*.webp），SVG 只當載入失敗時的備援
   const PIC = /^((zhou|chen|pros|def|defA|carer|fam|defB|defC|mom|docA|docB|defD|defE|famD|docF)_[nsa]|bg_(court|chambers|night|street|title|station|ktv))$/;
   ART.list = ART.list.filter(([k]) => !k.startsWith('fg_'));
-  const img = (src, ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; };
+  const img = (src, ok, bad) => { const i = new Image(), t = setTimeout(() => { i.onload = i.onerror = null; bad(); }, 10000); i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); bad(); }; i.src = src; }; // 單張圖逾 10 秒改用備用圖，避免整個遊戲卡在載入
   ART.load = () => Promise.all(ART.list.map(([k, svg]) => new Promise(r => {
     const fb = () => img(svg, i => r([k, i]), () => r(null));
     PIC.test(k) ? img('img/' + k.replace('docF', 'docB') + '.webp', i => r([k, i]), fb) : fb();
