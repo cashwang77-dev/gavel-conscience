@@ -1,6 +1,6 @@
 // 劇本與流程
 const G0 = () => ({
-  case: 1, C: C0(), D: D0(), F: F0(), tri: { emp: 0, rea: 0, law: 0 }, act: 0, gut: {}, st: { emp: 0, rea: 0, law: 0, pub: 0, tired: 0 }, opened: {}, marks: [], scale: {},
+  case: 1, C: C0(), D: D0(), F: F0(), H: H0(), tri: { emp: 0, rea: 0, law: 0 }, act: 0, gut: {}, st: { emp: 0, rea: 0, law: 0, pub: 0, tired: 0 }, opened: {}, marks: [], scale: {},
   asked: [], obj: null, imp: null, log: [], ap59: null, zhou: 0, honest: null, pardonIdea: false,
   sent: null, reasons: [], appx: 'none', words: null, B: { opened: {}, marks: [], ap59: null, sent: null }
 });
@@ -60,6 +60,7 @@ const DOCS_B = [
 Object.assign(NAME, NAME2); Object.assign(CARDS, CARDS2); Object.assign(THINK, THINK2);
 Object.assign(NAME, NAME3); Object.assign(CARDS, CARDS3); Object.assign(THINK, THINK3);
 Object.assign(NAME, NAME4); Object.assign(CARDS, CARDS4); Object.assign(THINK, THINK4);
+Object.assign(NAME, NAME5); Object.assign(CARDS, CARDS5); Object.assign(THINK, THINK5);
 
 // ── 面板：新聞 ──
 const GUT = [{ t: '不該處罰', v: 0 }, { t: '輕判、給緩刑', v: 18 }, { t: '3～5年', v: 48 }, { t: '5～10年', v: 90 }, { t: '10～20年', v: 180 }, { t: '無期徒刑以上', v: 999 }];
@@ -569,7 +570,8 @@ const CASES = {
   1: { t: '第一案｜最後的照顧', d: '高齡母親與臥床五十年的兒子。爭點：該不該酌減刑度？', acts: ACTS },
   2: { t: '第二案｜最後一班車', d: '一名員警在列車上執勤時殉職，兩份精神鑑定結論不同。爭點：他要負多少責任？', acts: ACTS2 },
   3: { t: '第三案｜同一份卷宗', d: '員警殉職案，被告自白過，卻一直喊冤。你要簽下死刑嗎？爭點：你有多確定？', acts: ACTS3 },
-  4: { t: '第四案｜九張票', d: '受暴三十多年的妻子，奪走了丈夫的生命。你和六位素人一起評議。爭點：九個人，怎麼決定一個數字？', acts: ACTS4 }
+  4: { t: '第四案｜九張票', d: '受暴三十多年的妻子，奪走了丈夫的生命。你和六位素人一起評議。爭點：九個人，怎麼決定一個數字？', acts: ACTS4 },
+  5: { t: '第五案｜五年', d: '一場夏夜派對起火，近五百人死傷，法律的上限只有五年。爭點：刑度裝不下的，該放在哪裡？', acts: ACTS5 }
 };
 const rec1 = () => { try { return JSON.parse(localStorage.getItem('hcxz_rec1') || 'null'); } catch (e) { return null; } };
 async function run(from) {
@@ -594,12 +596,12 @@ function title() {
   const cont = G.act > 0;
   UI.panel(`<div class="ttl"><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
     <p class="lead">如果你是法官，你會怎麼判？</p>
-    ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
+    ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
     <div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}</b><span>${c.d}</span></button>`).join('')}</div>
-    <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿四案的故事。每判完一案，解開一章。'}</span></button>
+    <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿各案的故事。每判完一案，解開一章。'}</span></button>
       <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button></div>
     <button class="lk" id="ab">關於本作</button>
-    <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人。</p></div>`, (p, done) => {
+    <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
     p.classList.add('tp');
     p.querySelectorAll('[data-case]').forEach(b => b.onclick = () => done({ from: 0, c: +b.dataset.case }));
     if (cont) p.querySelector('#c').onclick = () => done({ from: G.act });
@@ -624,8 +626,8 @@ async function extra(x) {
   title();
 }
 // 開場前的提醒：每一案都對應真實的人
-const WARN = { 1: '照顧者殺人、長期照顧的壓力', 2: '員警殉職、精神疾病', 3: '員警殉職、死刑、刑求主張', 4: '家庭暴力、伴侶間的殺人' };
-const HELP = { 1: '長照專線 1966｜家庭照顧者關懷專線 0800-507-272', 2: '犯罪被害人保護協會 0800-005-850', 3: '犯罪被害人保護協會 0800-005-850', 4: '保護專線 113（24小時）｜立即危險請撥 110' };
+const WARN = { 1: '照顧者殺人、長期照顧的壓力', 2: '員警殉職、精神疾病', 3: '員警殉職、死刑、刑求主張', 4: '家庭暴力、伴侶間的殺人', 5: '火災、多人傷亡、失去子女' };
+const HELP = { 1: '長照專線 1966｜家庭照顧者關懷專線 0800-507-272', 2: '犯罪被害人保護協會 0800-005-850', 3: '犯罪被害人保護協會 0800-005-850', 4: '保護專線 113（24小時）｜立即危險請撥 110', 5: '犯罪被害人保護協會 0800-005-850' };
 function notice(c) {
   return UI.panel(`<div class="wrap"><p class="kick">開庭之前</p><h2>這個故事，改編自真實案件。</h2>
     <p>案件裡的每一個人，都有還在生活的家人。逝去的人不是劇情，被告的家人也沒有犯錯。</p>
@@ -640,7 +642,7 @@ function notice(c) {
 function about() {
   UI.panel(`<div class="wrap"><h2>關於本作</h2>
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
-    <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」。玩過第一案，後面的案子會多一項跨案對照。</p>
+    <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」，第五案談「法律的上限不夠用時，怎麼判」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。這兩個部分的人物與案件全部是虛構的。</p>
     <p>你是審判長王法官。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。評價看的是你的理由：證據是否支撐結論、前後標準是否一致、程序是否合法。</p>

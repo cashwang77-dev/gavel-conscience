@@ -263,6 +263,18 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 #app.life #hud{visibility:hidden}
 #app.life #panel{background:#0c0f13d9}
 .dh{padding-right:0}@media(max-width:1000px){.dh{padding-right:92px}}
+
+/* 第五案：骨牌、名冊、五年之內 */
+.dmn{position:relative;height:150px;margin:18px auto 6px;max-width:560px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 84px 0 20px;border-bottom:3px solid #56607a}
+.dmn i{width:24px;height:104px;border-radius:4px;background:linear-gradient(#f3ecd9,#cfc5a8);color:#22211e;font-style:normal;text-align:center;padding-top:8px;transform-origin:100% 100%;transition:transform .32s cubic-bezier(.5,0,.9,.6),opacity .3s}
+.dmn i.fall{transform:rotate(58deg)}.dmn i.gone{opacity:.14;transform:translateY(-34px)}
+.dmn em{position:absolute;right:14px;bottom:0;width:44px;height:44px;border-radius:50% 50% 6px 6px;background:#262b33;transition:background .5s,box-shadow .5s}.dmn.lit em{background:#d98a3a;box-shadow:0 0 34px #d98a3a99}
+.lnk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.lnk .it b{color:var(--gold);margin-right:6px}#s2[hidden]{display:none}
+.rs .opt{display:block;width:100%;margin:6px 0}
+#lamps{display:block;width:100%;height:auto;background:#0b0e13;border-radius:10px;margin:14px 0}
+.lim{position:relative;height:26px}.lim i{position:absolute;left:1.6%;top:0;width:2px;height:22px;background:var(--red);opacity:0;transition:opacity .4s}.lim span{position:absolute;left:calc(1.6% + 8px);font-size:13px;color:#f08a98;opacity:0;transition:opacity .4s}.lim.hit i,.lim.hit span{opacity:1}
+.capt{position:relative;height:34px;border:2px solid #56607a;border-right:6px solid var(--red);border-radius:6px;overflow:hidden;margin:18px 0 6px;background:#14181e}.capt i{display:block;height:100%;background:linear-gradient(90deg,#3d6fd1,var(--gold));transition:width .15s}.capt b{position:absolute;right:10px;top:4px;color:#fff}.capt.full{animation:popF .4s}
+@media(max-width:640px){.lnk{grid-template-columns:1fr}.dmn{padding:0 66px 0 6px;height:130px}.dmn i{width:20px;height:88px}}
 #app .lw.kn{border-bottom-color:#e0b66a66}.lw.kn .lq{opacity:.4}
+#panel h1,#panel h2,#panel .kick,#panel .lead{text-shadow:0 1px 3px #000,0 0 10px #000c}#panel .lead{color:#dfe4ec}
 .law .ez{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed #3a4a68;color:#f1e3c2;font-size:15px;line-height:1.7}
-#app .lw.kn{border-bottom-color:#e0b66a66}.lw.kn .lq{opacity:.4}
