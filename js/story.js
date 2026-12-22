@@ -581,8 +581,12 @@ async function run(from) {
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
-  G = G0(); save(); UI.hud(); title();
+  LIFE.finish(G);
+  G = G0(); save(); UI.hud();
+  if (LIFE.open()) await life(async () => { if (await lifeGate()) await LIFE.play(LIFE.G.read); });
+  title();
 }
+async function life(f) { $('#app').classList.add('life'); try { await f(); } finally { $('#app').classList.remove('life'); } }
 
 function title() {
   Stage.bg('title');
@@ -592,19 +596,32 @@ function title() {
     <p class="lead">如果你是法官，你會怎麼判？</p>
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
     <div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}</b><span>${c.d}</span></button>`).join('')}</div>
+    <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿四案的故事。每判完一案，解開一章。'}</span></button>
+      <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button></div>
     <button class="lk" id="ab">關於本作</button>
     <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人。</p></div>`, (p, done) => {
     p.classList.add('tp');
     p.querySelectorAll('[data-case]').forEach(b => b.onclick = () => done({ from: 0, c: +b.dataset.case }));
     if (cont) p.querySelector('#c').onclick = () => done({ from: G.act });
+    p.querySelector('#lf').onclick = () => done({ x: 'life' });
+    p.querySelector('#du').onclick = () => done({ x: 'duty' });
     p.querySelector('#ab').onclick = () => done(null);
   }).then(v => {
     $('#panel').classList.remove('tp');
     if (!v) return about();
+    if (v.x) return extra(v.x);
     $('#dlg').classList.remove('hide');
     if (v.c) return notice(v.c).then(ok => { if (!ok) return title(); G = G0(); G.case = v.c; UI.hud(); run(0); });
     UI.hud(); run(v.from);
   });
+}
+// 故事線與快審：玩完回標題，不動到進行中的案件存檔
+async function extra(x) {
+  await life(async () => {
+    if (x === 'duty') { Stage.bg('court'); return duty(false); }
+    const i = await lifeMenu(); if (i >= 0) await LIFE.play(i);
+  });
+  title();
 }
 // 開場前的提醒：每一案都對應真實的人
 const WARN = { 1: '照顧者殺人、長期照顧的壓力', 2: '員警殉職、精神疾病', 3: '員警殉職、死刑、刑求主張', 4: '家庭暴力、伴侶間的殺人' };
@@ -624,6 +641,7 @@ function about() {
   UI.panel(`<div class="wrap"><h2>關於本作</h2>
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
     <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」。玩過第一案，後面的案子會多一項跨案對照。</p>
+    <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。這兩個部分的人物與案件全部是虛構的。</p>
     <p>你是審判長王法官。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。評價看的是你的理由：證據是否支撐結論、前後標準是否一致、程序是否合法。</p>
     <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；遊戲中的宣判，以宣讀主文與蓋院印呈現。</p>
