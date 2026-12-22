@@ -1,5 +1,5 @@
 // 法律小辭典：自動把對話、卷宗、面板裡的法律名詞加上底線與「?」，點一下看白話解釋；
-// 每個名詞第一次在對話出現時，會自動跳出提示。右上角 📖 可隨時翻閱全部名詞。
+// 不自動跳出、不打斷節奏：只在第一次遇到名詞時提示一次「可以點」，點過的名詞問號會變淡。右上角 📖 可隨時翻閱全部名詞。
 const LAW = (() => {
   const D = [
     // [關鍵字（第一個為標題）, 白話解釋]
@@ -62,19 +62,18 @@ const LAW = (() => {
   D.forEach(([ks, t], i) => ks.forEach(k => map.set(k, { i, title: ks[0], t })));
   const keys = [...map.keys()].sort((a, b) => b.length - a.length);
   const re = new RegExp(keys.map(k => k.replace(/[.*+?^${}()|[\]\\§]/g, '\\$&')).join('|'), 'g');
-  const seen = new Set();
+  const seen = new Set(); let hint = !localStorage.getItem('hcxz_law');
   try { JSON.parse(localStorage.getItem('hcxz_law') || '[]').forEach(i => seen.add(i)); } catch (e) { }
   const remember = i => { seen.add(i); try { localStorage.setItem('hcxz_law', JSON.stringify([...seen])); } catch (e) { } };
 
   // 彈出說明
   const tip = document.createElement('div'); tip.id = 'lawtip'; tip.setAttribute('role', 'tooltip');
   document.body.append(tip);
-  let tm;
-  const hide = () => { tip.classList.remove('on'); clearTimeout(tm); };
-  const show = (k, el, auto) => {
+  const hide = () => { tip.classList.remove('on'); };
+  const show = (k, el) => {
     const e = map.get(k); if (!e) return;
-    remember(e.i);
-    tip.innerHTML = `<b>📖 ${e.title}${k !== e.title ? `<small>（${k}）</small>` : ''}</b><p>${e.t}</p>${auto ? '<em>第一次出現的法律名詞・點有底線的字可以再看一次</em>' : ''}`;
+    remember(e.i); document.querySelectorAll('.lw').forEach(x => map.get(x.dataset.k)?.i === e.i && x.classList.add('kn'));
+    tip.innerHTML = `<b>📖 ${e.title}${k !== e.title ? `<small>（${k}）</small>` : ''}</b><p>${e.t}</p>`;
     const r = el.getBoundingClientRect(), w = Math.min(340, innerWidth - 16);
     tip.style.width = w + 'px';
     tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
@@ -82,28 +81,33 @@ const LAW = (() => {
     const h = tip.offsetHeight;
     const y = (el.closest('#dlg') || el).getBoundingClientRect().top; // 對話框內：整個移到框外，不蓋住說話者名字
     tip.style.top = (y - h - 10 > 8 ? y - h - 10 : r.bottom + 10) + 'px';
-    clearTimeout(tm); if (auto) tm = setTimeout(hide, 9000);
   };
   const INTER = '.mk,.cd,label,button,a,input,select';
   addEventListener('click', ev => {
     const lw = ev.target.closest?.('.lw');
-    if (!lw) return hide();
+    if (!lw) {
+      // 說明開著時點對話框：只關說明，不推進劇情
+      if (tip.classList.contains('on') && ev.target.closest?.('#dlg') && !ev.target.closest('button')) ev.stopPropagation();
+      return hide();
+    }
     // 在可點選的卷宗/卡片裡，只有「?」會開說明，點文字本身照常標記證據
     if (lw.parentElement.closest(INTER) && !ev.target.classList.contains('lq')) return hide();
     ev.preventDefault(); ev.stopPropagation(); show(lw.dataset.k, lw);
   }, true);
-  addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') hide(); if (e.key === 'Enter' && e.target.classList?.contains('lw')) { e.preventDefault(); e.stopPropagation(); show(e.target.dataset.k, e.target); } }, true);
+  addEventListener('scroll', e => { if (e.target !== tip) hide(); }, true);
 
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const span = k => `<span class="lw" data-k="${k}" tabindex="0">${k}<sup class="lq" aria-label="名詞解釋">?</sup></span>`;
+  const span = k => `<span class="lw${seen.has(map.get(k).i) ? ' kn' : ''}" data-k="${k}" tabindex="0">${k}<sup class="lq" aria-label="名詞解釋">?</sup></span>`;
 
   // 純文字 → 加上名詞標記的 HTML（對話框用）
   const html = text => esc(text).replace(re, (m, off, str) => /法槌之下.?$/.test(str.slice(Math.max(0, off - 6), off)) ? m : span(m));
-  // 對話框：打字結束後呼叫；第一次出現的名詞自動提示
+  // 對話框：打字結束後呼叫；整個遊戲只提示一次「有底線的字可以點」
   const dlg = tx => {
     hide();
-    const first = [...tx.querySelectorAll('.lw')].find(el => !seen.has(map.get(el.dataset.k).i));
-    if (first) setTimeout(() => first.isConnected && show(first.dataset.k, first, true), 250);
+    if (!hint || !tx.querySelector('.lw')) return;
+    hint = false; try { localStorage.setItem('hcxz_law', JSON.stringify([...seen])); } catch (e) { }
+    UI.toast('有底線的字可以點，會用白話解釋。不點也不影響劇情。', 'inner');
   };
   // 面板：把已存在的 DOM 文字節點加上標記
   const SKIP = 'script,style,button,a,input,select,textarea,h1,.seal,.lw,#lawbook .nolw';
