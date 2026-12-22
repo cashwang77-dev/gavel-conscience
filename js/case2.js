@@ -218,7 +218,7 @@ const ACTS2 = [
   } },
   { n: '第七幕　心證', async f() {
     Stage.bg('night');
-    await nar('你把證據卡一張一張攤在桌上。');
+    await nar('兩份鑑定報告，並排放著。你把證據卡排在它們中間。');
     const v = await scalePanel(G.C.marks, G.C, '本案最大的爭點：行為的那一刻，被告還能不能分辨自己在做違法的事、能不能控制自己？逐張決定每張卡的方向與份量。沒有標準答案。', {
       law: '刑法第19條：不能辨識其行為違法，或欠缺控制能力者，不罰（第1項）；上述能力顯著減低者，得減輕其刑（第2項）。',
       l: '能力受損', r: '能力仍在', L: '偏向能力受損', R: '偏向能力仍在', a: '受損', b: '仍在',
@@ -231,7 +231,7 @@ const ACTS2 = [
   { n: '第八幕　合議庭', async f() {
     Stage.bg('chambers');
     const C = G.C, W = { marks: C.marks, concede: '「你說得對，這一點我沒有把握。」' };
-    await nar('評議室。三位法官，一張桌子。判決由多數決定。');
+    await nar('評議室的門關上了。這一次，沒有人先開口。');
     G.zhou = 0;
     Stage.show('R', 'chen');
     if (C.lv === 2) {
@@ -254,7 +254,7 @@ const ACTS2 = [
       await nar(`表決：你的看法以 ${G.zhou >= 3 ? '3 比 0' : '2 比 1'} 成為合議結論。`);
     } else if (C.lv === 2) {
       await nar('表決：咪法官支持你，棒法官反對。你的看法以 2 比 1 成為合議結論。');
-      await sp('L', 'zhou', 'a', '我保留我的意見。但結論，就照多數。');
+      await sp('L', 'zhou', 'a', '我還是不同意。不過評議就是這樣，我會一起簽名。');
     } else {
       await nar('表決：兩位陪席都不同意。你的看法，以 1 比 2 落敗。');
       await sp('L', 'zhou', 'n', '合議結論：能力顯著減低。王法官，這次你是少數。');
@@ -316,16 +316,16 @@ const ACTS2 = [
       ...(r.ap === 'policy' ? ['本院亦盼相關機關健全司法精神醫療與社區照護，使病者得治、眾人得安。'] : r.ap === 'police' ? ['本院亦盼主管機關正視第一線員警執勤之風險，補足人力與裝備。'] : [])], '○○<br>地方法院', '理　由（節錄）');
     Stage.bg('court');
     Stage.show('L', 'mom', 's'); Stage.show('R', 'def'); Stage.show('C', 'defC', 'n');
-    await nar('宣判庭。全場起立。');
+    await nar('宣判這天，旁聽席坐滿了穿制服的人。');
     Stage.zoom('C');
     await UI.say('審判長（王法官）', `主文：${main.replace('羅○○', '被告').replace('扣案之刀械沒收。', '')}`, { who: null });
     Stage.flash(); UI.sfx('thud'); Stage.zoom(null);
     if (C.lv === 2) { Stage.shake(); await sp('L', 'mom', 'a', '無罪？……那我兒子，是怎麼死的？'); }
     else await sp('L', 'mom', 's', '……');
-    const w = await pick('宣判後，你要對她說一句話嗎？', [
+    const w = await pick('她還坐在原位，看著你。你要說什麼？', [
       { t: '「不罰，或減刑，都不代表您的兒子不重要。」', fx: { emp: 2 } },
       { t: '「判決理由很長。請您一定要看完。」', fx: { law: 1, emp: 1 } },
-      { t: '（什麼都不說。法官只說判決。）', fx: { law: 1 } }]);
+      { t: '（向她微微點頭，離開法庭。）', fx: { law: 1 } }]);
     logS('words', '宣判後：' + w.t);
     await sp('C', 'defC', 'n', '……結束了嗎？可以下車了嗎？');
     await nar('退庭。');
@@ -346,7 +346,7 @@ function revealC() {
   const C = G.C, m = resM(C), notes = [], L = C.lean || 0;
   if (C.want === 2 && L < -1) notes.push('你的天平偏向「能力仍在」，結論卻是不能辨識——理由和結論之間有落差，檢察官一定會上訴。');
   else if (C.want === 0 && L > 1) notes.push('你的天平偏向「能力受損」，結論卻是完全責任能力——是證據說服了你，還是被害人的身分？');
-  else notes.push('你的天平和結論沒有明顯矛盾。這是說理的基本功。');
+  else notes.push('你採信的證據，撐得住你對責任能力的結論。');
   if (!C.opened.eva || !C.opened.evb) notes.push('兩份鑑定你沒有全部讀完。取捨鑑定卻沒有交代理由，是判決被撤銷的常見原因。');
   if (C.dissent) notes.push('你在評議中是少數。評議簿會留下你的不同意見，但判決書只會有多數的結論。');
   if (C.lv === 1 && !C.sent.red.includes('19')) notes.push('你認定能力顯著減低，卻沒有減輕。§19第2項是「得」減輕，你有裁量權，但必須寫明為什麼不減。');
