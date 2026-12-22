@@ -314,3 +314,10 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 .bar button{min-height:44px}
 /* 標題與橫放：背景鋪滿，不留一塊浮在中間 */
 @media(orientation:landscape) and (max-height:500px){#app:has(#panel.tp) #stage canvas{width:100%!important;height:100%!important;margin:0!important;object-fit:cover}}
+/* 結案圖卡 */
+.shr{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start;margin:14px 0}
+.shr .im{aspect-ratio:4/5;background:#171a1e;border-radius:10px;overflow:hidden}.shr .im img{display:block;width:100%;height:100%;opacity:0;-webkit-touch-callout:default}.shr .im.on img{opacity:1;animation:shin .6s}
+@keyframes shin{from{opacity:0;transform:translateY(14px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.shr .ac{display:flex;flex-direction:column;gap:10px}.shr .ac p{margin:0}.shr [hidden]{display:none}.shr .sw{display:flex;align-items:center;gap:8px;min-height:44px}.shr .sw input{width:20px;height:20px}
+@media(max-width:640px){.shr{grid-template-columns:1fr}.shr .im{width:min(100%,300px);margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.shr .im.on img{animation:none}}

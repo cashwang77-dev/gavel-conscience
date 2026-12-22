@@ -393,5 +393,5 @@ function revealH() {
       <li>司法院：刑法過失犯罪修法說明（2019年）</li></ul>
       <p class="note">本作依新聞與公開資料改編，沒有讀到判決書全文；修法前的條文，是依新聞所載的刑度整理。人物、對話、留言、骨牌與名冊的呈現都是虛構或簡化，不是真實當事人的發言。本作不構成法律意見。</p>
       <p class="note">如果這個故事讓你想起不好的經驗：安心專線 1925（24小時）｜犯罪被害人保護協會 0800-005-850</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">回到標題</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
 }

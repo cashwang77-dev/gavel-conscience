@@ -502,5 +502,5 @@ function revealF() {
       <li>公視新聞網、關鍵評論網</li></ul>
       <p class="note">真實的評議內容依法保密，沒有人知道他們說了什麼、投了幾票。本作的六位國民法官、發言、票數與每個人的數字，全部是虛構。人名為化名，法庭對話與留言為改編。刑度投票簡化了真實的討論過程。本作不構成法律意見。</p>
       <p class="note">如果你或身邊的人正在受到家庭暴力：113 保護專線（24小時）｜有立即危險請打 110｜安心專線 1925</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">回到標題</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
 }

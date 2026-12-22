@@ -405,5 +405,5 @@ function revealC2() {
       <li><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0000001&flno=87" target="_blank" rel="noopener">全國法規資料庫：刑法第87條</a></li></ul>
       <p class="note">人名皆為化名；法庭對話、鑑定人證詞、家屬陳述、筆錄與留言均為改編，不是真實當事人的發言。兩份鑑定原本出現在不同審級，本作合併呈現。三個審級均依判決書全文整理；交保金額的後續變動，依新聞報導。當天的時刻取自判決書，另有簡化。本作不構成法律意見。</p>
       <p class="note">需要有人聽你說：安心專線 1925（24小時）｜生命線 1995｜犯罪被害人保護協會 0800-005-850</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">回到標題</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
 }

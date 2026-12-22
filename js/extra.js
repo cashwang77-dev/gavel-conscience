@@ -233,7 +233,7 @@ function endPanel(F) {
   return UI.panel(`<div class="wrap fin"><p class="kick">法官的日常　完</p><h2>${T[0]}</h2><p class="lead">${T[1]}</p>
     <div class="fates">${W.map((w, i) => `<div class="ft" style="animation-delay:${.4 + i * .7}s"><b>${w[0]}</b><p>${w[1]}</p></div>`).join('')}</div>
     <p class="note">這條故事線的人物與案件全部是虛構的。不同的選擇，會走到不同的後來。</p>
-    <div class="bar"><span></span><button class="pri" id="go">回到標題</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
 }
 
 // ════ 同一把尺：簡易庭值日 ════

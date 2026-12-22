@@ -598,5 +598,5 @@ function revealD() {
       <li><a href="https://www.president.gov.tw/PORTALS/0/BULLETINS/PAPER/PDF/7179-46.PDF" target="_blank" rel="noopener">總統府公報：刑事訴訟法第420條修正</a></li>
       <li><a href="https://www.judicial.gov.tw/tw/cp-1454-924642-0c111-1.html" target="_blank" rel="noopener">司法院：112年憲判字第14號（法官迴避）</a></li></ul>
       <p class="note">人名皆為化名；對話、證詞、電話、留言、三位法官與調查經過皆為改編，不代表當年承辦法官的想法或作為。再審判決依判決書關鍵段落整理；法院認定被告遭刑求，但無法查證是哪一位警察所為。監察院部分依調查報告公布版整理；刑事補償依新聞報導，未讀裁定全文。本作不構成法律意見。</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">回到標題</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
 }

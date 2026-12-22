@@ -562,7 +562,7 @@ function revealFinal() {
       <li>蕃新聞：特赦證明書送達、判決字號</li></ul>
       <p class="note">人名皆為化名；法庭對話、筆錄與留言為改編，判決結果依公開資料。本作不構成法律意見。</p>
       <p class="note">如果你也是照顧者，覺得撐不下去：長照專線 1966｜家庭照顧者關懷專線 0800-507-272｜安心專線 1925（24小時）</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">回到標題</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
 }
 
 // ── 主流程 ──
@@ -593,6 +593,7 @@ async function run(from) {
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
+  try { await CARD.show(G); } catch (e) { console.error(e); } // 圖卡出錯也不能擋住結案
   LIFE.finish(G); snap = null;
   G = G0(); save(); UI.hud();
   if (LIFE.open()) await life(async () => { if (await lifeGate()) await LIFE.play(LIFE.G.read); });
