@@ -1,0 +1,131 @@
+// 介面：對話、選項、面板、提示、心境量表、音效
+const $ = s => document.querySelector(s);
+const UI = {};
+{
+  const dlg = $('#dlg'), nm = $('#nm'), tx = $('#tx'), opts = $('#opts');
+  let adv = null;
+  const go = () => { if (adv) adv(); };
+  dlg.addEventListener('click', go);
+  addEventListener('keydown', e => {
+    if ($('#panel').classList.contains('on')) return;
+    if ((e.key === 'Enter' || e.key === ' ') && adv && !opts.children.length) { e.preventDefault(); go(); }
+  });
+
+  UI.say = (name, text, o = {}) => new Promise(res => {
+    dlg.classList.toggle('inner', !!o.inner);
+    nm.textContent = name || '';
+    opts.innerHTML = ''; tx.textContent = ''; LAW.hide(); dlg.classList.remove('next');
+    if ('who' in o) Stage.focus(o.who);
+    let i = 0, done = false;
+    const fin = () => { done = true; clearInterval(t); tx.innerHTML = LAW.html(text); LAW.dlg(tx); dlg.classList.add('next'); };
+    const t = setInterval(() => {
+      i++; tx.textContent = text.slice(0, i);
+      if (i >= text.length) fin();
+    }, RM ? 1 : 24);
+    adv = () => { if (!done) return fin(); adv = null; UI.sfx('tick'); res(); };
+  });
+
+  UI.choice = (text, list, o = {}) => new Promise(res => {
+    adv = null;
+    dlg.classList.toggle('inner', !!o.inner);
+    nm.textContent = o.name || ''; tx.innerHTML = LAW.html(text || ''); LAW.dlg(tx); dlg.classList.remove('next');
+    opts.innerHTML = '';
+    for (const it of list) {
+      const b = document.createElement('button');
+      b.textContent = it.t; b.disabled = !!it.dis;
+      b.onclick = e => { e.stopPropagation(); opts.innerHTML = ''; UI.sfx('tick'); res(it); };
+      opts.append(b);
+    }
+    dlg.scrollTop = 0;
+  });
+
+  UI.panel = (html, mount) => new Promise(res => {
+    const p = $('#panel'); LAW.hide();
+    p.innerHTML = html; p.classList.add('on'); p.scrollTop = 0;
+    mount(p, v => { p.classList.remove('on'); p.innerHTML = ''; res(v); });
+  });
+
+  UI.card = (t, s) => new Promise(res => {
+    const c = $('#chap');
+    c.innerHTML = `<div><small>${s}</small><b>${t}</b></div>`;
+    c.classList.add('on'); UI.sfx('thud');
+    setTimeout(() => { c.classList.remove('on'); res(); }, RM ? 900 : 1900);
+  });
+
+  UI.toast = (t, cls = '') => {
+    const d = document.createElement('div');
+    d.className = 'toast ' + cls; d.textContent = t;
+    $('#toasts').append(d);
+    setTimeout(() => d.remove(), cls === 'inner' ? 4200 : 2400);
+  };
+
+  const LB = { emp: '情', rea: '理', law: '法', pub: '輿論', tired: '疲憊' };
+  UI.LB = LB;
+  UI.hud = () => {
+    $('#hud').innerHTML = Object.keys(LB).map(k =>
+      `<span class="m m-${k}">${LB[k]}<i><b style="width:${Math.min(100, G.st[k] * 14)}%"></b></i></span>`).join('');
+  };
+  UI.st = fx => {
+    if (!fx) return;
+    for (const k in fx) {
+      G.st[k] = Math.max(0, G.st[k] + fx[k]);
+      UI.toast(`${LB[k]} ${fx[k] > 0 ? '+' : ''}${fx[k]}`, 'st-' + k);
+    }
+    UI.hud();
+  };
+
+  let ac;
+  UI.sfx = k => {
+    try {
+      ac = ac || new AudioContext();
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      const p = { tick: [520, .03, .04], mark: [880, .06, .08], thud: [70, .25, .5], stamp: [110, .4, .35], beat: [58, .35, .16], shot: [150, .3, .22] }[k];
+      o.frequency.setValueAtTime(p[0], t);
+      if (k !== 'tick' && k !== 'mark') o.frequency.exponentialRampToValueAtTime(40, t + p[2]);
+      g.gain.setValueAtTime(p[1], t); g.gain.exponentialRampToValueAtTime(.001, t + p[2]);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + p[2]);
+    } catch (e) { }
+  };
+
+  // 背景音樂：Gemini 生成的兩首純演奏曲，依場景交叉淡入淡出；第一次點擊後才能播放（瀏覽器規定）
+  const TR = { court: 'audio/bgm_court.mp3', night: 'audio/bgm_night.mp3' };
+  const SCENE = { title: 'court', court: 'court', street: 'court', chambers: 'night', night: 'night', station: 'night', ktv: 'night' };
+  const tr = {}; let want = null, muted = false;
+  try { muted = localStorage.getItem('hcxz_mute') === '1'; } catch (e) { }
+  const node = k => {
+    if (tr[k]) return tr[k];
+    const a = new Audio(TR[k]); a.loop = true; a.preload = 'auto';
+    const g = ac.createGain(); g.gain.value = 0;
+    ac.createMediaElementSource(a).connect(g).connect(ac.destination);
+    return (tr[k] = { a, g });
+  };
+  const apply = () => {
+    if (!ac) return;
+    if (want && !muted) node(want);
+    for (const k in tr) {
+      const on = k === want && !muted, t = tr[k], now = ac.currentTime;
+      t.g.gain.cancelScheduledValues(now); t.g.gain.setTargetAtTime(on ? .32 : 0, now, RM ? .05 : .8);
+      if (on) t.a.play().catch(() => { });
+      else setTimeout(() => { if (!(k === want && !muted)) t.a.pause(); }, 3000);
+    }
+  };
+  UI.bgm = scene => { want = SCENE[scene] || want; apply(); };
+  const unlock = () => {
+    try { ac = ac || new AudioContext(); ac.resume(); apply(); } catch (e) { }
+    removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock);
+  };
+  addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+  const mb = $('#mute');
+  const paint = () => { mb.textContent = muted ? '🔇' : '🎵'; mb.setAttribute('aria-label', muted ? '開啟音樂' : '關閉音樂'); mb.classList.toggle('off', muted); };
+  mb.onclick = e => { e.stopPropagation(); muted = !muted; try { localStorage.setItem('hcxz_mute', muted ? '1' : '0'); } catch (x) { } paint(); apply(); };
+  paint();
+}
+
+const fmt = s => {
+  if (!s) return '';
+  if (s.type === 'death') return '死刑';
+  if (s.type === 'life') return '無期徒刑';
+  const y = Math.floor(s.m / 12), mo = Math.round(s.m % 12);
+  return '有期徒刑' + (y ? y + '年' : '') + (mo ? mo + '月' : '');
+};
+const fmtM = m => m >= 999 ? '無期徒刑以上' : m === 0 ? '不處罰' : (Math.floor(m / 12) ? Math.floor(m / 12) + '年' : '') + (m % 12 ? Math.round(m % 12) + '月' : '');
