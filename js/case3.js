@@ -580,7 +580,7 @@ function revealD() {
       <li>法官能不能審自己判過的案子？2023年憲法法庭112年憲判字第14號判決指出：參與過原確定判決的法官，在刑事再審時應自行迴避。這條規則在2016年還沒有寫進刑事訴訟法。</li>
       <li>他被關押的時間，媒體報導為 5,231 天。2018年，法院裁定給予刑事補償。</li>
       <li>殉職員警的家屬表示尊重判決、希望查明真相，也指出：國家對冤案受害人有補償，被害人家屬的權益卻缺乏保障。</li></ul></div>
-    <div class="ana"><h3>你的判斷分析</h3><ul class="cks">${n.join('')}</ul></div>
+    <div class="ana"><h3>回頭看你自己</h3><ul class="cks">${n.join('')}</ul></div>
     <div class="ana"><h3>情、理、法，你放下了誰？</h3><div class="tri mini">${['emp', 'rea', 'law'].map(k => `<div class="tc t-${k}"><b>${K[k]}</b><p>放下 ${T[k]} 次</p></div>`).join('')}</div>
       <p>${top[1] ? `你最常放下的是「${K[top[0]]}」。` : ''}沒有一個選項能三個都抱住。法官的壓力，不是不知道答案，而是知道每個答案都有代價，還是得簽名。</p></div>${cross}
     <div class="ana pers"><div>${radar()}</div><div><h3>你是：${P[0]}</h3><p>${P[1]}</p></div></div>

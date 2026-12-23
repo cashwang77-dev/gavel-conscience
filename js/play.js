@@ -1,4 +1,4 @@
-// 主角的名字、開庭只能問三題、證據能不能看、當面說給他們聽、五分鐘版、結案後的一題、十年後的信。只放定義，執行時才用到 UI／Stage
+// 主角的名字、開庭只能問三題、證據能不能看、當面說給他們聽、五分鐘版、十年後的信。只放定義，執行時才用到 UI／Stage
 // ── 主角的名字：劇本一律寫「王法官」，顯示前才換成玩家取的姓 ──
 const ME = {
   s: '王', n: '', set: false,
@@ -68,8 +68,8 @@ const PLAY = {
       <p class="q">判決的時候，可以用它嗎？</p><div class="two"><button class="pri" data-g="1">可以用</button><button class="pri" data-g="0">不可以用</button></div></div>`,
       (p, done) => p.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { UI.sfx('tick'); done(+b.dataset.g); }));
     const hit = g !== E.no;
-    const b = await this.hand(E, a, `<p class="kick">證據能不能看　3／3</p><h2>${E.no ? '不可以用' : '可以用'}</h2><p class="lead">${hit ? '你判斷對了。' : '規則和你想的不一樣。'}</p><div class="cst tinT"><b>為什麼</b>${E.w}</div>
-      <p>${E.no ? '所以法律說：當作沒看過。' : '所以它會留在卷宗裡，你也忘不掉。'}現在再問你一次：${E.q}</p>`, '就放在這裡');
+    const b = await this.hand(E, a, `<p class="kick">證據能不能看　3／3</p><h2>法律說：${E.no ? '不可以用' : '可以用'}</h2><p class="lead">${hit ? '法律的答案，和你一樣。' : '法律的答案，和你不一樣。你不一定要覺得它有道理。'}</p>
+      <p>${E.no ? '法律要你當作沒看過。可是你看過了。' : '它會留在卷宗裡，你也忘不掉。'}現在再問你一次：${E.q}</p><details class="why"><summary>規則為什麼這樣定？</summary><div class="cst tinT">${E.w}</div></details>`, '就放在這裡');
     const d = Math.abs(a - b); G.evd = { d, no: E.no }; logS('evd', `${E.h}：看過之後，你的手移動了 ${d} 格。`);
     if (E.no) await inn(d ? `規則說當作沒看過。我的手，移動了 ${d} 格。` : '我的手沒有動。可是，我怎麼知道它真的沒有影響我？');
     else await inn(d ? `它是合法的證據。可是讓我移動 ${d} 格的，是證據，還是難受？` : '我的手沒有動。那幾頁，我還是忘不掉。');
@@ -121,51 +121,29 @@ const PLAY = {
     }
   },
   async tell() {
-    const D = this.TL[G.case]?.(); if (!D) return;
-    const H = ['判決的結論', '為什麼這樣判', '判決回答不了的事'], SEE = [[4, 3, 5], [10, 9, 10], [12, 12, 12]];
+    const D = this.TL[G.case]?.()[1]; if (!D) return;
+    const SEE = [3, 9, 10], i = 1; // 只說「為什麼這樣判」：民眾最想聽、法官最難說白的一句
     const OB = [['有人低頭查手機：「所以，是什麼意思？」', '記者席有人停下筆，等下一句。', '法庭很安靜。安靜，不代表聽懂了。'],
       ['聽懂的人多了。可是記者只抄了前半句。', '棒法官小聲說：「法條有幾個條件，你只講了一個。」', '聽得懂，也就聽得出來：有些事，法官做不到。']];
-    const S = [];
-    for (let i = 0; i < 3; i++) S.push(await UI.panel(`<div class="wrap tel"><p class="kick">當面說給他們聽　${i + 1}／3</p><h2>${H[i]}</h2>
-      <p class="lead">${i ? '接著，你要說' : '主文念完了。沒有人動。大家在等你用自己的話，再說一次。你要先說'}${['結論', '理由', '那件沒有答案的事'][i]}。</p>
+    const v = await UI.panel(`<div class="wrap tel"><p class="kick">當面說給他們聽</p><h2>「為什麼這樣判？」</h2>
+      <p class="lead">主文念完了。沒有人動。大家在等你用自己的話，再說一次。</p>
       <div class="sts" aria-hidden="true">${'<i></i>'.repeat(12)}</div><p class="stn nolw" id="n" role="status">旁聽席前面，十二個座位。</p>
-      <div class="tlo nolw">${[0, 1, 2].map(k => (k + i) % 3).map(k => `<button class="opt" data-k="${k}">${D[i][k]}</button>`).join('')}</div>
-      <div class="cst tinT" id="r" hidden></div><div class="bar"><span></span><button class="pri" id="go" hidden>${i < 2 ? '繼續說' : '說完了'}</button></div></div>`, (p, done) => {
+      <div class="tlo nolw">${[1, 2, 0].map(k => `<button class="opt" data-k="${k}">${D[k]}</button>`).join('')}</div>
+      <div class="cst tinT" id="r" hidden></div><div class="bar"><span></span><button class="pri" id="go" hidden>說完了</button></div></div>`, (p, done) => {
       const q = s => p.querySelector(s);
       p.querySelectorAll('.tlo [data-k]').forEach(b => b.onclick = () => {
-        const k = +b.dataset.k, c = SEE[k][i]; b.classList.add('on'); p.querySelectorAll('.tlo [data-k]').forEach(x => x.disabled = true); UI.sfx('tick');
+        const k = +b.dataset.k, c = SEE[k]; b.classList.add('on'); p.querySelectorAll('.tlo [data-k]').forEach(x => x.disabled = true); UI.sfx('tick');
         // 座位亮的順序打散，看起來才像坐著不同的人
         p.querySelectorAll('.sts i').forEach((x, j) => { const o = j * 5 % 12; if (o < c) { x.style.setProperty('--d', o * .09 + 's'); x.className = k === 2 ? 'on bad' : 'on'; } });
         q('#n').textContent = `十二個人裡，${c === 12 ? '全部' : c + ' 個人'}聽懂了。`;
-        q('#r').innerHTML = k === 2 ? `<b>可是，判決沒有這樣說</b>棒法官壓低聲音：「${D[i][3]}」` : `<b>${k ? '大家聽懂了' : '每一個字都準確'}</b>${OB[k][i]}`;
+        q('#r').innerHTML = k === 2 ? `<b>大家都點頭。可是——</b>棒法官壓低聲音：「${D[3]}」` : `<b>${k ? '大家聽懂了' : '每一個字都準確'}</b>${OB[k][i]}`;
         q('#r').hidden = q('#go').hidden = false; q('#go').focus({ preventScroll: true }); q('#go').scrollIntoView({ block: 'nearest' });
         q('#go').onclick = () => done(k);
       });
-    }));
-    const x = S.filter(k => k === 2).length, l = S.filter(k => !k).length;
-    logS('tell', `你用自己的話說明判決：法律用語 ${l} 句，白話 ${3 - l - x} 句，說過頭 ${x} 句。`);
-    await inn(x ? `有 ${x} 句，大家都聽懂了，判決書上卻沒有。明天的標題，會從那裡開始。` : l === 3 ? '每一句都準確。走出法庭的人還在問：「所以呢？」' : !l ? '他們聽懂了。也因為聽懂，沒有人可以假裝它很圓滿。' : '有些話我躲進法條裡，有些話我說出來了。我知道是哪幾句。');
-    await nar(G.case === 4 ? '（法律要求國民法官案件宣判時，朗讀主文，並說明主文的意義：國民法官法第86條。這一段為遊戲模擬。）' : '（法律要求法官宣判時說明主文的意義，並告知理由的要旨：刑事訴訟法第225條。這一段為遊戲模擬。）');
-    save();
-  },
-
-  // ── 結案後的一題：可以略過，只留在這台裝置 ──
-  hard() {
-    const O = ['決定問哪一題', '看過不該看的東西', '在情、理、法之間選', '和其他人意見不同', '寫下那個數字', '當面說出來', '沒有特別難的'];
-    return UI.panel(`<div class="wrap fbk"><p class="kick">結案之前，最後一題</p><h2>這一案，哪一刻最難決定？</h2>
-      <div class="two">${O.map((t, i) => `<button class="opt" data-o="${i}" aria-pressed="false">${t}</button>`).join('')}</div>
-      <label class="fbl">想多說一點也可以（可以不寫）<textarea id="tx1" maxlength="300" rows="3"></textarea></label>
-      <p class="note">答案只留在這台裝置的「我的心證紀錄」，沒有上傳。想告訴作者，可以複製後貼到部落格留言。留言是公開的，請不要寫真實案件當事人的姓名。</p>
-      <div class="bar"><button class="opt" id="cp">複製我的回答</button><button class="opt" id="bl">到部落格留言</button><button class="pri" id="go">略過</button></div></div>`, (p, done) => {
-      let v = null; const go = p.querySelector('#go'), tx = p.querySelector('#tx1'), val = () => [v, tx.value.trim()].filter(Boolean).join('：'), upd = () => go.textContent = val() ? '留下這個答案' : '略過';
-      p.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { v = O[b.dataset.o]; p.querySelectorAll('[data-o]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); UI.sfx('tick'); upd(); });
-      tx.oninput = upd; go.onclick = () => done(val());
-      p.querySelector('#bl').onclick = () => window.open('https://cashkingw.blogspot.com/2026/12/blog-post.html#comments', '_blank', 'noopener');
-      p.querySelector('#cp').onclick = async () => {
-        if (!val()) return UI.toast('先選一個，或寫一句。');
-        try { await navigator.clipboard.writeText(`《法槌之下－心證》第${NO[G.case]}案，最難決定的一刻：${val()}`); UI.toast('已複製'); } catch (e) { UI.toast('這個瀏覽器不能自動複製，請長按文字自己複製。'); }
-      };
     });
+    logS('tell', `你當面說明判決，用的是${['法律的字，每一個都準確', '大家聽得懂的話', '一句大家都點頭、判決書上卻沒有的話'][v]}。`);
+    await inn(['每一個字都準確。走出法庭的人還在問：「所以呢？」', '他們聽懂了。也因為聽懂，沒有人可以假裝它很圓滿。', '大家都聽懂了。明天的標題，會從那一句開始。'][v]);
+    save();
   },
 
   // ── 五分鐘版：只玩第一案的一個決定，不動到案件存檔 ──
@@ -188,7 +166,7 @@ const PLAY = {
       ${bars([{ t: '你看新聞時', m: g, v: ['3年以下', '5年', '10年', '15年以上'][[36, 60, 120, 180].indexOf(g)], c: 'g' }, { t: '你當法官時', m, v: fmtM(m), c: 'y' }, { t: '真實判決', m: 30, v: '2年6月', c: 'r' }])}
       <p class="gap">${m < g ? '讀完四頁，你判得比較輕。是哪一頁，讓你改變了？' : m > g ? '讀完四頁，你判得比較重。是哪一頁，讓你改變了？' : '讀完四頁，你的數字沒有變。是新聞已經說完了，還是第一印象把你留住了？'}</p>
       <p>三位法官減了兩次，判到法律允許的最低。判決書也寫了一段話，建請總統特赦。後來，她獲得特赦，不用入監。</p>
-      <p>你剛才只看了四頁。完整版裡，你要自己讀卷、只能問三個問題、說服另外兩位法官，最後把理由寫下來。</p>
+      <p>滑手機的你，和看了四頁的你，是同一個人。完整版裡，他們會面對面坐下來。</p>
       <p class="note">改編自真實案件，一審為臺北地方法院2025年判決，特赦依新聞報導。請不要搜尋或打擾當事人與家屬。｜長照專線 1966｜安心專線 1925（24小時）</p>
       <div class="bar"><button class="opt" id="no">回標題，看其他案子</button><button class="pri" id="go">玩完整的第一案</button></div>`, (p, done) => { p.querySelector('#go').onclick = () => done(1); p.querySelector('#no').onclick = () => done(0); });
     return r;

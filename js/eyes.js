@@ -1,0 +1,124 @@
+// 隔天早上：玩家換回民眾的眼睛，滑到自己判決的新聞；「滑手機的你」和「簽名的你」面對面。
+// 原則：不預設哪一邊對。兩邊都要寫出看見什麼、漏掉什麼。留言與標題全部虛構，不罵任何一方的家屬。
+const EYES = {
+  // h＝標題；c＝留言；p／j＝民眾的你／法官的你 [看見的, 漏掉的]；r＝看到標題的反應（沒寫就用 R）
+  C: {
+    1: g => { const s = g.sent, m = s.type === 'term' ? s.m : 999, v = fmt(s); return {
+      h: `照顧兒子五十年　高齡母判${v.replace('有期徒刑', '')}`,
+      c: m <= 60 ? ['這樣判，我可以接受', '那個兒子呢？有人替他說話嗎', '我照顧我媽九年了，看到這則，我把手機關掉了', '有人看過判決書嗎？想知道為什麼'] : ['五十年還不夠苦嗎？', '法律就是法律，不然以後怎麼辦', '我照顧我媽九年了，看到這則，我把手機關掉了', '有人看過判決書嗎？想知道為什麼'],
+      p: ['撐了五十年的一個人。還有「怎麼會沒有人幫忙」。', '她前一天就準備好了。她的兒子，沒有辦法說他怎麼想。標題裝不下這些。'],
+      j: ['每一頁卷宗，和每一條可以減的規定。', '輪到法官說話的時候，已經太晚了。「為什麼沒有人早點來？」這一題，是滑手機的人先問的。'] }; },
+    2: g => ({
+      h: g.C.lv === 2 ? '列車員警殉職案　一審判無罪' : `列車員警殉職案　判${resT(g.C).replace('＋', '，')}`,
+      c: g.C.lv === 2 ? ['無罪？那他是怎麼死的？', '我弟也有這個病，每次有這種新聞，他都不敢出門', '標題沒寫後面還要強制治療', '穿制服的人，看到這個還敢上班嗎'] : ['這樣算重還是輕，我看不出來', '我弟也有這個病，每次有這種新聞，他都不敢出門', '他的家人，今天晚上怎麼過', '所以生病到底算不算理由？'],
+      p: ['一個去上班的人，沒有回家。', '那一刻，他腦中的世界是什麼樣子。兩份鑑定，說的還不一樣。'],
+      j: ['他當時知不知道，自己在做什麼。', '你把那一天，拆成七件事來看。對失去他的人來說，那一天只有一件事。'] }),
+    3: g => ({
+      h: 'KTV 員警殉職案　再審改判無罪', q: '如果你不是法官，只看這一則，你會先想什麼？',
+      c: ['關了這麼久才說無罪？', '那到底是誰？', '當年我也在網路上罵過他', '員警的家人，等於又等了一次'],
+      r: ['早就該還他清白', '那開槍的人是誰？', '當年判的人怎麼說？', '看不懂為什麼'],
+      p: ['一位員警倒下了，一定要有人負責。', '那張認罪的紙，是怎麼來的。那天的新聞，沒有人問。'],
+      j: [REC.sum(g).m === 0 ? '自白和現場，對不起來。' : '一份完整的自白，和前面法官的簽名。過了十多年，你才看見它和現場對不起來。', '「那到底是誰？」每個人都在問。判決書翻到最後一頁，還是沒有答案。'] }),
+    4: g => ({
+      h: `受暴三十多年　妻殺害丈夫　國民法官判${fmtM(g.F.res)}`,
+      c: ['她求救過十一次耶', '再怎麼樣，他也是一條命', '六個素人判的？那他們現在還好嗎', '如果是我坐在那裡，我不知道'],
+      p: ['第一則，你看見他睡著了，沒有辦法反抗。第二則，你看見她求救過十一次。', '兩則新聞之間，隔了三十多年。沒有一則寫得下。'],
+      j: ['三十多年的經過，和九個人的意見。', '評議室的門是關著的。外面的人只拿到一個數字，不知道你們為它吵過什麼。'] }),
+    5: g => ({
+      h: `夏夜派對大火　主辦人判${fmtM(g.H.m)}`,
+      c: ['十五個家庭，換這個數字', '法律就寫五年，罵法官有用嗎', '那就去改法律啊', '我朋友到現在，夏天還是穿長袖'],
+      p: ['近五百個人，和一個很小的數字。', '那個上限，不是法官寫的。他就算想多寫一天，也不行。'],
+      j: ['他該做什麼、沒有做什麼，還有法律最多能寫到哪裡。', '你查了太多次，已經習慣「五年」了。第一次看到的人，不習慣。也許，不習慣才是對的。'] })
+  },
+  R: ['判太輕了', '差不多', '判太重了', '看不懂為什麼'],
+  // 看到標題之後的心聲（第三案另寫）
+  RI: ['寫下那個數字的人，是我。滑到標題的我，還是覺得太輕。', '我點點頭。然後才想起來，點頭的和簽名的，是同一個人。', '寫下那個數字的人，是我。只看標題，連我都覺得太重。', '理由我寫了好幾頁。可是在這一則裡，一個字也沒有。'],
+  RI3: ['我也想這樣留言。可是我知道，這幾個字，走了十幾年。', '我查了那麼久，還是只能回答：不能說是他。', '這一題，我比誰都想知道。', '理由我寫了好幾頁。可是在這一則裡，一個字也沒有。'],
+  W: [['「你沒有看過卷宗。」', '簽名的你先開口', '滑手機的你抬起頭：「對。因為你們沒有寫給我看。」'], ['「你忘了一般人會怎麼痛。」', '滑手機的你先開口', '簽名的你沒有反駁，把筆放下：「我記得。我只是不能把它寫成刑度。」'],
+    ['「我們問的，不是同一題。」', '兩個人幾乎同時說', '一個問「這樣公平嗎」，一個問「這樣有根據嗎」。那張桌子，安靜了一下。'], ['（誰也沒有說話。）', '列車進了隧道', '玻璃上映出一張臉。看不出來，是哪一個你。']],
+  // 桌子中間那一句：依直覺和判決的距離
+  mid(g, s) {
+    if (g.case === 3) return s.m === 0 ? '新聞那天，你有你的答案。後來，你沒有判他有罪。' : '新聞那天，和你第一次簽名的那天，你都覺得他有罪。十多年後，法院說不能這樣認定。';
+    if (g.case === 5 && s.g > 60) return '滑手機的你，想寫的數字比法律允許的還大。這個差距，不是因為誰比較懂。';
+    return s.m === s.g ? '兩個你，寫了同一個數字。理由也一樣嗎？' : s.m < s.g ? '簽名的你，判得比較輕。是看見了更多，還是慢慢習慣了？' : '簽名的你，判得比較重。是看見了更多，還是離得更遠了？';
+  },
+  async play(g) {
+    const D = this.C[g.case]?.(g); if (!D) return;
+    const s = REC.sum(g), R = D.r || this.R, E = g.ey = {};
+    Stage.bg('street'); Stage.clear();
+    await nar('隔天早上。車廂很擠。你站在門邊，拿出手機。');
+    await inn('昨天簽名的人是我。這節車廂裡，沒有人知道。');
+    const r = await UI.panel(`<div class="wrap mrn"><div class="trn" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="kick">隔天早上</p><h2>你又是滑著手機的一般民眾了。</h2>
+      <article class="nw phn"><span class="src">新聞快訊</span><h3 class="nolw">${D.h}</h3><ul class="cm">${D.c.map((x, i) => `<li style="animation-delay:${.6 + i * .7}s">${x}</li>`).join('')}</ul></article>
+      <p class="q">${D.q || '如果你不是法官，只看這一則，你會怎麼想？'}</p><div class="gut3">${R.map((t, i) => `<button class="pri" data-r="${i}">${t}</button>`).join('')}</div></div>`,
+      (p, done) => p.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { UI.sfx('tick'); done(+b.dataset.r); }));
+    E.r = R[r];
+    await inn((g.case === 3 ? this.RI3 : this.RI)[r]);
+    await this.face(g, D, s, E);
+    try { await CROWD.go(g, s, E); } catch (e) { console.error(e); } // 連不上網路也不能擋住結案
+    await nar('到站了。門打開，你把手機收進口袋。');
+  },
+  face(g, D, s, E) {
+    const card = (k, n, lb, v, x, a, b) => `<section class="fc ${k}"><h3 class="nolw">${n}</h3><p class="fv nolw"><small>${lb}</small><b>${v}</b></p><p><small>${a}</small>${x[0]}</p><p><small>${b}</small>${x[1]}</p></section>`;
+    return UI.panel(`<div class="wrap mrn"><div class="trn" aria-hidden="true"><i></i><i></i><i></i></div><p class="kick">車窗上，有兩個你</p><h2>${this.mid(g, s)}</h2>
+      <div class="fcs">${card('pp', '滑手機的你', '那天的直覺', s.g >= 999 ? '無期或死刑' : fmtM(s.g), D.p, '看見了', '沒看見')}${card('dd', '簽名的你', g.case === 3 ? '第一次判決' : g.case === 4 ? '你寫下的數字' : '你的判決', s.v, D.j, '看見了', '沒看見')}</div>
+      <p class="q">如果他們坐在同一張桌子，第一句話會是？</p><div class="tlo nolw">${this.W.map((w, i) => `<button class="opt" data-w="${i}">${w[0]}<small>${w[1]}</small></button>`).join('')}</div>
+      <div id="re" role="status" hidden><p class="cst tinT"></p><label class="fbl">想對另一個自己說一句話嗎？（可以不寫，只留在這台裝置）<textarea id="nt" maxlength="120" rows="2"></textarea></label>
+      <div class="bar"><span></span><button class="pri" id="go">收起手機</button></div></div></div>`, (p, done) => {
+      p.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+        E.k = +b.dataset.w; E.w = this.W[E.k][0]; UI.sfx('tick');
+        p.querySelectorAll('[data-w]').forEach(y => { y.disabled = true; y.classList.toggle('on', y === b); });
+        const q = p.querySelector('#re'); q.hidden = false; q.querySelector('.cst').textContent = this.W[E.k][2];
+        q.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+      });
+      p.querySelector('#go').onclick = () => { E.nt = p.querySelector('#nt').value.trim(); done(); };
+    });
+  }
+};
+
+// ── 別人怎麼判：玩家同意才送，只送四個選項編號，不送名字、理由或任何文字 ──
+const CROWD = {
+  // 後端網址。只在公開網站啟用；本機試玩改用 tools/try.js 的 /crowd（假資料）；其他地方（如私人 Artifact）整段不出現
+  API: 'https://gavel-crowd.edo-machi-server.workers.dev/',
+  B: [[0, '不罰或無罪'], [36, '3年以下'], [60, '3年多～5年'], [120, '5年多～10年'], [180, '10年多～15年'], [998, '超過15年'], [9999, '無期或死刑']],
+  bk(m) { return this.B.findIndex(b => m <= b[0]); },
+  url() { const h = location.hostname; return /^(localhost|127\.0\.0\.1)$/.test(h) ? '/crowd' : h === 'cashwang77-dev.github.io' ? this.API : ''; },
+  sent(c) { try { const d = JSON.parse(localStorage.getItem('hcxz_sent') || '{}') || {}; if (c) { d[c] = 1; localStorage.setItem('hcxz_sent', JSON.stringify(d)); } return d; } catch (e) { return {}; } },
+  async call(c, body) {
+    const a = new AbortController(), t = setTimeout(() => a.abort(), 6000);
+    try {
+      const r = await fetch(`${this.url()}?c=${c}`, { signal: a.signal, credentials: 'omit', referrerPolicy: 'no-referrer', ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+      if (!r.ok) throw Error(r.status); return await r.json();
+    } finally { clearTimeout(t); }
+  },
+  async go(g, s, E) {
+    if (!this.url()) return;
+    const c = g.case, G1 = this.bk(s.g), V = this.bk(s.m), was = this.sent()[c];
+    const a = await UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>這節車廂裡的每一個人，也都判過這一案。</h2>
+      <p class="lead">想看看他們滑手機時怎麼想，穿上法袍之後又怎麼判嗎？</p>
+      ${was ? '<p class="note">這一案你放過答案了，這次只會看，不會再送一次。</p>' : '<p class="note">放進去的只有四樣：哪一案、你的直覺和判決各在哪個區間、剛才那句開場白選了哪一個。沒有名字，沒有你寫的字，也不會存下能認出你的資料。送出之後，因為不知道是誰的，就沒有辦法刪掉。</p>'}
+      <div class="bar"><button class="opt" id="no">不用，下車</button>${was ? '' : '<button class="opt" id="see">只看，不放</button>'}<button class="pri" id="go">${was ? '看看大家' : '放進去，一起看'}</button></div></div>`, (p, done) => {
+      p.querySelector('#no').onclick = () => done(0); p.querySelector('#go').onclick = () => done(was ? 1 : 2); if (!was) p.querySelector('#see').onclick = () => done(1);
+    });
+    if (!a) return;
+    let d = null; try { d = await this.call(c, a === 2 ? { c, g: G1, v: V, e: E.k } : null); if (a === 2) this.sent(c); } catch (e) { }
+    return this.show(c, d, G1, V);
+  },
+  show(c, d, g, v) {
+    const end = '<div class="bar"><span></span><button class="pri" id="go">下車</button></div>', ok = (p, done) => p.querySelector('#go').onclick = () => done();
+    if (!d) return UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>進了隧道，收不到訊號。</h2><p>現在連不上。你的判決還在，下次再看。</p>${end}</div>`, ok);
+    if (!d.gv) return UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>車廂還很空。</h2><p>這一案目前有 ${d.n} 個人放了答案。滿 ${d.min} 個人，才會打開來看，免得有人被認出來。</p>${end}</div>`, ok);
+    const n = d.n, K = this.B.length, A = Array(K).fill(0), J = Array(K).fill(0); let lo = 0, hi = 0;
+    d.gv.forEach((x, i) => { const a = i / K | 0, b = i % K; A[a] += x; J[b] += x; if (b < a) lo += x; if (b > a) hi += x; });
+    const pc = x => Math.round(x / n * 100), mx = Math.max(...A, ...J), same = d.gv[g * K + v];
+    const bar = (x, k, me) => `<div class="cb ${k}${me ? ' me' : ''}"><i style="width:${x / mx * 100}%"></i><b>${pc(x)}%${me ? '　你' : ''}</b></div>`;
+    return UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人　${n} 人${d.demo ? '　<b class="dmo">試玩用的假資料</b>' : ''}</p>
+      <h2>${lo > hi && lo > n * .4 ? `穿上法袍之後，${pc(lo)}% 的人判得比較輕。` : hi > lo && hi > n * .4 ? `穿上法袍之後，${pc(hi)}% 的人判得比較重。` : '穿上法袍之後，大家走向了不同的地方。'}</h2>
+      <p class="lgd"><span class="pp">滑手機的時候</span><span class="dd">當了法官之後</span></p>
+      <div class="cbs">${this.B.map((b, i) => A[i] || J[i] ? `<div class="cr" style="--d:${i * .12}s"><span class="nolw">${b[1]}</span><div>${bar(A[i], 'pp', i === g)}${bar(J[i], 'dd', i === v)}</div></div>` : '').join('')}</div>
+      <p class="gap">${same > 1 ? `和你走過同一條路的（直覺和判決都在同一格），有 ${pc(same)}%。` : '目前，還沒有人和你走過同一條路。'}人多的那一邊，不代表是對的。</p>
+      ${c === 5 ? '<p class="note">這一案，法律最多只能判五年。所以當了法官之後，沒有人能寫得更重。</p>' : c === 3 ? '<p class="note">這裡比的是第一次判決，那時候還沒有再審。</p>' : ''}
+      <p class="note">這是玩家自己選擇放進來的答案，不是民意調查。</p>${end}</div>`, ok);
+  }
+};

@@ -334,7 +334,7 @@ const ACTS2 = [
     Stage.bg('station'); Stage.clear();
     await revealC();
   } },
-  { n: '終章　一致性檢測', async f() {
+  { n: '終章　前後的你', async f() {
     Stage.bg('night');
     await inn('同一個法官，前後的標準一樣嗎？');
     await revealC2();
@@ -343,17 +343,15 @@ const ACTS2 = [
 
 function revealC() {
   const C = G.C, m = resM(C), notes = [], L = C.lean || 0;
-  if (C.want === 2 && L < -1) notes.push('你的天平偏向「能力仍在」，結論卻是不能辨識——理由和結論之間有落差，檢察官一定會上訴。');
+  if (C.want === 2 && L < -1) notes.push('你的天平偏向「能力仍在」，結論卻是不能辨識。最後推了你一下的，是什麼？');
   else if (C.want === 0 && L > 1) notes.push('你的天平偏向「能力受損」，結論卻是完全責任能力——是證據說服了你，還是被害人的身分？');
   else notes.push('你採信的證據，撐得住你對責任能力的結論。');
-  if (!C.opened.eva || !C.opened.evb) notes.push('兩份鑑定你沒有全部讀完。取捨鑑定卻沒有交代理由，是判決被撤銷的常見原因。');
+  if (!C.opened.eva || !C.opened.evb) notes.push('兩份鑑定，你沒有全部讀完。沒讀的那一份，結論和你讀的不一樣。');
   if (C.dissent) notes.push('你在評議中是少數。評議簿會留下你的不同意見，但判決書只會有多數的結論。');
-  if (C.lv === 1 && !C.sent.red.includes('19')) notes.push('你認定能力顯著減低，卻沒有減輕。§19第2項是「得」減輕，你有裁量權，但必須寫明為什麼不減。');
-  if (C.lv === 0) notes.push('兩份鑑定都認為他的能力受損，只是程度不同。兩份都不採，需要很強的理由。真實的一審與二審，都沒有走這條路。');
-  if (C.lv > 0 && !C.cust) notes.push('你沒有宣告監護。二審認為：若未經相當治療，被告有極高可能再度失控。');
-  if (G.appx === 'none' && C.lv === 2) notes.push('你沒有在判決裡提到制度的缺口。社會看到「無罪」，不一定看得到後面的監護與治療。');
-  const head = C.lv === 2 ? '員警殉職案判無罪　輿論譁然' : m >= 999 ? '員警殉職案重判　各界看法不一' : m >= 180 ? `員警殉職案判${fmtM(m)}　刑期長短掀論戰` : `員警殉職案判${fmtM(m)}　引發討論`;
-  const risk = (C.want === 2 && L < -1) || C.lv === 0 || !C.opened.eva || !C.opened.evb ? '較高' : C.lv === 2 ? '中等' : '較低';
+  if (C.lv === 1 && !C.sent.red.includes('19')) notes.push('你認為他病得不輕，卻沒有因此減輕。讓你停住的，是病，還是那身制服？');
+  if (C.lv === 0) notes.push('兩份鑑定都認為他的能力受損，只是程度不同。你兩份都沒有採。很多滑手機的人，會和你站在一起。');
+  if (C.lv > 0 && !C.cust) notes.push('你沒有宣告監護。他出來之後要去哪裡，判決書沒有寫。');
+  if (G.appx === 'none' && C.lv === 2) notes.push('標題只會寫「無罪」兩個字。後面的事，你沒有在判決裡多說。');
   return UI.panel(`<div class="wrap"><p class="kick">揭曉</p><h2>真實的判決：一審無罪，二審17年</h2>
     ${bars([{ t: '直覺（第一則）', m: G.gut.C, v: fmtM(G.gut.C), c: 'g' }, { t: '直覺（知道病史）', m: G.gut.C2, v: fmtM(G.gut.C2), c: 'g' }, { t: '你的判決', m, v: resT(C), c: 'y' }, { t: '真實一審', m: 0, v: '無罪＋監護5年', c: 'r' }, { t: '真實二審（定讞）', m: 204, v: '17年＋監護5年', c: 'r' }])}
     <p class="gap">同一個人、同一天、同一把刀。兩個法院，一個看到「完全喪失」，一個看到「顯著減低」。</p>
@@ -368,27 +366,24 @@ function revealC() {
     <div class="real"><h3>判決之後，法律改了什麼？</h3><ul>
       <li>2022年修法後，監護期間屆滿前可以聲請法院<b>延長</b>：第一次3年以下，之後每次1年以下，並且每年評估。</li>
       <li>同時新增<b>暫行安置</b>：判決確定前，就可以先把有危險的被告送進醫院等處所。${C.bail === 'hosp' ? '——你在第九幕問的那個問題，後來成了法律。' : '補上了「無罪但還沒確定」這段空窗。'}</li></ul></div>
-    <div class="ana"><h3>你的判決分析</h3><ul>${notes.map(x => `<li>${x}</li>`).join('')}</ul>
-      <p><b>模擬・上級審撤銷風險：</b>${risk}</p><p><b>模擬・隔天新聞標題：</b>「${head}」</p></div>
+    <div class="ana"><h3>回頭看你自己</h3><ul>${notes.map(x => `<li>${x}</li>`).join('')}</ul></div>
     <div class="ana"><h3>這些，不會寫進判決書</h3><ul>${G.log.map(x => `<li>${x.t}</li>`).join('')}</ul></div>
-    <div class="bar"><span></span><button class="pri" id="go">繼續：一致性檢測</button></div></div>`, staged);
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, staged);
 }
 
 function revealC2() {
   const C = G.C, T = Object.values(C.tl), d = T.filter(x => x > 0).length, r = T.filter(x => x < 0).length, P = persona();
-  const S = ['清楚', '顯著減低', '完全喪失'], row = (ok, h, t) => `<li class="ck ${ok ? 'ok' : 'ng'}"><b>${typeof ok === 'string' ? ok : ok ? '一致' : '有落差'}　${h}</b><span>${t}</span></li>`;
+  const S = ['清楚', '顯著減低', '完全喪失'], row = (ok, h, t) => `<li class="ck ${ok ? 'ok' : 'ng'}"><b>${typeof ok === 'string' ? ok : ok ? '一樣' : '不一樣'}　${h}</b><span>${t}</span></li>`;
   const out = [];
-  out.push(row(C.hyp === C.want, '結果測試', C.hyp === C.want
+  out.push(row(C.hyp === C.want, '如果沒有人受傷', C.hyp === C.want
     ? `沒有人受傷時，你認為他「${S[C.hyp]}」；有人死亡時，你的判斷一樣。結果的嚴重，沒有改變你對能力的認定。`
-    : `沒有人受傷時，你認為他「${S[C.hyp]}」；有人死亡時，變成「${S[C.want]}」。他當時的腦袋並沒有不同——這叫「結果偏誤」。`));
+    : `沒有人受傷時，你認為他「${S[C.hyp]}」；有人死亡時，變成「${S[C.want]}」。他當時的腦袋並沒有不同。不同的是，有一個人沒有回家。這件事，該不該算進去？`));
   const tl = d >= 5 ? 2 : r >= 5 ? 0 : 1;
-  out.push(row(tl === C.want, '時間軸測試', `那一天的七件事，你判斷 ${d} 件受妄想支配、${r} 件仍有現實感，最後的結論是「${S[C.want]}」。${tl === C.want ? '前後吻合。' : '兩者不完全吻合——也許有某一件事，在你心裡特別重。判決書要把它寫出來。'}`));
-  const g = G.gut.C2, mm = resM(C);
-  out.push(row(true, '身分測試', `滑手機時，你直覺判「${fmtM(g)}」；穿上法袍後，你判「${resT(C)}」。${C.dissent ? '不過，這是合議的多數結論，不完全是你的意思。' : g > mm ? '你判得比直覺輕。改變你的，是證據。' : g < mm ? '你判得比直覺重。想想是哪一份證據讓你改變。' : '前後相同。是證據支持了直覺，還是直覺挑選了證據？'}`));
+  out.push(row(tl === C.want, '那一天的七件事', `那一天的七件事，你判斷 ${d} 件受妄想支配、${r} 件仍有現實感，最後的結論是「${S[C.want]}」。${tl === C.want ? '前後吻合。' : '兩者不完全吻合——也許有某一件事，在你心裡特別重。'}`));
   const rec = rec1();
-  if (rec) out.push(row('想一想', '跨案測試', `第一案，你對高齡母親${rec.a ? '適用' : '不適用'}情狀顯可憫恕，判${rec.m}；這一案，你判「${resT(C)}」。${rec.a && C.want === 0 ? '你體諒照顧者的絕境，卻不採信病人的妄想。兩種苦，你給了不同的重量，理由是什麼？' : !rec.a && C.want === 2 ? '你對清醒的人嚴格，對失去辨識能力的人不罰。這正是責任能力制度的邏輯。' : '兩案的法條不同，但問題相同：一個人的處境，可以減輕他多少責任？'}`));
+  if (rec) out.push(row('想一想', '第一案的你', `第一案，你對高齡母親${rec.a ? '適用' : '不適用'}情狀顯可憫恕，判${rec.m}；這一案，你判「${resT(C)}」。${rec.a && C.want === 0 ? '你體諒照顧者的絕境，卻不採信病人的妄想。兩種苦，你給了不同的重量，理由是什麼？' : !rec.a && C.want === 2 ? '你對清醒的人嚴格，對失去辨識能力的人不罰。滑手機的人，多半會覺得反過來才對。' : '兩案的法條不同，但問題相同：一個人的處境，可以減輕他多少責任？'}`));
   return UI.panel(`<div class="wrap"><p class="kick">終章</p><h2>病，可以解釋一個人做了什麼。它能不能免除責任，要由你決定。</h2>
-    <div class="ana"><h3>一致性檢測</h3><ul class="cks">${out.join('')}</ul>${rec ? '' : '<p class="note">完成第一案後再玩一次，會多一項「跨案測試」。</p>'}</div>
+    <div class="ana"><h3>把前後的你，放在一起看</h3><ul class="cks">${out.join('')}</ul>${rec ? '' : '<p class="note">完成第一案後再玩一次，會多一項和第一案的對照。</p>'}</div>
     <div class="ana pers"><div>${radar()}</div><div><h3>你是：${P[0]}</h3><p>${P[1]}</p>
       <p class="note">民眾問：「他殺了人，為什麼沒事？」法官問：「那一刻，他還是他自己嗎？」兩個問題都是真的。被害人家屬要同時面對這兩個問題，而且沒有人能替他們回答。</p></div></div>
     <div class="ana"><h3>關於思覺失調症</h3><p>這是一種可以治療的疾病，多數患者沒有暴力行為。規律就醫、服藥與家人支持，能讓許多人穩定生活。</p></div>

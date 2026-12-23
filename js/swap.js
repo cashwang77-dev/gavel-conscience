@@ -1,4 +1,4 @@
-// 換一個字：結案前，同一案只換一個條件，再判一次。條件全部虛構，不替任何真實的人發言。
+// 換一個字：從「我的心證紀錄」進去（選玩），同一案只換一個條件，再判一次。條件全部虛構，不替任何真實的人發言。
 // k：no＝法律上說不出差別；yes＝法律允許因此不同；mid＝要看理由怎麼寫。o→n＝被換掉的那個字
 const SWAP = {
   C: {
@@ -44,8 +44,14 @@ const SWAP = {
     const w = b > a ? '重' : '輕';
     return c !== 3 && a && b && a < 999 && b < 999 ? `${w}了${fmtM(Math.abs(a - b)).replace(/^(\d+)月$/, '$1個月')}` : `變${w}了`;
   },
-  async play(g) {
-    const L = this.C[g.case], B = this.base(g);
+  // 從「我的心證紀錄」進來：用留下的判決當原判
+  async again(c) {
+    const r = REC.d[c], k = c === 3 && Object.keys(V1).find(x => V1[x] === r.v), g = { case: c, D: { s1: k } };
+    await this.play(g, c === 3 ? this.base(g) : [r.m, r.v]);
+    if (g.sw) { r.sw = g.sw.r; REC.put(); }
+  },
+  async play(g, B = this.base(g)) {
+    const L = this.C[g.case];
     if (!L || B[0] == null) return;
     Stage.bg('night'); Stage.clear();
     if (!await this.intro(g, B)) return;
@@ -55,12 +61,12 @@ const SWAP = {
     await this.end(g, L);
   },
   intro(g, B) {
-    return UI.panel(`<div class="wrap"><p class="kick">結案之前</p><h2>換一個字，你還會這樣判嗎？</h2>
+    return UI.panel(`<div class="wrap"><p class="kick">換一個字</p><h2>換一個字，你還會這樣判嗎？</h2>
       <p class="lead">同一個案子，接下來三次，每次只換掉一件事。其他的，一個字都沒有動。</p>
-      <p>${g.case === 3 ? '回到你第一次判決的那個晚上。那時候，你判的是' : '你剛才判的是'}<b class="swb nolw">${B[1]}</b>。看完換掉的那一句，再決定一次。</p>
+      <p>${g.case === 3 ? '回到你第一次判決的那個晚上。那時候，你判的是' : '這一案，你判的是'}<b class="swb nolw">${B[1]}</b>。看完換掉的那一句，再決定一次。</p>
       <p>你可以維持原判，也可以改。沒有標準答案，只是看看是什麼讓你的手移動。</p>
       <p class="note">換掉的條件都是虛構的假設，和真實案件中的任何人無關。刻度是為遊戲簡化的，不是真實的量刑標準。</p>
-      <div class="bar"><button class="opt" id="no">先不要，直接結案</button><button class="pri" id="go">開始，一共三題</button></div></div>`, (p, done) => {
+      <div class="bar"><button class="opt" id="no">先不要</button><button class="pri" id="go">開始，一共三題</button></div></div>`, (p, done) => {
       p.querySelector('#go').onclick = () => done(true); p.querySelector('#no').onclick = () => done(false);
     });
   },
@@ -87,15 +93,15 @@ const SWAP = {
   },
   end(g, L) {
     const { r: R, bv } = g.sw, ch = R.filter(x => x.d !== '沒有改'), no = ch.filter(x => x.k === 'no').length;
-    const say = (x, c) => x.k === 'no' ? c ? '你改了。但如果要寫進判決書，這個理由找不到法律可以靠。' : '你沒有改。這件事沒有動到你的尺。'
+    const say = (x, c) => x.k === 'no' ? c ? '你改了。法律說不出這有什麼差別。可是你感覺得到。' : '你沒有改。這件事沒有動到你的尺。'
       : x.k === 'yes' ? c ? '你改了。這個理由，法律允許你寫。' : '你沒有改。法律允許你考慮，但沒有要求你一定要改。'
         : c ? '你改了。站不站得住，要看理由怎麼寫。' : '你沒有改。如果有人問為什麼，你也要說得出來。';
-    const lead = !ch.length ? '三次，你都沒有動。是標準很穩，還是第一個數字就把你留住了？' : no ? `你改了 ${ch.length} 次。其中 ${no} 次，換掉的是法律說不出差別的事。` : `你改了 ${ch.length} 次。每一次，都還有理由可以寫。`;
+    const lead = !ch.length ? '三次，你都沒有動。是標準很穩，還是第一個數字就把你留住了？' : no ? `你改了 ${ch.length} 次。其中 ${no} 次，換掉的是法律說不出差別的事。是法律漏了，還是我們的眼睛偏了？` : `你改了 ${ch.length} 次。每一次，都還有理由可以寫。`;
     return UI.panel(`<div class="wrap swp"><p class="kick">換一個字</p><h2>${ch.length ? '讓你的手移動的，是這些' : '你的尺，沒有移動'}</h2><p class="lead">${lead}</p>
       ${R.map((x, i) => { const c = x.d !== '沒有改'; return `<section class="swr" style="--d:${i * .35}s"><h3 class="nolw">${L[i].o} → ${L[i].n}</h3>
         <div class="gv nolw"><div><small>原判</small><b>${bv}</b></div><i aria-hidden="true">${c ? x.d.includes('重') ? '▲' : '▼' : '＝'}</i><div class="${c ? 'y' : ''}"><small>${x.d}</small><b>${x.v}</b></div></div>
         <p><b class="sk sk-${x.k}">${{ no: '法律說不出差別', yes: '法律允許不同', mid: '要看理由' }[x.k]}</b>${say(x, c)}</p><p class="note">${L[i].w}</p></section>`; }).join('')}
       <p class="note">換掉的條件都是虛構的假設。結果會留在「我的心證紀錄」。</p>
-      <div class="bar"><span></span><button class="pri" id="go">結案</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+      <div class="bar"><span></span><button class="pri" id="go">返回</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
   }
 };

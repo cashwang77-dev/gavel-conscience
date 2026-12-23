@@ -534,19 +534,17 @@ function revealA() {
   const s = G.sent, m = s.type === 'term' ? s.m : 999, gap = m - 30;
   const notes = [];
   const lean = G.lean || 0;
-  if (G.ap59 && lean < -1) notes.push('你的天平偏向「不利被告」，結論卻適用§59——理由和結論之間有落差，上級審可能認為理由矛盾。');
+  if (G.ap59 && lean < -1) notes.push('你的天平偏向「不利被告」，結論卻適用§59。最後推了你一下的，是什麼？');
   else if (!G.ap59 && lean > 1) notes.push('你的天平明顯偏向「有利被告」，結論卻不減刑——你在擔心什麼？是預謀，還是輿論？');
-  else notes.push('你的天平和結論一致。這是說理的基本功。');
-  if (!s.red.includes('62')) notes.push(G.opened.stm ? '被告自首，你卻沒有依§62減輕。自首減輕是「得減」，你有裁量權，但判決書必須交代理由。' : '你沒有讀被告筆錄，自首事實沒有進入你的心證。閱卷不完整，可能漏掉法定減刑事由。');
-  if (G.obj === false) notes.push('「依你看，被告是不是早就打算這麼做？」是在要求證人推測，異議應該成立。程序上的瑕疵，可能成為上訴理由。');
-  if (G.imp === 'tear') notes.push('你因為證人的眼淚相信她。研究顯示，一般人憑表情、眼神判斷真假的準確率，大約只比擲硬幣高一點（約54%）。');
-  if (G.n1 === 'over') notes.push('第一夜你想著「該更嚴格，免得被說同情被告」——這叫「過度矯正」，也是一種偏誤。');
-  if (G.appx === 'pardon' && !s.min) notes.push('你建請特赦，刑度卻沒有判到最低：如果你認為刑罰已無必要，為什麼不先用盡法官自己的減刑空間？');
-  const headline = m <= 30 ? '照顧兒子五十年　法院判最低刑' : m <= 84 ? `長照案高齡母判${fmtM(m)}　網友兩極` : `高齡母判${s.type === 'term' ? fmtM(m) : fmt(s)}　引發議論`;
-  const risk = (G.ap59 && lean < -1) || (!s.red.includes('62') && G.opened.stm) ? '較高' : G.obj === false ? '中等' : '較低';
+  else notes.push('你的天平和結論，站在同一邊。');
+  if (!s.red.includes('62')) notes.push(G.opened.stm ? '她請家人報警，坐著等警察來。你沒有因此減輕。如果有人問，你會怎麼回答？' : '你沒有讀她的筆錄。她請家人報警、坐著等警察來，這件事沒有進到你的判決裡。');
+  if (G.obj === false) notes.push('你讓證人回答了：「依你看，她是不是早就打算這麼做？」那是請證人用猜的。可是，全台灣都想知道答案。');
+  if (G.imp === 'tear') notes.push('證人流淚的時候，你相信了她。研究說，憑表情分辨真假，只比擲硬幣準一點。可是在那個當下，誰不會信？');
+  if (G.n1 === 'over') notes.push('第一夜你想著「該更嚴格，免得被說同情被告」。那一刻，你看的是卷宗，還是別人的眼睛？');
+  if (G.appx === 'pardon' && !s.min) notes.push('你希望她被特赦，卻沒有判到最低。最後那一步，你留給了別人。');
   return UI.panel(`<div class="wrap"><p class="kick">揭曉</p><h2>真實的判決：有期徒刑2年6月</h2>
     ${bars([{ t: '你的直覺（民眾）', m: G.gut.A, v: fmtM(G.gut.A), c: 'g' }, { t: '你的判決（法官）', m, v: fmt(s).replace('有期徒刑', ''), c: 'y' }, { t: '真實判決', m: 30, v: '2年6月', c: 'r' }])}
-    <p class="gap">${gap === 0 ? '你的判決與法院完全相同。' : `你和法院相差 ${s.type === 'term' ? fmtM(Math.abs(gap)) : '一個刑種'}${gap > 0 ? '（你判得較重）' : '（你判得較輕）'}。`}差距不是錯，關鍵是你的理由站不站得住。</p>
+    <p class="gap">${gap === 0 ? '你的判決與法院完全相同。' : `你和法院相差 ${s.type === 'term' ? fmtM(Math.abs(gap)) : '一個刑種'}${gap > 0 ? '（你判得較重）' : '（你判得較輕）'}。`}差距不是錯。</p>
     <div class="real" data-top="0,4,5"><h3>真實案件經過（一審依判決書全文，確定與特赦依新聞報導）</h3><ul>
       <li>臺北地方法院113年度重訴字第14號，2025年5月27日宣判（原依國民法官制度起訴，法院裁定改由三位職業法官審理）：殺人罪，依§62自首、§59情堪憫恕<b>遞減其刑</b>，判處有期徒刑2年6月，沒收犯案工具。</li>
       <li>殺人罪最輕10年，自首減輕後最低5年，再依§59酌減，2年6月已是法律允許的最低刑度。滿80歲者另可減刑，但她行為時79歲，不適用。</li>
@@ -554,8 +552,7 @@ function revealA() {
       <li>法官認為，照顧者走到絕望，已不是刑罰能遏止的，國家必須給照顧者更多支持。也請執行機關審慎斟酌她的身體能否入監。</li>
       <li>判決書認為：從應報、一般預防與特別預防的角度，對被告執行刑罰的必要性已相當薄弱，<b>建請總統特赦</b>。</li>
       <li>被告上訴後撤回，2026年1月16日確定。2026年2月12日，總統以「免刑不免罪」方式特赦，免除發監執行。</li></ul></div>
-    <div class="ana"><h3>你的判決分析</h3><ul>${notes.map(x => `<li>${x}</li>`).join('')}</ul>
-    <p><b>模擬・上級審撤銷風險：</b>${risk}</p><p><b>模擬・隔天新聞標題：</b>「${headline}」</p></div>
+    <div class="ana"><h3>回頭看你自己</h3><ul>${notes.map(x => `<li>${x}</li>`).join('')}</ul></div>
     <div class="ana"><h3>這些，不會寫進判決書</h3><ul>${G.log.map(x => `<li>${x.t}</li>`).join('')}</ul><p class="note">失眠、母親、留言、動搖——判決書只會留下主文與理由。法官的掙扎，社會看不見。</p></div>
     <div class="bar"><span></span><button class="pri" id="go">繼續：同一天的另一個判決</button></div></div>`, staged);
 }
@@ -581,9 +578,9 @@ function revealFinal() {
   const b = G.B.sent, bm = b.type === 'term' ? b.m : 999, am = G.sent.type === 'term' ? G.sent.m : 999;
   const P = persona();
   const A = G.ap59, B = G.B.ap59;
-  const cons = A && !B ? '你區分了兩案的事實差異——同樣的標題，不同的卷證。這正是法官與新聞的距離。'
+  const cons = A && !B ? '你區分了兩案的事實差異——同樣的標題，不同的卷證。讓它們變得不一樣的，是哪一頁？'
     : A && B ? '兩案你都適用§59。值得想一想：你是被事實說服，還是被「長照悲歌」這個標籤說服？'
-      : !A && B ? '你對有自首、照顧用心的案件沒有減刑，卻對手段較重、未報案的案件減刑——這個一致性，上級審會問。'
+      : !A && B ? '你沒有替自首的母親再減，卻替沒有報案的兒子減了。你在他身上，看見了什麼她沒有的？'
         : '你對兩案都不減刑：對殺人罪一視同仁地嚴格。也想想，§59這條規定，存在是為了什麼？';
   return UI.panel(`<div class="wrap"><p class="kick">終章</p><h2>同一天，同一個標題，相差8倍的刑期。</h2>
     <h3>案A｜照顧五十年的母親</h3>${bars([{ t: '你的直覺', m: G.gut.A, v: fmtM(G.gut.A), c: 'g' }, { t: '你的判決', m: am, v: fmt(G.sent).replace('有期徒刑', ''), c: 'y' }, { t: '真實判決', m: 30, v: '2年6月', c: 'r' }])}
@@ -593,9 +590,9 @@ function revealFinal() {
       <li>國民法官與法官認為：被告手段與再犯風險都不輕，不符「情狀顯可憫恕」，未適用§59；累犯部分加重其刑。對他有利的事也寫進了判決：坦承犯行、長期陪母親復健、欠缺照顧專業與支持，經修復式司法獲得部分家人諒解。</li>
       <li>臺灣高等法院臺南分院114年度國審上訴字第8號，2025年9月9日駁回上訴。檢察官沒有上訴，只有被告就刑度上訴。二審原則上尊重國民法官的量刑，只看有沒有明顯不當。</li>
       <li>二審認為：他是主要照顧者，但不是單獨、全天候照顧，與貧病交迫、欠缺支持仍獨自承擔的「長照悲歌」不同，所以不適用§59。（在判決系統中沒有查到三審判決，不能確定是否曾再上訴。）</li></ul></div>
-    <div class="ana"><h3>一致性檢測</h3><p>${cons}</p></div>
+    <div class="ana"><h3>兩個故事，放在一起看</h3><p>${cons}</p></div>
     <div class="ana pers"><div>${radar()}</div><div><h3>你是：${P[0]}</h3><p>${P[1]}</p>
-      <p class="note">民眾看的是標題，問「他該不該死」；法官看的是卷宗，問「證據夠不夠、刑度合不合法、理由站不站得住」。兩種眼光都重要——但只有一種，要簽上自己的名字。</p></div></div>
+      <p class="note">滑手機的人問：「她已經這麼苦了，還要罰她嗎？」穿法袍的人問：「如果不罰，下一個人呢？」兩個問題都是真的。</p></div></div>
     <div class="ana"><h3>資料來源</h3><p class="note">為了不打擾當事人與家屬，判決與新聞只列出名稱，不附連結。</p><ul class="src">
       <li>公視新聞網：兩案同日宣判報導</li>
       <li>司法院：臺南高分院114年度國審上訴字第8號新聞稿</li>
@@ -641,8 +638,7 @@ async function run(from) {
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
   await MOOD.thing(G.case, 1); snap = null;
-  try { await SWAP.play(G); } catch (e) { console.error(e); } // 換一個字：出錯也不能擋住結案
-  await PLAY.safe(async () => { G.hard = await PLAY.hard(); });
+  try { await EYES.play(G); } catch (e) { console.error(e); } // 隔天早上：出錯也不能擋住結案
   MOOD.on = false;
   try { REC.add(G); } catch (e) { console.error(e); }
   try { await CARD.show(G); } catch (e) { console.error(e); } // 圖卡出錯也不能擋住結案
@@ -682,7 +678,7 @@ function title() {
   }).then(v => {
     $('#panel').classList.remove('tp');
     if (!v) return about();
-    if (v.x === 'rec') return REC.show().then(title);
+    if (v.x === 'rec') return recs();
     if (v.x === 'name') return ME.ask().then(title);
     if (v.x) return extra(v.x);
     $('#dlg').classList.remove('hide');
@@ -696,6 +692,12 @@ async function open1(c) {
   if (!await notice(c)) return title();
   if (!ME.set) await ME.ask();
   G = G0(); G.case = c; UI.hud(); run(0);
+}
+async function recs() {
+  const c = await REC.show();
+  if (!c) return title();
+  $('#dlg').classList.remove('hide'); await life(() => PLAY.safe(() => SWAP.again(c))); $('#dlg').classList.add('hide');
+  return recs();
 }
 async function extra(x) {
   if (x === 'quick') {
@@ -733,9 +735,9 @@ function about() {
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
     <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」，第五案談「法律的上限不夠用時，怎麼判」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。這兩個部分的人物與案件全部是虛構的。</p>
-    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。結案前的「換一個字」，每次只換掉一個條件，讓你再判一次，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。</p>
+    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題與留言是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。' : ''}</p>
     <p>你是審判長王法官（名字可以在標題改）。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
-    <p>本作沒有標準答案。評價看的是你的理由：證據是否支撐結論、前後標準是否一致、程序是否合法。</p>
+    <p>本作沒有標準答案。真實判決也不是標準答案，它是另一個人簽下的名字。</p>
     <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；遊戲中的宣判，以宣讀主文與蓋院印呈現。</p>
     <p class="note">人名皆為化名；法庭對話、筆錄與留言為改編，判決結果依公開判決與新聞。本作不構成法律意見。</p>
     <p>本作想談的是審判的重量，不是評價任何一個真實的人。請不要搜尋、公開或打擾案件中的當事人與家屬。如果您是相關當事人或家屬，覺得內容不妥，請到<a href="https://github.com/cashwang77-dev/gavel-conscience/issues" target="_blank" rel="noopener">專案留言區</a>告訴我們（留言是公開的，請不要寫下個人資料）。</p>

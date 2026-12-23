@@ -115,7 +115,7 @@ const ASK = {
           h: ['「看他違反了多少該做的事，不是只數人數。」', '「好。這把尺，下一次也要拿得出來。」'], o: ['「我發現，我心裡其實在數人數。」', '「大部分的人都會。知道了，才有辦法多看一眼別的。」'] }];
     }
   },
-  pick(g) { return this.Q[g.case](g).filter(x => x.if).slice(0, 3); },
+  pick(g) { return this.Q[g.case](g).filter(x => x.if).slice(0, 2); },
   // 理由書上圈出被問的地方
   panel(g, x, i, n) {
     const hit = (x.hit || []).filter(k => g.reasons.includes(k)), rs = g.reasons.map((k, j) => `<p class="${hit.includes(k) ? 'ring' : ''}">${g.rt[j]}</p>`).join('');
@@ -176,7 +176,7 @@ const REC = {
   },
   add(g) {
     const s = this.sum(g); s.ch = s.ch.filter(Boolean);
-    this.d[g.case] = { ...s, r: g.reasons, rt: g.rt || [], nq: g.unq || [], hd: g.hard || '', ask: g.ask || [], sw: g.sw?.r || [], st: { emp: g.st.emp, rea: g.st.rea, law: g.st.law } };
+    this.d[g.case] = { ...s, r: g.reasons, rt: g.rt || [], nq: g.unq || [], ey: g.ey || null, ask: g.ask || [], sw: g.sw?.r || [], st: { emp: g.st.emp, rea: g.st.rea, law: g.st.law } };
     this.fresh = true; this.put();
   },
   // 跨案的觀察：只說看得到的事，不下評價
@@ -194,6 +194,8 @@ const REC = {
     if (q.length) o.push(['被追問的時候', `一共 ${q.length} 題。你堅持 ${k('hold')} 題，承認 ${k('own')} 題，沒有回答 ${k('mute')} 題。`]);
     const w = L.flatMap(c => d[c].sw || []), mv = w.filter(x => x.d !== '沒有改'), bad = mv.filter(x => x.k === 'no');
     if (w.length) o.push(['換一個字的時候', !mv.length ? `${w.length} 次，你都維持原判。` : `${w.length} 次裡，你改了 ${mv.length} 次。${bad.length ? `讓你改判、法律卻說不出差別的，是「${bad.map(x => x.s).join('」「')}」。` : '每一次，都還有理由可以寫。'}`]);
+    const ey = L.map(c => d[c].ey?.r).filter(Boolean), lt = ey.filter(x => x === '判太輕了').length, hv = ey.filter(x => x === '判太重了').length;
+    if (lt + hv) o.push(['隔天早上的你', `看到自己判決的標題，你覺得太輕 ${lt} 次、太重 ${hv} 次。下判決的，也是你。`]);
     return o;
   },
   table() {
@@ -217,13 +219,17 @@ const REC = {
         ${r.ch.length ? `<h4>途中，你改變過</h4><ul>${r.ch.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
         ${r.ask.length ? `<h4>上級審問你的</h4><ul class="ak">${r.ask.map(q => `<li><em class="k-${q.k}">${{ hold: '堅持', own: '承認', mute: '沒回答' }[q.k]}</em>${q.s}</li>`).join('')}</ul>` : ''}
         ${r.nq?.length ? `<h4>開庭時，你沒有問的</h4><ul>${r.nq.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+        ${r.ey?.r ? `<h4>隔天早上，滑手機的你</h4><p>看到標題，你想的是「${r.ey.r}」。車窗上的第一句話：${r.ey.w || ''}</p>` : ''}${r.ey?.nt ? '<h4>你對另一個自己說</h4><p class="ntt"></p>' : ''}
         ${r.hd ? `<h4>最難決定的一刻</h4><p class="hdt"></p>` : ''}
-        ${r.sw?.length ? `<h4>只換一件事，你會判</h4><ul>${r.sw.map(x => `<li>${x.s}：${x.v}（${x.d}）</li>`).join('')}</ul>` : ''}</section>`; }).join('')}
+        ${r.sw?.length ? `<h4>只換一件事，你會判</h4><ul>${r.sw.map(x => `<li>${x.s}：${x.v}（${x.d}）</li>`).join('')}</ul>` : ''}
+        <button class="opt swg" data-sw="${c}">${r.sw?.length ? '再換一次：' : ''}只換一個條件，你還會這樣判嗎？</button></section>`; }).join('')}
       ${old.length ? `<p class="note">${old.sort().map(c => `第${NO[c]}案`).join('、')}是在有這個功能之前判的，再判一次就會留下紀錄。</p>` : ''}
-      <p class="note">同一案重玩，會換成最新的一次。紀錄只存在這台裝置的瀏覽器裡，沒有上傳。</p>
+      <p class="note">同一案重玩，會換成最新的一次。紀錄只存在這台裝置的瀏覽器裡。</p>
       <div class="bar"><button class="pri alt" id="rm">清除紀錄</button><button class="pri" id="go">返回</button></div></div>`, (p, done) => {
       p.querySelector('#go').onclick = () => done();
       p.querySelectorAll('.hdt').forEach((e, i) => e.textContent = L.filter(c => d[c].hd).map(c => d[c].hd)[i]); // 玩家自己打的字，只當純文字放
+      p.querySelectorAll('.ntt').forEach((e, i) => e.textContent = L.filter(c => d[c].ey?.nt).map(c => d[c].ey.nt)[i]);
+      p.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => done(+b.dataset.sw));
       const b = p.querySelector('#rm'); let sure = false;
       b.onclick = () => { if (!sure) { sure = true; b.textContent = '再按一次，就會清除'; return; } this.d = {}; this.put(); done(); };
     });

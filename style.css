@@ -439,3 +439,22 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 @media(max-width:640px){.gut3{grid-template-columns:1fr 1fr}.sts{gap:7px}}
 @media(prefers-reduced-motion:reduce){.evc{animation:none}.sts i{transition:none}}
 .tlo{margin-bottom:12px}
+
+/* 隔天早上：車廂、兩個你、大家怎麼判 */
+.trn{position:relative;height:54px;overflow:hidden;border-radius:10px;margin-bottom:14px;background:linear-gradient(#232c38,#171c24);border:1px solid var(--line)}
+.trn i{position:absolute;top:10px;width:90px;height:22px;border-radius:12px;background:linear-gradient(90deg,#ffe2a600,#ffe2a666,#ffe2a600);animation:trn 3.4s linear infinite}.trn i:nth-child(2){top:22px;width:150px;animation-duration:5s;animation-delay:-2s;opacity:.6}.trn i:nth-child(3){top:6px;width:50px;animation-duration:2.3s;animation-delay:-1s}
+@keyframes trn{from{left:100%}to{left:-30%}}
+.phn{max-width:560px;margin:14px auto;animation:phn 5s ease-in-out infinite}@keyframes phn{0%,100%{transform:rotate(-.35deg)}50%{transform:translateY(-3px) rotate(.35deg)}}
+.fcs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.fc{background:#1a1e24;border-radius:10px;padding:14px 18px;border-top:3px solid var(--red);animation:fcl .9s both}.fc.dd{border-color:var(--blue);animation-name:fcr;animation-delay:.35s}
+@keyframes fcl{from{opacity:0;transform:translateX(-36px)}}@keyframes fcr{from{opacity:0;transform:translateX(36px)}}
+.fc h3{margin:0 0 6px}.fc.pp h3{color:#f08a98}.fc.dd h3{color:#9dbaf2}.fc p{margin:10px 0;line-height:1.75;font-size:calc(16px*var(--z))}.fc small,.tlo .opt small{display:block;color:var(--mut);font-size:calc(13px*var(--z))}.fv b{font:700 calc(22px*var(--z))/1.4 "Noto Serif TC",serif}
+.lgd{display:flex;gap:18px;font-size:calc(14px*var(--z))}.lgd span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:#e0707f}.lgd .dd::before{background:#6f97e6}
+.cbs{display:grid;gap:10px;margin:12px 0}.cr{display:grid;grid-template-columns:8em 1fr;gap:12px;align-items:center;font-size:calc(15px*var(--z));animation:fi .6s var(--d) both}.cb{display:flex;align-items:center;gap:8px;height:20px;padding-right:5.5em}
+.cb i{height:12px;min-width:2px;border-radius:0 4px 4px 0;background:#e0707f;transform-origin:0 50%;animation:cbg .8s var(--d) both}.cb.dd i{background:#6f97e6}.cb b{font-weight:400;font-size:calc(13px*var(--z));color:var(--mut);white-space:nowrap;margin-right:-5.5em}.cb.me b{color:var(--gold);font-weight:700}@keyframes cbg{from{transform:scaleX(0)}}
+.dmo{background:#5c4a28;color:#ffe2a6;padding:2px 8px;border-radius:4px}
+.why{margin:12px 0}.why summary{cursor:pointer;color:var(--mut);min-height:44px;display:flex;align-items:center}
+.rec .swg{margin-top:10px}
+@media(max-width:640px){.fcs{grid-template-columns:1fr}.cr{grid-template-columns:6.4em 1fr;gap:8px}}
+@media(prefers-reduced-motion:reduce){.trn i,.phn,.fc,.cr,.cb i{animation:none}}
+#panel.pl-train{background:radial-gradient(120% 60% at 50% 0,#2c3a4c,#141a22 60%,#0d1015)}
+.mrn .bar{flex-wrap:wrap}

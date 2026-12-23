@@ -16,6 +16,7 @@ window.MOOD = { on: false };
   const HEAVY = /量刑工作台|監護處分|五年之內|每個人寫下一個數字|撰寫判決理由|簽下/;
   MOOD.place = p => {
     p.classList.remove('pl-desk', 'pl-paper', 'pl-hall', 'ph1', 'ph2', 'ph3');
+    p.classList.toggle('pl-train', !!p.querySelector('.mrn')); if (p.querySelector('.mrn')) return; // 隔天早上人在車廂，不套辦公室
     if (!MOOD.on || p.querySelector('.nw,.share,.days,.flood,.rm')) return;
     const k = p.querySelector('.kick')?.textContent || '', h = p.querySelector('h2')?.textContent || '';
     if (/包廂重建|六張骨牌|如果你是她|聽一場道歉/.test(h)) return;
