@@ -30,14 +30,8 @@ const LIFE = {
 const say = (n, t) => UI.say(n, t, { who: null });
 const mum = (ex, t) => { Stage.show('C', 'wmom', ex); return UI.say('母親', t, { who: 'C' }); };
 
-// 結案後的接續頁
-function lifeGate() {
-  return UI.panel(`<div class="wrap gate"><p class="kick">案子結束了</p><h2>法官的一天，還沒有結束。</h2>
-    <p class="lead">${['母親住的安養院，請你有空過去一趟。', '咪法官說，她想單獨跟你談一件事。', '棒法官在檔案室等你。他手上有兩份很舊的判決。', '那封信，你該回了。'][LIFE.G.read]}</p>
-    <div class="bar"><button class="opt" id="no">先回標題</button><button class="pri" id="go">${CHAP[LIFE.G.read].n.replace('　', '：')}</button></div></div>`, (p, done) => {
-    p.querySelector('#go').onclick = () => done(true); p.querySelector('#no').onclick = () => done(false);
-  });
-}
+// 結案圖卡底下的接續：下一章的邀請
+const lifeNext = () => LIFE.open() ? { t: ['母親住的安養院，請你有空過去一趟。', '咪法官說，她想單獨跟你談一件事。', '棒法官在檔案室等你。他手上有兩份很舊的判決。', '那封信，你該回了。'][LIFE.G.read], b: CHAP[LIFE.G.read].n.replace('　', '：') } : null;
 
 // ── 面板：鐵盒 ──
 function boxPanel() {
@@ -131,8 +125,8 @@ const CHAP = [
       { t: '「承辦小姐，妳今天累不累？」', k: 'ask' }]);
     F.mom = a.k;
     if (a.k === 'son') { await mum('a', '你不要亂認。我兒子在上班，他很忙的。'); await inn('她沒有說錯。'); }
-    if (a.k === 'play') { await mum('n', `好。姓名？……姓${ME.s}啊。我兒子也姓${ME.s}。他字寫得很醜，可是很會念書。`); await inn('你在她的表格上，一筆一畫，把名字寫得很端正。'); }
-    if (a.k === 'ask') { await mum('s', '累啊。後面還排那麼多人。可是每一個人都等了很久，不能因為我累，就隨便寫。'); await inn('你坐直了一點，像被點到名。'); }
+    if (a.k === 'play') { await mum('n', `好。姓名？……姓${ME.s}啊。我兒子也姓${ME.s}。他字寫得很醜，可是很會念書。`); await nar('你在她的表格上，一筆一畫，把名字寫得很端正。'); }
+    if (a.k === 'ask') { await mum('s', '累啊。後面還排那麼多人。可是每一個人都等了很久，不能因為我累，就隨便寫。'); await nar('你坐直了一點，像被點到名。'); }
     await mum('n', '這個給你保管。櫃檯要關了。');
     await nar('她從枕頭旁邊，推過來一個鐵盒。');
     await boxPanel();

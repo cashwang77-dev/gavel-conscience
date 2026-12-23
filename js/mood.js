@@ -13,7 +13,7 @@ window.MOOD = { on: false };
   MOOD.key = name => name === 'chambers' && MOOD.phase() > 1 ? name + MOOD.phase() : name;
 
   // ── 判斷畫面：書桌前 desk、判決紙 paper、空的法庭 hall ──
-  const HEAVY = /量刑工作台|監護處分|五年之內|每個人寫下一個數字|撰寫判決理由|簽下/;
+  const HEAVY = /你要寫下的數字|監護處分|五年之內|每個人寫下一個數字|撰寫判決理由|簽下/;
   MOOD.place = p => {
     p.classList.remove('pl-desk', 'pl-paper', 'pl-hall', 'ph1', 'ph2', 'ph3');
     p.classList.toggle('pl-train', !!p.querySelector('.mrn')); if (p.querySelector('.mrn')) return; // 隔天早上人在車廂，不套辦公室

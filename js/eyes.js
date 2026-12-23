@@ -46,8 +46,7 @@ const EYES = {
     const D = this.C[g.case]?.(g); if (!D) return;
     const s = REC.sum(g), R = D.r || this.R, E = g.ey = {};
     Stage.bg('street'); Stage.clear();
-    await nar('隔天早上。車廂很擠。你站在門邊，拿出手機。');
-    await inn('昨天簽名的人是我。這節車廂裡，沒有人知道。');
+    await nar('隔天早上，車廂很擠。昨天簽名的人是你，這裡沒有人知道。你拿出手機。');
     const r = await UI.panel(`<div class="wrap mrn"><div class="trn" aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="kick">隔天早上</p><h2>你又是滑著手機的一般民眾了。</h2>
       <article class="nw phn"><span class="src">新聞快訊</span><h3 class="nolw">${D.h}</h3><ul class="cm">${D.c.map((x, i) => `<li style="animation-delay:${.6 + i * .7}s">${x}</li>`).join('')}</ul></article>
@@ -57,14 +56,13 @@ const EYES = {
     await inn((g.case === 3 ? this.RI3 : this.RI)[r]);
     await this.face(g, D, s, E);
     try { await CROWD.go(g, s, E); } catch (e) { console.error(e); } // 連不上網路也不能擋住結案
-    await nar('到站了。門打開，你把手機收進口袋。');
   },
   face(g, D, s, E) {
     const card = (k, n, lb, v, x, a, b) => `<section class="fc ${k}"><h3 class="nolw">${n}</h3><p class="fv nolw"><small>${lb}</small><b>${v}</b></p><p><small>${a}</small>${x[0]}</p><p><small>${b}</small>${x[1]}</p></section>`;
     return UI.panel(`<div class="wrap mrn"><div class="trn" aria-hidden="true"><i></i><i></i><i></i></div><p class="kick">車窗上，有兩個你</p><h2>${this.mid(g, s)}</h2>
       <div class="fcs">${card('pp', '滑手機的你', '那天的直覺', s.g >= 999 ? '無期或死刑' : fmtM(s.g), D.p, '看見了', '沒看見')}${card('dd', '簽名的你', g.case === 3 ? '第一次判決' : g.case === 4 ? '你寫下的數字' : '你的判決', s.v, D.j, '看見了', '沒看見')}</div>
       <p class="q">如果他們坐在同一張桌子，第一句話會是？</p><div class="tlo nolw">${this.W.map((w, i) => `<button class="opt" data-w="${i}">${w[0]}<small>${w[1]}</small></button>`).join('')}</div>
-      <div id="re" role="status" hidden><p class="cst tinT"></p><label class="fbl">想對另一個自己說一句話嗎？（可以不寫，只留在這台裝置）<textarea id="nt" maxlength="120" rows="2"></textarea></label>
+      <div id="re" role="status" hidden><p class="cst tinT"></p><details class="lw1"><summary>想對另一個自己說一句話</summary><label class="fbl">只留在這台裝置<textarea id="nt" maxlength="120" rows="2"></textarea></label></details>
       <div class="bar"><span></span><button class="pri" id="go">收起手機</button></div></div></div>`, (p, done) => {
       p.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
         E.k = +b.dataset.w; E.w = this.W[E.k][0]; UI.sfx('tick');
@@ -95,9 +93,8 @@ const CROWD = {
   async go(g, s, E) {
     if (!this.url()) return;
     const c = g.case, G1 = this.bk(s.g), V = this.bk(s.m), was = this.sent()[c];
-    const a = await UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>這節車廂裡的每一個人，也都判過這一案。</h2>
-      <p class="lead">想看看他們滑手機時怎麼想，穿上法袍之後又怎麼判嗎？</p>
-      ${was ? '<p class="note">這一案你放過答案了，這次只會看，不會再送一次。</p>' : '<p class="note">放進去的只有四樣：哪一案、你的直覺和判決各在哪個區間、剛才那句開場白選了哪一個。沒有名字，沒有你寫的字，也不會存下能認出你的資料。送出之後，因為不知道是誰的，就沒有辦法刪掉。</p>'}
+    const a = await UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>這節車廂裡的人，也都判過這一案。想看看他們怎麼判嗎？</h2>
+      ${was ? '<p class="note">這一案你放過答案了，這次只會看，不會再送一次。</p>' : '<p class="note">只會放進去四樣：哪一案、你的直覺和判決各在哪個區間、剛才選的那句話。沒有名字，也沒有你寫的字。因為不知道是誰的，送出之後就不能刪。</p>'}
       <div class="bar"><button class="opt" id="no">不用，下車</button>${was ? '' : '<button class="opt" id="see">只看，不放</button>'}<button class="pri" id="go">${was ? '看看大家' : '放進去，一起看'}</button></div></div>`, (p, done) => {
       p.querySelector('#no').onclick = () => done(0); p.querySelector('#go').onclick = () => done(was ? 1 : 2); if (!was) p.querySelector('#see').onclick = () => done(1);
     });

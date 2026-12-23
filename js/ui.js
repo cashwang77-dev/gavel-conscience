@@ -5,9 +5,20 @@ const UI = {};
   const dlg = $('#dlg'), nm = $('#nm'), tx = $('#tx'), opts = $('#opts');
   let adv = null;
   const go = () => { if (adv) adv(); };
-  dlg.addEventListener('click', go);
+  dlg.addEventListener('click', () => { if (!held) go(); });
+  $('#stage').addEventListener('click', () => { if (!held && !$('#panel').classList.contains('on')) go(); }); // 點畫面任何地方都能往下
+  // 按住不放：一直往下，直到放手或遇到選擇
+  let held = false, ht = 0, hi = 0;
+  const rel = () => { clearTimeout(ht); clearInterval(hi); hi = 0; dlg.classList.remove('ff'); setTimeout(() => { held = false; }, 30); };
+  for (const el of [dlg, $('#stage')]) el.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('button,.lw')) return;
+    clearTimeout(ht); ht = setTimeout(() => { if (!adv) return; held = true; dlg.classList.add('ff'); hi = setInterval(() => { if (adv) { go(); go(); } }, 110); }, 480);
+  });
+  for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, rel);
+  dlg.addEventListener('contextmenu', e => { if (held) e.preventDefault(); });
   addEventListener('keydown', e => {
     if ($('#panel').classList.contains('on')) return;
+    const nk = +e.key; if (nk && opts.children[nk - 1] && !e.repeat) { e.preventDefault(); return opts.children[nk - 1].click(); } // 數字鍵選擇
     if ((e.key === 'Enter' || e.key === ' ') && adv && !opts.children.length) { e.preventDefault(); go(); }
   });
 
@@ -34,24 +45,25 @@ const UI = {};
     nm.textContent = name || ''; log(name, text);
     opts.innerHTML = ''; tx.textContent = ''; LAW.hide(); dlg.classList.remove('next');
     if ('who' in o) Stage.focus(o.who);
-    let i = 0, done = false; dlg.setAttribute('aria-busy', 'true'); // 逐字顯示時先不報讀，整句好了再念
-    const fin = () => { done = true; clearInterval(t); dlg.removeAttribute('aria-busy'); tx.innerHTML = LAW.html(text); LAW.dlg(tx); dlg.classList.add('next'); };
+    Stage.mood(o.inner ? .85 : .3); Stage.talk = !!Stage.who && !o.inner;
+    let i = 0, done = false, au = 0; dlg.setAttribute('aria-busy', 'true'); // 逐字顯示時先不報讀，整句好了再念
+    const fin = () => { done = true; clearInterval(t); Stage.talk = false; if (UI.auto) au = setTimeout(() => adv?.(), 1100 + text.length * 85); dlg.removeAttribute('aria-busy'); tx.innerHTML = LAW.html(text); LAW.dlg(tx); dlg.classList.add('next'); };
     const t = setInterval(() => {
       i++; tx.textContent = text.slice(0, i);
       if (i >= text.length) fin();
-    }, RM ? 1 : 24);
+    }, RM ? 1 : 20);
     if (UI.fast) fin();
-    adv = () => { if (!done) return fin(); adv = null; UI.sfx('tick'); res(); };
+    adv = () => { if (!done) return fin(); adv = null; clearTimeout(au); UI.sfx('tick'); res(); };
   });
 
   UI.choice = (text, list, o = {}) => new Promise(res => {
     adv = null;
     dlg.classList.toggle('inner', !!o.inner);
     log(o.name, text); nm.textContent = o.name || ''; tx.innerHTML = LAW.html(text || ''); LAW.dlg(tx); dlg.classList.remove('next');
-    opts.innerHTML = '';
+    opts.innerHTML = ''; Stage.talk = false; if (o.inner) Stage.mood(.85);
     for (const it of list) {
       const b = document.createElement('button');
-      b.textContent = it.t; b.disabled = !!it.dis;
+      b.textContent = it.t; b.disabled = !!it.dis; b.style.setProperty('--i', opts.children.length);
       b.onclick = e => { e.stopPropagation(); opts.innerHTML = ''; UI.sfx('tick'); log('你選擇', it.t); res(it); };
       opts.append(b);
     }
@@ -64,11 +76,18 @@ const UI = {};
     mount(p, v => { if (UI.duck.v < 1) UI.duck(1, 2); p.classList.remove('on'); p.innerHTML = ''; res(v); });
   });
 
-  UI.card = (t, s) => new Promise(res => {
-    const c = $('#chap');
-    c.innerHTML = `<div><small>${s}</small><b>${ME.t(t)}</b></div>`;
-    c.classList.add('on'); UI.sfx('thud');
-    setTimeout(() => { c.classList.remove('on'); res(); }, RM ? 900 : 1900);
+  // 章名：開場、判決、揭曉用整頁（點一下就過）；其他幕只在角落淡淡出現，不擋路
+  UI.card = (t, s, soft) => new Promise(res => {
+    const c = $('#chap'), at = ME.t(t).split('　').pop();
+    clearTimeout(c.t); c.onclick = null;
+    c.innerHTML = `<div><small>${s}</small><b>${at}</b></div>`;
+    c.classList.toggle('soft', !!soft); void c.offsetWidth; c.classList.add('on');
+    if (soft) { c.t = setTimeout(() => c.classList.remove('on'), 2600); return setTimeout(res, RM ? 0 : 260); }
+    UI.sfx('thud');
+    const end = () => { clearTimeout(c.t); c.onclick = null; c.classList.remove('on'); removeEventListener('keydown', key, true); res(); };
+    const key = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); end(); } };
+    addEventListener('keydown', key, true); c.onclick = e => { e.stopPropagation(); end(); };
+    c.t = setTimeout(end, RM ? 900 : 1700);
   });
 
   UI.toast = (t, cls = '') => {
@@ -82,15 +101,13 @@ const UI = {};
   UI.LB = LB;
   UI.hud = () => {
     $('#hud').innerHTML = Object.keys(LB).map(k =>
-      `<span class="m m-${k}">${LB[k]}<i><b style="width:${Math.min(100, G.st[k] * 14)}%"></b></i></span>`).join('');
+      `<span class="m m-${k}${G.st[k] ? '' : ' z'}">${LB[k]}<i><b style="width:${Math.min(100, G.st[k] * 14)}%"></b></i></span>`).join('');
   };
   UI.st = fx => {
     if (!fx) return;
-    for (const k in fx) {
-      G.st[k] = Math.max(0, G.st[k] + fx[k]);
-      UI.toast(`${LB[k]} ${fx[k] > 0 ? '+' : ''}${fx[k]}`, 'st-' + k);
-    }
+    for (const k in fx) G.st[k] = Math.max(0, G.st[k] + fx[k]);
     UI.hud();
+    for (const k in fx) $('#hud .m-' + k).classList.add(fx[k] > 0 ? 'up' : 'dn'); // 只讓那個字亮一下，不跳分數
   };
 
   let ac;
@@ -154,7 +171,7 @@ const UI = {};
   // 選單：進度、音樂、字級、文字速度、回標題
   const conf = k => { try { return localStorage.getItem('hcxz_' + k) === '1'; } catch (e) { return false; } };
   const keep = (k, v) => { try { localStorage.setItem('hcxz_' + k, v ? '1' : '0'); } catch (e) { } };
-  let big = conf('big'); UI.fast = conf('fast');
+  let big = conf('big'); UI.fast = conf('fast'); UI.auto = conf('auto');
   document.documentElement.classList.toggle('big', big);
   const mn = document.createElement('div'); mn.id = 'menu'; mn.setAttribute('role', 'dialog'); mn.setAttribute('aria-label', '選單'); $('#app').append(mn);
   const close = () => { mn.classList.remove('on'); $('#menubtn').focus({ preventScroll: true }); };
@@ -165,6 +182,8 @@ const UI = {};
       <button type="button" data-m="amb">環境聲<b>${MOOD.amb() ? '開' : '關'}</b></button>
       <button type="button" data-m="big">文字大小<b>${big ? '大' : '標準'}</b></button>
       <button type="button" data-m="fast">文字出現方式<b>${UI.fast ? '整句' : '逐字'}</b></button>
+      <button type="button" data-m="auto">自動往下播<b>${UI.auto ? '開' : '關'}</b></button>
+      <p class="tip">按住畫面不放可以快轉；電腦可用空白鍵往下、數字鍵選擇。</p>
       ${w ? `<button type="button" data-m="out">回標題<b>${w.o}</b></button>` : ''}
       <button type="button" class="pri" data-m="x">繼續</button></div>`;
   };
@@ -172,7 +191,7 @@ const UI = {};
     e.stopPropagation(); const m = e.target.closest('[data-m]')?.dataset.m;
     if (m === 'x' || e.target === mn) return close();
     if (m === 'out') return UI.leave();
-    if (m === 'snd') UI.sound(); else if (m === 'amb') MOOD.amb(!MOOD.amb()); else if (m === 'big') { keep('big', big = !big); document.documentElement.classList.toggle('big', big); } else if (m === 'fast') keep('fast', UI.fast = !UI.fast); else return;
+    if (m === 'snd') UI.sound(); else if (m === 'amb') MOOD.amb(!MOOD.amb()); else if (m === 'big') { keep('big', big = !big); document.documentElement.classList.toggle('big', big); } else if (m === 'fast') keep('fast', UI.fast = !UI.fast); else if (m === 'auto') { keep('auto', UI.auto = !UI.auto); if (UI.auto) dlg.click(); } else return;
     draw(); mn.querySelector(`[data-m=${m}]`).focus({ preventScroll: true });
   });
   addEventListener('keydown', e => { if (mn.classList.contains('on')) { if (e.key === 'Escape') close(); e.stopPropagation(); } }, true);

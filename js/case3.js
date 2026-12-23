@@ -2,19 +2,19 @@
 const D0 = () => ({ opened: {}, marks: [], scale: {}, inv: [], v1: null, s1: null, delay: false, lifts: 0, signed: null, conf: {}, played: [], room: null, v2: null, dissent: false, R: { opened: {}, marks: [], scale: {} } });
 const NAME3 = { defD: '被告　簡先生', defE: '被告　簡先生（十五年後）', famD: '殉職員警家屬', docF: '鑑定人　法醫' };
 const CARDS3 = {
-  d_conf: { t: '自白書與檢察官訊問筆錄：承認對員警開槍' }, d_recant: { t: '自白當天下午，帶回現場時就翻供，還要求驗槍' },
-  d_hand: { t: '證人：看過石先生把槍交給被告' }, d_handtime: { t: '證人說的交槍時間，在石先生射酒瓶「之前」' },
-  d_nomove: { t: '所有證人筆錄裡，沒有人看到被告離開座位' }, d_gsr: { t: '被告右手虎口驗出火藥殘跡' },
-  d_gsr2: { t: '沒有開槍的友人，手上也驗出火藥殘跡' }, d_shell: { t: '彈殼散落在石先生的座位旁' },
-  d_aut: { t: '解剖報告：員警身中三槍，槍槍致命部位' }, d_photo: { t: '胸口照片像有兩個洞，報告只寫一個' },
-  d_fam: { t: '家屬：他出門前說，巡完這班就回來' }, d_video: { t: '自白錄影：寫自白書前，沒有告知權利' },
-  d_injury: { t: '看守所入所檢查：左眼瘀血浮腫、左大腿瘀青' }, d_seq: { t: '鑑定證人：第一槍後就倒地，後兩槍是倒地後才中的' },
-  d_seat: { t: '從被告的座位，後兩槍的角度對不起來' }, d_friend: { t: '同包廂友人：我趴下了，沒看到是誰開的槍' },
-  e_hole: { t: '胸口有兩個創口：同一顆子彈擦過手肘再射入' }, e_same: { t: '三槍來自同一把槍、同一方向，接連打完' },
-  e_blood: { t: '茶几上大量滴落血跡：員警中槍後沒有立刻倒地' }, e_gsr: { t: '光是警方就開了 19 槍，火藥殘跡可能互相沾染' },
-  e_drag: { t: '兩個座位之間沒有拖曳血跡，被告左小腿已中彈貫穿' }, e_heart: { t: '石先生胸口中彈，但中彈後未必立刻失去行動能力' },
-  e_injury: { t: '入所新傷出現在警方借提之後、自白之前' }, e_rights: { t: '勘驗錄影：寫自白書前，未依法告知權利' },
-  e_conf: { t: '自白書：承認開槍，檢察官訊問時也承認' }, e_hand: { t: '證人：看過石先生把槍交給被告' }, e_who: { t: '無法確定是哪一位警察造成被告的傷' }
+  d_conf: { t: '他寫了自白書，在檢察官面前也承認開槍' }, d_recant: { t: '當天下午他就改口：我沒開槍，請你們去驗槍' },
+  d_hand: { t: '證人：看過石先生把槍交給被告' }, d_handtime: { t: '交槍的時間，是在石先生開槍打酒瓶「之前」' },
+  d_nomove: { t: '沒有一個人看到他離開座位' }, d_gsr: { t: '他的右手驗出火藥' },
+  d_gsr2: { t: '沒開槍的朋友，手上也驗出火藥' }, d_shell: { t: '彈殼散落在石先生的座位旁' },
+  d_aut: { t: '警察身上中了三槍，槍槍要害' }, d_photo: { t: '胸口照片像有兩個洞，報告只寫一個' },
+  d_fam: { t: '家屬：他出門前說，巡完這班就回來' }, d_video: { t: '錄影帶：寫自白書前，沒人告訴他可以不說話' },
+  d_injury: { t: '他進看守所那天：左眼腫了，大腿有瘀青' }, d_seq: { t: '專家：第一槍就倒地，後兩槍是倒地後才中的' },
+  d_seat: { t: '從他的座位開槍，後兩槍的角度對不起來' }, d_friend: { t: '同包廂的朋友：我趴下了，沒看到是誰' },
+  e_hole: { t: '照片裡真的有兩個洞：子彈先擦過手肘，再射進胸口' }, e_same: { t: '三槍來自同一把槍、同一方向，接連打完' },
+  e_blood: { t: '茶几上很多血：警察中槍後，沒有馬上倒下' }, e_gsr: { t: '那晚光警方就開了19槍，火藥可能沾到每個人手上' },
+  e_drag: { t: '他的小腿被打穿了，兩個座位之間卻沒有血跡' }, e_heart: { t: '石先生胸口中彈，但中彈後可能還能動' },
+  e_injury: { t: '他身上的新傷，是被警察帶走之後才有的' }, e_rights: { t: '錄影帶：寫自白書前，沒人告訴他可以不說話' },
+  e_conf: { t: '他寫了自白書，在檢察官面前也承認' }, e_hand: { t: '證人：看過石先生把槍交給被告' }, e_who: { t: '查不出是哪一個警察弄傷他的' }
 };
 const THINK3 = {
   d_conf: '他自己都承認了。……還需要想嗎？', d_recant: '早上承認，下午就翻供。中間發生了什麼事？', d_handtime: '那之後呢？槍後來在誰手上，沒有人說。',
@@ -25,12 +25,12 @@ const THINK3 = {
 
 // ── 卷宗（2005）──
 const DOCS_D = [
-  { id: 'd1', t: '起訴書', l: [['p', '某年一月某日晚間九時許，石先生（化名）與被告簡先生（化名）等人在某 KTV 包廂飲酒。石先生因不滿而朝天花板開三槍、朝茶几上的酒瓶開一槍。'], ['p', '員警據報到場，進門後爆發槍戰，前後不過十幾秒。一名員警身中三槍，隔天早上不治；石先生中彈死亡；被告左小腿中彈貫穿。'], ['p', '檢察官認為：石先生先前把制式手槍交給被告保管，被告以該槍射殺員警。'], ['m', 'd_aut', '相驗及解剖報告：員警身中三槍，均在頭、胸等致命部位。']] },
-  { id: 'd2', t: '被告的自白', l: [['p', '案發隔天早上八點左右，被告在分局寫下自白書，接著製作警詢筆錄。兩個多小時後，檢察官在醫院訊問，他起初沒有承認，看過警詢筆錄後才承認。'], ['m', 'd_conf', '「石先生把一枝改造手槍交給我。我用那枝槍，朝警察開了兩槍。」'], ['m', 'd_recant', '同日下午，警方把被告帶回現場。被告改口：「我沒有開槍，請你們去驗槍。」'], ['p', '被告在歷次開庭都主張：自白是被警察逼出來的。']] },
-  { id: 'd3', t: '證人筆錄', l: [['m', 'd_hand', '友人甲：「我有看到他把槍拿給簡先生。」'], ['m', 'd_handtime', '（同一份筆錄，第七頁）問：「什麼時候？」答：「在他開槍打酒瓶之前。」'], ['m', 'd_nomove', '友人乙、丙：「一開槍大家就趴下了。」各份筆錄都沒有提到，有人看見被告離開座位。']] },
-  { id: 'd4', t: '槍彈與火藥鑑驗', l: [['m', 'd_gsr', '被告右手虎口：檢出火藥殘跡。'], ['m', 'd_gsr2', '附表二（頁尾小字）：友人二人未持槍，左手或右手亦檢出火藥殘跡。'], ['m', 'd_shell', '現場圖：制式手槍彈殼，集中在石先生座位附近。']] },
-  { id: 'd5', t: '解剖照片', l: [['p', '報告文字：右臉一處、頭部一處、右胸一處，合計三槍。'], ['m', 'd_photo', '照片編號十七：右胸。仔細看，創口似乎不只一個。報告沒有說明。']] },
-  { id: 'd6', t: '家屬陳述', l: [['m', 'd_fam', '「他出門前說，巡完這一班就回來。那天家裡的燈，一直亮著。」'], ['p', '「三年多了，案子來來回回。拜託法官，給我們一個交代。」']] }
+  { id: 'd1', t: '起訴書', l: [['p', '那一晚，石先生和簡先生幾個人在包廂喝酒。石先生開槍打天花板、打酒瓶。警察趕到，門一開，槍戰十幾秒就結束。'], ['p', '一名警察、石先生，都沒有活下來。簡先生小腿中彈。檢察官說：槍在簡先生手上，警察是他殺的。'], ['m', 'd_aut', '警察身上中了三槍，都在要害。']] },
+  { id: 'd2', t: '被告的自白', l: [['p', '隔天早上八點，他在警察局寫下自白書。兩個多小時後，檢察官問他，他起初不認，看過筆錄才認。'], ['m', 'd_conf', '「石先生把一枝改造手槍交給我。我用那枝槍，朝警察開了兩槍。」'], ['m', 'd_recant', '同一天下午，回到現場，他改口：「我沒有開槍，請你們去驗槍。」之後每一次開庭，他都說自白是被逼的。']] },
+  { id: 'd3', t: '證人筆錄', l: [['m', 'd_hand', '朋友甲：「我有看到石先生把槍拿給他。」'], ['m', 'd_handtime', '（第七頁，小字）「什麼時候？」「在石先生開槍打酒瓶之前。」'], ['m', 'd_nomove', '朋友乙、丙：「一開槍大家就趴下了。」沒有人看見他離開座位。']] },
+  { id: 'd4', t: '槍彈與火藥鑑驗', l: [['m', 'd_gsr', '他的右手：驗出火藥。'], ['m', 'd_gsr2', '（頁尾，小字）兩個沒拿槍的朋友，手上也驗出火藥。'], ['m', 'd_shell', '現場圖：彈殼，集中在石先生的座位旁。']] },
+  { id: 'd5', t: '解剖照片', l: [['m', 'd_photo', '報告寫：三槍，三個傷口。可是照片編號十七，右胸上，好像不只一個洞。報告沒有說明。']] },
+  { id: 'd6', t: '家屬陳述', l: [['m', 'd_fam', '「他出門前說，巡完這一班就回來。那天家裡的燈，一直亮著。」'], ['p', '「三年多了。拜託法官，給我們一個交代。」']] }
 ];
 // ── 只夠做兩件事 ──
 const INV = [
@@ -42,10 +42,10 @@ const INV = [
 ];
 // ── 卷宗（2016）──
 const DOCS_E = [
-  { id: 'e1', t: '檢察官聲請再審', l: [['p', '聲請人不是律師，是高等檢察署的檢察官。媒體稱這是檢方替定讞死囚聲請再審的首例。'], ['p', '前一年，刑事訴訟法第420條修正：新事實、新證據不必是判決後才出現的，也可以和舊證據放在一起綜合判斷。'], ['m', 'e_conf', '原確定判決的重要依據：被告的自白。'], ['m', 'e_hand', '原確定判決的另一項依據：證人看過石先生把槍交給被告。']] },
-  { id: 'e2', t: '新的法醫鑑定', l: [['m', 'e_hole', '重看當年的照片：員警右胸有兩個創口，右手肘內側還有一處沒被記載的傷。應是同一顆子彈擦過手肘，再射進彎腰時皺起的胸口。'], ['m', 'e_same', '三槍出自同一把制式手槍，都由右往左、同一方向，接連射擊。同一把槍，不到兩秒就能打完十發。'], ['m', 'e_heart', '石先生胸口中彈。聲請再審的一方主張：中彈後，人未必立刻失去行動能力。']] },
-  { id: 'e3', t: '現場血跡重建', l: [['m', 'e_blood', '茶几上有大量滴落的血跡：員警中槍後沒有馬上倒下。這和當年「第一槍後立即倒地」的說法不同。'], ['m', 'e_drag', '被告的座位到門口有血跡；到石先生的座位之間，沒有。'], ['m', 'e_gsr', '小小的包廂裡，光是警方就開了十九槍。未開槍的人手上，也驗出火藥殘跡。']] },
-  { id: 'e4', t: '自白的錄影與傷勢', l: [['m', 'e_rights', '勘驗結果：寫自白書之前，沒有依法詢問姓名、告知權利。'], ['m', 'e_injury', '醫院病歷沒有眼傷；入所檢查卻有左眼瘀血浮腫、左大腿瘀青。傷，出現在警方借提之後。'], ['m', 'e_who', '卷內資料，無法確定是哪一位警察造成的。']] },
+  { id: 'e1', t: '檢察官聲請再審', l: [['p', '這一次，說「可能判錯了」的不是律師，是檢察官。他替一個死刑犯，請法院重新審一次。'], ['m', 'e_conf', '當年判死刑，靠的是他的自白。'], ['m', 'e_hand', '還有一個朋友的話：看過石先生把槍交給他。']] },
+  { id: 'e2', t: '新的法醫鑑定', l: [['m', 'e_hole', '重看當年的照片：右胸真的有兩個洞，手肘也有一處沒人寫下的傷。是同一顆子彈，擦過手肘，再射進胸口。'], ['m', 'e_same', '三槍，同一把槍，同一個方向，接連打完。這把槍，不到兩秒就能打完十發。'], ['m', 'e_heart', '石先生胸口也中了彈。可是中彈的人，不一定馬上就不能動。']] },
+  { id: 'e3', t: '現場血跡重建', l: [['m', 'e_blood', '茶几上有很多血：警察中槍後，沒有馬上倒下。和當年說的不一樣。'], ['m', 'e_drag', '簡先生的小腿被打穿。他的座位到石先生的座位之間，沒有血跡。'], ['m', 'e_gsr', '小小的包廂裡，光是警方就開了十九槍。沒開槍的人，手上也有火藥。']] },
+  { id: 'e4', t: '自白的錄影與傷勢', l: [['m', 'e_rights', '寫自白書之前，沒有人告訴他：你可以不說話，你可以請律師。'], ['m', 'e_injury', '送醫時，眼睛沒有傷。進看守所時，左眼腫了，大腿瘀青。中間，他在警察手上。'], ['m', 'e_who', '查不出，是哪一個警察。']] },
   { id: 'e5', t: '最後一頁', get l() { return [['p', '主文的下面，有三個簽名。最上面那一個，和你同姓。'], ['p', '那是當年的王法官。你沒有見過他。'], ['p', '你注意到最後一筆有一點抖。']].map(([a, b]) => [a, ME.t(b)]); } }
 ];
 const NEWS_D = [{
@@ -53,11 +53,10 @@ const NEWS_D = [{
   c: ['都抓到人了，還要查什麼？', '那位員警今晚本來可以回家的', '聽說已經認罪了', '包廂裡不是還有別人嗎？']
 }];
 const CONF = [
-  { id: 'a', t: '「石先生把槍交給我保管。」', p: '友人也說看過他交槍。', d: '友人說的時間，是射酒瓶之前。射酒瓶的是石先生——所以那之後，槍又回到他手上了嗎？' },
-  { id: 'b', t: '「我坐在沙發上，朝警察開槍。」', p: '他的右手虎口驗出火藥殘跡。', d: '同包廂沒有開槍的人，手上也驗出火藥殘跡。' },
-  { id: 'c', t: '「我用石先生給我的改造手槍，開了兩槍。」', p: '石先生確實交過改造手槍給他。', d: '員警身上是三槍，不是兩槍；打中他的是另一枝制式手槍，不是改造手槍。' },
-  { id: 'd', t: '「開完槍，我把槍丟進垃圾桶。」', p: '原確定判決採信了這個說法。', d: '打中員警的那枝槍，是在石先生右手邊下方的垃圾桶找到的，和被告隔著兩個人。' },
-  { id: 'e', t: '「以上，都是我自己願意說的。」', p: '兩個多小時後，他在檢察官面前也承認了。', d: '寫自白書前沒有告知權利；入所時身上有新傷。' }
+  { id: 'a', t: '「石先生把槍交給我保管。」', p: '朋友也說，看過石先生交槍給他。', d: '那之後，石先生又拿槍打了酒瓶。槍，早就回到石先生手上。' },
+  { id: 'c', t: '「我用石先生給我的改造手槍，開了兩槍。」', p: '石先生真的有一枝改造手槍。', d: '警察身上是三槍，不是兩槍。而且，打中他的是另一枝槍。' },
+  { id: 'd', t: '「開完槍，我把槍丟進垃圾桶。」', p: '槍，真的在垃圾桶裡找到。', d: '那個垃圾桶在石先生手邊。和他，隔著兩個人。' },
+  { id: 'e', t: '「以上，都是我自己願意說的。」', p: '兩個多小時後，他在檢察官面前也承認了。', d: '那一天，他身上多了新的傷。' }
 ];
 
 // ── 面板：情、理、法（三案共用）──
@@ -140,14 +139,14 @@ function signPanel({ h, main, lines, ms, alt }) {
 
 // ── 面板：包廂重建 ──
 const HYP = [
-  { id: 'sit', b: '假設一', t: '被告坐在自己的位子，開了三槍', f: [[1, '第一槍打中員警右臉：原確定判決就是這樣認定的。'], [-1, '後兩槍的彈道，指向石先生的座位，不是他的座位。'], [-1, '從這個角度，胸口那一槍會先被員警的右手臂擋住。']] },
-  { id: 'move', b: '假設二', t: '被告開一槍，移動到石先生那邊，再開兩槍', f: [[1, '這樣，三槍的角度就勉強對得上。'], [-1, '三槍接連打完。他得在這短短的時間裡越過兩個人，走道只有三、四十公分寬。'], [-1, '左右兩位友人都說：他一直靠著我，沒有動過。'], [-1, '他的小腿中彈貫穿，兩個座位之間卻沒有拖曳血跡。']] },
-  { id: 'other', b: '假設三', t: '三槍都來自石先生的座位', f: [[1, '三槍同一方向、連續，彈道對得上。'], [1, '彈殼就散落在石先生座位旁。'], [0, '石先生也中彈身亡。他中彈後還能不能開槍，各方看法不同。'], [0, '他已經死了，沒有辦法替自己辯解。']] }
+  { id: 'sit', b: '假設一', t: '被告坐在自己的位子，開了三槍', f: [[1, '第一槍的角度，對得上。'], [-1, '後兩槍的方向，指向石先生的座位，不是他的。']] },
+  { id: 'move', b: '假設二', t: '被告開一槍，移動到石先生那邊，再開兩槍', f: [[1, '三槍的角度，勉強對得上。'], [-1, '一瞬間，他得越過兩個人。旁邊的朋友卻說：他一直靠著我，沒有動。'], [-1, '他的小腿被打穿了，地上卻沒有血跡。']] },
+  { id: 'other', b: '假設三', t: '三槍都來自石先生的座位', f: [[1, '方向對得上，彈殼也在他的座位旁。'], [0, '可是他已經死了，不能替自己辯解。']] }
 ];
 function roomPanel(store) {
   const S = { d: [318, 78], x: [498, 150], o: [262, 292] };
   const dot = (x, y, c, t, id = '') => `<g ${id ? `id="${id}"` : ''} class="pp1"><circle cx="${x}" cy="${y}" r="17" fill="${c}"/><text x="${x}" y="${y + 5}" text-anchor="middle">${t}</text></g>`;
-  return UI.panel(`<div class="wrap"><h2>包廂重建</h2><p class="lead">把三種可能，都在這個房間裡演一次。三種都看完，才能下判斷。</p>
+  return UI.panel(`<div class="wrap"><h2>包廂重建</h2><p class="lead">三種可能，都在這個房間裡演一次。</p>
     <svg id="room" viewBox="0 0 600 370" class="room"><rect x="6" y="6" width="588" height="358" rx="8" fill="#171b22" stroke="#39414d"/>
       <path d="M150 34 H560 V240 H520 V98 H150Z" fill="#3a2430" stroke="#5c3a4b"/><rect x="190" y="150" width="230" height="74" rx="6" fill="#26313d" stroke="#4a5c70"/>
       <rect x="452" y="206" width="22" height="26" fill="#444c57"/><text x="463" y="250" text-anchor="middle" class="sm">垃圾桶</text><text x="305" y="192" text-anchor="middle" class="sm">茶几</text>
@@ -158,7 +157,7 @@ function roomPanel(store) {
     <p class="note">示意圖，非現場比例。人物為化名。</p>
     <div class="hy">${HYP.map(h => `<button data-h="${h.id}"><b>${h.b}</b>${h.t}</button>`).join('')}</div><ul class="cks" id="fx"></ul>
     <h3 id="qq" hidden>看完三種可能，哪一種最說得通？</h3>
-    <div class="bar col" id="an" hidden>${[...HYP.map(h => [h.id, h.b + '：' + h.t]), ['doubt', '我不能確定是誰。但「被告開槍」已經有合理的懷疑。']].map(([v, t]) => `<button class="pri alt" data-v="${v}">${t}</button>`).join('')}</div></div>`, (p, done) => {
+    <div class="bar col" id="an" hidden>${[...HYP.map(h => [h.id, h.b + '：' + h.t]), ['doubt', '我不知道是誰。但我不敢說，一定是他。']].map(([v, t]) => `<button class="pri alt" data-v="${v}">${t}</button>`).join('')}</div></div>`, (p, done) => {
     const mv = p.querySelector('#mv'), sec = p.querySelector('#sec'); let tm = [];
     const play = h => {
       tm.forEach(clearTimeout); tm = [];
@@ -179,7 +178,7 @@ function roomPanel(store) {
         if (!store.played.includes(h.id)) store.played.push(h.id);
         if (store.played.length === 3) { p.querySelector('#an').hidden = p.querySelector('#qq').hidden = false; }
         save();
-      }, RM ? 50 : 2700));
+      }, RM ? 50 : h.id === 'move' ? 2500 : 1300));
     };
     p.querySelectorAll('[data-h]').forEach(b => b.onclick = () => play(HYP.find(h => h.id === b.dataset.h)));
     p.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { tm.forEach(clearTimeout); done(b.dataset.v); });
@@ -188,37 +187,14 @@ function roomPanel(store) {
 }
 
 // ── 面板：自白逐句 ──
-function confPanel(store) {
-  return UI.panel(`<div class="wrap"><h2>一句一句，讀他的自白</h2><p class="lead">先憑感覺判斷這句話能不能信，再看卷證怎麼說。看完可以改。</p>
-    <ol class="day">${CONF.map(e => `<li data-id="${e.id}"><p>${e.t}</p><div class="seg"><button data-v="1">可信</button><button data-v="0">說不準</button><button data-v="-1">不可信</button></div>
-      <div class="two" hidden><p class="pp"><b>支持</b>${e.p}</p><p class="dd"><b>懷疑</b>${e.d}</p></div></li>`).join('')}</ol>
-    <p id="dl" class="leanT"></p><div class="bar"><span></span><button class="pri" id="go" disabled>放下這份自白</button></div></div>`, (p, done) => {
-    const first = {};
-    const draw = () => {
-      const v = Object.values(store.conf);
-      p.querySelectorAll('.day li').forEach(li => {
-        const x = store.conf[li.dataset.id]; li.className = x == null ? '' : 'v' + x; li.querySelector('.two').hidden = x == null;
-        li.querySelectorAll('button').forEach(b => b.classList.toggle('on', x != null && +b.dataset.v === x));
-      });
-      p.querySelector('#dl').textContent = `已判斷 ${v.length}/${CONF.length}` + (v.length === CONF.length ? `｜可信 ${v.filter(x => x > 0).length}、說不準 ${v.filter(x => !x).length}、不可信 ${v.filter(x => x < 0).length}` : '');
-      p.querySelector('#go').disabled = v.length < CONF.length;
-    };
-    p.querySelectorAll('.day li').forEach(li => li.querySelectorAll('button').forEach(b => b.onclick = () => {
-      const id = li.dataset.id, v = +b.dataset.v;
-      if (id in first && first[id] !== v) store.confSw = true;
-      if (!(id in first)) first[id] = v;
-      store.conf[id] = v; UI.sfx('mark'); draw(); save();
-    }));
-    p.querySelector('#go').onclick = () => done(); draw();
-  });
-}
+const confPanel = store => { store.conf = {}; return pairPanel('他的自白，一句一句讀', CONF, store.conf, '這一句，你信嗎？', '我信', 1, '我不信', '說不準'); };
 
 // ── 面板：五千多個日子 ──
 function daysPanel() {
   const L = [[0, '第 1 天。小腿的傷口還沒癒合。'], [600, '有人結婚，有人搬家。他寫信回家。'], [1601, '死刑定讞。從這天起，他不知道哪一天會是最後一天。'], [2600, '每天傍晚，他聽走廊的腳步聲停在哪一間。'], [3700, '外面的人換了手機，換了總統。'], [4400, '監察院提出調查報告。有人開始重看那些照片。'], [5231, '門開了。']];
   return UI.panel(`<div class="wrap days"><p class="kick">2002 → 2016</p><p class="dn"><b id="n">0</b> 天</p><p class="lead" id="l"></p><div class="trk"><i id="b"></i></div>
     <p class="note">關押天數依媒體報導為 5,231 天。文字為改編。</p><div class="bar"><span></span><button class="pri" id="go">跳過</button></div></div>`, (p, done) => {
-    const T = RM ? 1 : 15000, t0 = performance.now(); let k = -1, end = false;
+    const T = RM ? 1 : 11000, t0 = performance.now(); let k = -1, end = false;
     const t = setInterval(() => {
       const q = Math.min(1, (performance.now() - t0) / T), n = Math.round(q * 5231), i = L.findLastIndex(x => x[0] <= n);
       p.querySelector('#n').textContent = n.toLocaleString(); p.querySelector('#b').style.width = q * 100 + '%';
@@ -244,20 +220,17 @@ const ACTS3 = [
     Stage.bg('ktv');
     await nar('2002年1月，晚上九點多。一間 KTV 的包廂。');
     Stage.shake(); Stage.flash(); UI.sfx('shot');
-    await nar('槍戰只有十幾秒。');
+    await nar('十幾秒，就結束了。');
     Stage.bg('street');
-    await nar('隔天早上，你在早餐店的電視上看到這則新聞。');
-    await newsPanel(NEWS_D, '2002年1月　早晨', '一則快訊。你還沒有看過任何證據。');
+    await newsPanel(NEWS_D, '2002年1月　早晨', '早餐店的電視，正在播。');
     await nar('老闆把電視轉大聲：「這種人，抓到就該槍斃。」店裡的人都點頭。');
-    await inn('你也點了頭。那時候你還不知道，這個案子會走到你桌上。');
+    await inn('我也點了頭。那時候我還不知道，這個案子會走到我桌上。');
   } },
   { n: '第一幕　第三次的卷宗', async f() {
     Stage.bg('chambers');
-    await nar('2005年。你是王法官，高等法院的審判長。桌上這份卷宗，已經被最高法院退回來兩次。');
-    await sp('L', 'zhou', 'n', '王法官，那件員警殉職案又回來了。被告自白過，有證人，手上還有火藥。該有的都有。');
+    await nar('2005年。你是高等法院的王法官。桌上這份卷宗，已經被退回來兩次。');
+    await sp('L', 'zhou', 'n', '王法官，那件警察殉職的案子又回來了。他自己承認過，有證人，手上還有火藥。該有的都有。');
     await sp('R', 'chen', 's', '可是……退回來兩次，是不是代表有什麼地方不對勁？');
-    await sp('L', 'zhou', 'a', '咪法官，我們看的是法律和證據，不是「不對勁」。');
-    await sp('R', 'chen', 'n', '棒法官，那個「不對勁」，後面是一條人命。……不，是兩條。');
     const r = await pick('兩個人都看著你。你心裡想的是——', [
       { t: '「一個警察死了。總要有人負責。」', fx: { pub: 1 } },
       { t: '「如果退了兩次，問題到底在哪裡？」', fx: { rea: 1 } },
@@ -267,29 +240,27 @@ const ACTS3 = [
   } },
   { n: '第二幕　閱卷室', async f() {
     Stage.bg('chambers'); Stage.clear();
-    await nar('卷宗有一公尺高。你從頭讀起。');
-    await dossier('閱卷室｜殺人案（被告 簡先生，化名）', DOCS_D, G.D, 7);
+    await dossier('閱卷室｜殺人案（被告 簡先生，化名）', DOCS_D, G.D, 5);
     const n = G.D.marks.filter(x => CLUE.includes(x)).length;
     await inn(n >= 3 ? '每一項證據都指向他。可是每一項的旁邊，都有一行小字。' : n ? '大致上都對得起來。只有一個小地方，讓你多看了一眼。' : '自白、證人、火藥。一切都很清楚。……清楚得很順利。');
     save();
   } },
   { n: '第三幕　只夠做兩件事', async f() {
     Stage.bg('chambers');
-    await nar('書記官敲門。宣判日期已經排好，中間的空檔，只夠再調查兩件事。');
+    await nar('宣判的日子已經排好。剩下的時間，只夠再查兩件事。');
     Stage.show('L', 'zhou', 'n'); Stage.show('R', 'chen', 'n');
     await sp('L', 'zhou', 'n', '老實說，不查也判得下去。');
-    await sp('R', 'chen', 's', '要查的話，要挑對。沒查的那些，以後可能就沒有人查了。');
+    await sp('R', 'chen', 's', '沒查的那些，以後可能就沒有人查了。');
     while (G.D.inv.length < 2) await invest(G.D);
-    await nar('時間用完了。還有三件事沒查。你把它們寫在便條紙上，夾進卷宗。');
-    await inn('那張便條紙，不會有人看到。');
+    await nar('時間用完了。還有三件事沒查。你把它們寫在便條紙上，夾進卷宗。不會有人看到。');
     save();
   } },
   { n: '第四幕　審理庭', async f() {
     Stage.bg('court');
     Stage.show('L', 'pros'); Stage.show('R', 'def'); Stage.show('C', 'defD', 'n');
-    await nar('旁聽席坐滿了人。左邊是制服員警，右邊是家屬。');
-    await sp('L', 'pros', 'a', '被告自己寫下自白書，在檢察官面前也承認。被害人是執行公務的員警，請求處以極刑。');
-    await sp('R', 'def', 'a', '被告當天下午就翻供。自白有沒有被逼，請庭上查清楚。');
+    await nar('旁聽席坐滿了人。左邊是穿制服的警察，右邊是家屬。');
+    await sp('L', 'pros', 'a', '他自己寫下自白，也自己承認。死的是值勤中的警察。請判他死刑。');
+    await sp('R', 'def', 'a', '他當天下午就改口了。他是不是被逼的，請法院查清楚。');
     const Q = [
       { t: '「你為什麼要寫自白書？」', a: [['s', '……我那時候很怕，腳又痛。他們叫我寫，我就寫了。']] },
       { t: '「你說被逼，那是誰逼你的？」', a: [['s', '我不知道名字。……我說了，也沒有人相信。']] },
@@ -302,14 +273,12 @@ const ACTS3 = [
     Stage.hide('L'); await wait(250);
     await sp('L', 'famD', 's', '法官，他出門前說，巡完這班就回來。……我到現在，還會幫他留燈。');
     await sp('L', 'famD', 'a', '他承認過了。他自己承認過的啊。');
-    await nar('（以上陳述為改編，並非真實家屬的發言。）');
     const w = await pick('她在等你說話。', [
-      { t: '「本院會給您一個交代。」', fx: { emp: 1, pub: 1 } }, { t: '「本院會把真相查清楚。」', fx: { rea: 1 } }, { t: '（點頭，不承諾任何事。）', fx: { law: 1 } }]);
+      { t: '「我會給您一個交代。」', fx: { emp: 1, pub: 1 } }, { t: '「我會把真相查清楚。」', fx: { rea: 1 } }, { t: '（點頭，不承諾任何事。）', fx: { law: 1 } }]);
     D.vow = w.t; logS('vow', '對家屬：' + w.t);
     await UI.say('審判長（王法官）', '被告，最後還有什麼話要說？', { who: null });
     Stage.focus('C');
     await sp('C', 'defD', 'a', '法官，拜託你，去驗槍、去量那個位子。我沒有開槍。');
-    await nar('辯論終結。定期宣判。');
     save();
   } },
   { n: '第五幕　情、理、法', async f() {
@@ -318,22 +287,21 @@ const ACTS3 = [
     await nar('門一關上，兩個人同時開口。');
     const v = await triPanel({
       k: 'd1', q: '被告說自白是被逼的。宣判日就在後天。你怎麼辦？',
-      law: '檢察官訊問的筆錄，形式上合法。查不出是誰逼的，就不能只聽他說。規則是給所有人用的。',
+      law: '他說被逼，卻說不出是誰。規則是給所有人用的，不能只聽他說。',
       emp: '她每天幫他留燈，等了三年多。再拖下去，對她太殘忍了。',
       rea: '早上承認，下午翻供。這兩個都是他說的，為什麼只相信早上那一個？',
       opts: [
-        { t: '如期宣判，採用自白。', drop: 'rea', v: 'use', cost: '判決書上多了一句：「被告空言否認，不足採信。」你心裡的那個問號，沒有寫進去。' },
+        { t: '後天照樣宣判。相信那份自白。', drop: 'rea', v: 'use', cost: '判決書上多了一句：「他空口否認，不可信。」你心裡的那個問號，沒有寫進去。' },
         { t: '延後宣判，再查一件事。', drop: 'emp', v: 'delay', cost: '家屬接到通知，在電話裡沉默很久：「又要延？……好。」那盞燈，又多亮了好幾個月。' },
-        { t: '不再調查，直接認定自白不能用。', drop: 'law', v: 'out', cost: '棒法官把筆放下：「沒查清楚就排除，最高法院會第三次退回來。你不是在保護他，你只是把問題丟給下一個人。」' }]
+        { t: '不查了。這份自白，我不用。', drop: 'law', v: 'out', cost: '棒法官把筆放下：「沒查清楚就排除，最高法院會第三次退回來。你不是在保護他，你只是把問題丟給下一個人。」' }]
     });
     D.useConf = v;
-    if (v === 'delay') { await nar('你在審理單上寫下：延展。多了一次機會。'); await invest(D); }
+    if (v === 'delay') { await nar('多了一次機會。'); await invest(D); }
     save();
   } },
   { n: '第六幕　宣判前夜', async f() {
     Stage.bg('night');
-    await nar('晚上十一點。你把卷宗帶回家了。');
-    await UI.panel(`<div class="wrap flood"><p class="kick">宣判前夜</p><h2>電話一直響</h2>${['記者：「王法官，明天會判死刑吧？」', '同事：「又是更審？拜託，大家都不想再看到這個案子。」', '匿名信：「敢放人，就等著上報。」', '警界友人：「他才三十幾歲，小孩還那麼小。你懂的。」', '人權團體傳真：「請勿讓刑求取得的自白，奪走另一條命。」', '書記官：「判決書明天早上十點前要送印。」'].map((t, i) => `<p style="animation-delay:${i * .6}s">${t}</p>`).join('')}
+    await UI.panel(`<div class="wrap flood"><p class="kick">宣判前夜</p><h2>電話一直響</h2>${['記者：「王法官，明天會判死刑吧？」', '匿名信：「敢放人，就等著上報。」', '警界友人：「他才三十幾歲，小孩還那麼小。你懂的。」', '人權團體傳真：「請勿讓刑求取得的自白，奪走另一條命。」'].map((t, i) => `<p style="animation-delay:${i * .4}s">${t}</p>`).join('')}
       <div class="bar"><span></span><button class="pri" id="go">把電話線拔掉</button></div></div>`, (p, done) => { const t = setInterval(() => UI.sfx('beat'), 600); setTimeout(() => clearInterval(t), 3600); p.querySelector('#go').onclick = () => { clearInterval(t); done(); }; });
     UI.st({ tired: 1, pub: 1 });
     await nar('你的孩子在旁邊寫作業，忽然抬頭。');
@@ -349,30 +317,29 @@ const ACTS3 = [
     Stage.bg('night');
     const D = G.D;
     if (D.marks.length < 3) for (const c of ['d_conf', 'd_gsr', 'd_hand']) if (D.marks.length < 3 && !D.marks.includes(c)) D.marks.push(c);
-    await nar('孩子睡了。你把證據卡，一張一張攤在桌上。');
-    const v = await scalePanel(D.marks, D, '你有沒有把握，開槍的人就是他？不是「很可能」，而是「沒有合理的懷疑」。逐張決定每張卡的方向與份量。', {
+    await nar('孩子睡了。');
+    const v = await scalePanel(D.marks, D, '開槍的人，<b>確定是他嗎</b>？「很可能」還不夠。', {
       law: '刑事訴訟法第154條：被告未經審判證明有罪確定前，推定其為無罪；犯罪事實應依證據認定之，無證據不得認定犯罪事實。<span class="ez">白話：要拿出證據的是檢察官，不是他。證據不夠，就是無罪。</span>',
       l: '不是他／有疑', r: '就是他', L: '偏向有懷疑', R: '偏向就是他', a: '有疑', b: '是他',
-      btn: [{ t: '我確信是他開的槍（有罪）', v: 'guilty' }, { t: '我沒有辦法排除懷疑（無罪）', v: 'acquit' }]
+      btn: [{ t: '我確定是他。有罪', v: 'guilty' }, { t: '我不敢確定。無罪', v: 'acquit' }]
     });
     D.v1 = v; D.lean1 = D.lean; D.gut1 = v;
-    await inn(v === 'guilty' ? '你確信。……你把「確信」兩個字，又唸了一次。' : '你要告訴等了三年多的家屬：我不知道是誰殺了他。');
+    await inn(v === 'guilty' ? '我確定。……我把「確定」兩個字，又唸了一次。' : '明天，我要告訴等了三年多的家屬：我不知道是誰。');
     save();
   } },
   { n: '第八幕　合議庭', async f() {
     Stage.bg('chambers');
     const D = G.D, W = { marks: D.marks, concede: '「這一點，我也沒有把握。」' };
-    await nar('評議室。三位法官，一張桌子。桌上沒有人碰那杯茶。');
+    await nar('門關上了。桌上那杯茶，沒有人碰。');
     G.zhou = 0; Stage.show('L', 'zhou'); Stage.show('R', 'chen');
     if (D.v1 === 'guilty') {
-      await argue('chen', '他當天下午就翻供，還主動要求驗槍。真的開過槍的人，會這樣要求嗎？', ['d_seq', 'd_hand'], ['d_conf', 'd_gsr', 'd_aut'], null, W);
-      await argue('chen', '沒有一個人看到他開槍。一個都沒有。我們憑什麼說「確信」？', ['d_conf', 'd_gsr'], ['d_hand', 'd_seq'], [{ t: '「沒有人看到，也可以靠其他證據拼起來。」', c: '_g' }], W);
-      await nar('表決有罪。棒法官同意，咪法官反對。2 比 1。');
-      await sp('L', 'zhou', 'n', '那麼，刑度。奪走執勤員警的命，連開三槍。我認為是死刑。');
+      await argue('chen', '他當天下午就改口，還要我們去驗槍。真的開過槍的人，會這樣要求嗎？', ['d_seq', 'd_hand'], ['d_conf', 'd_gsr', 'd_aut'], null, W);
+      await nar('表決。有罪，2 比 1。咪法官反對。');
+      await sp('L', 'zhou', 'n', '值勤中的警察，連開三槍。我認為是死刑。');
       await sp('R', 'chen', 's', '判錯十五年，還能把人放出來。判錯死刑呢？');
       D.s1 = await triPanel({
         k: 'd2', q: '有罪已經表決通過。剩下的，是他能不能活。',
-        law: '同樣的罪，要有同樣的標準。不能因為你心裡不安，就偷偷打折。有疑問，剛剛就該說無罪。',
+        law: '不能因為心裡不安，就偷偷打折。有疑問，剛剛就該說無罪。',
         emp: '死刑沒有「再想想」。他也有家人，在外面等。',
         rea: '如果我真的確信，為什麼還想留一條後路？如果我不確信，為什麼判他有罪？',
         opts: [
@@ -384,8 +351,8 @@ const ACTS3 = [
       await argue('zhou', '自白、證人、火藥，三樣都指向他。你要怎麼跟家屬說「不知道」？', ['d_recant', 'd_handtime', 'd_gsr2', 'd_video', 'd_injury'], ['d_photo', 'd_nomove', 'd_shell', 'd_friend', 'd_seat'], null, W);
       await argue('zhou', '不是他，那是誰？包廂裡就那幾個人。', ['d_shell', 'd_seat', 'd_photo'], ['d_nomove', 'd_handtime', 'd_friend'], [{ t: '「找出是誰，不是被告的責任。」', c: '_g' }], W);
       const n = G.zhou >= 3;
-      await nar(`表決無罪。咪法官同意，棒法官${n ? '沉默很久，也舉了手。3 比 0。' : '反對。2 比 1。'}`);
-      if (!n) await sp('L', 'zhou', 'a', '希望我們是對的。如果錯了，就是放走一個奪走員警生命的人。');
+      await nar(`表決。無罪，${n ? '3 比 0。棒法官沉默很久，也舉了手。' : '2 比 1。棒法官反對。'}`);
+      if (!n) await sp('L', 'zhou', 'a', '希望我們是對的。如果錯了，我們就是放走了凶手。');
       D.s1 = 'acquit';
     }
     save();
@@ -412,12 +379,11 @@ const ACTS3 = [
     }
     UI.st({ tired: 1 }); logS('sign', `簽名時，你停下來 ${D.lifts} 次` + (D.repen ? '，還曾放下筆。' : '。'));
     Stage.bg('court'); Stage.show('C', 'defD', 'n');
-    await nar('宣判庭。全場起立。'); Stage.zoom('C');
+    await nar('全場起立。'); Stage.zoom('C');
     await MOOD.verdict(D.s1 === 'acquit' ? '被告無罪。' : `被告殺人，處${V1[D.s1]}。`, { seal: '高等<br>法　院' }); Stage.zoom(null);
-    if (D.s1 === 'acquit') { await nar('旁聽席很安靜。安靜了很久。'); await inn('他們等了三年多。你剛剛告訴他們，還要再等。'); }
-    else { await sp('C', 'defD', 'a', '法官，我沒有開槍！'); await inn('你低頭收拾卷宗，不敢看任何一邊。'); }
-    await nar(D.s1 === 'death' ? '2006年5月，最高法院駁回上訴。死刑，定讞。' : '檢察官、被告，總有一方上訴。你的判決被撤銷，換了另一個合議庭。2006年5月，死刑，定讞。');
-    if (D.s1 !== 'death') await nar('（真實案件中，當年的更審判決是死刑。你做了不同的選擇，但一個法官，擋不住整條路。）');
+    if (D.s1 === 'acquit') { await nar('旁聽席很安靜。安靜了很久。'); await inn('他們等了三年多。我剛剛告訴他們，還要再等。'); }
+    else { await sp('C', 'defD', 'a', '法官，我沒有開槍！'); await nar('你低頭收拾卷宗，不敢看任何一邊。'); }
+    await nar(D.s1 === 'death' ? '2006年5月，最後一次上訴也失敗了。死刑，確定。' : '你的判決被推翻，換了另外三位法官。2006年5月，他還是被判死刑，再也不能上訴。');
     save();
   } },
   { n: '第十幕　五千多個日子', async f() {
@@ -425,42 +391,38 @@ const ACTS3 = [
   } },
   { n: '第十一幕　另一位王法官', async f() {
     Stage.bg('chambers');
-    await nar('2016年。同一個法院，同一間辦公室。');
-    await nar('你還是「王法官」。但不是當年那一位。（這一次，換一位沒有判過這件案子的法官來看。遊戲讓你坐上兩張椅子。）');
-    await sp('L', 'zhou', 'n', '再審案。死刑定讞十年了。聲請人……是檢察官。');
-    await nar('定讞，就是判決已經確定，不能再上訴。再審，是發現可能判錯了，把確定的案子打開，重新審一次。');
+    await nar('2016年。同一個法院，同一間辦公室。你也姓王。但不是當年那一位。');
+    await sp('L', 'zhou', 'n', '死刑確定十年了，現在有人要求重新審。提出來的……是檢察官。');
     await sp('R', 'chen', 'a', '檢察官自己來說，可能判錯了？');
-    await nar('他們也不是當年那兩位。但每一個合議庭裡，好像總有一個棒法官，和一個咪法官。');
-    await sp('L', 'zhou', 'a', '定讞就是定讞。如果每件案子都能翻，家屬永遠等不到結束的那一天。這也是法律要保護的。');
+    await sp('L', 'zhou', 'a', '判了就是判了。如果每件都能翻，家屬永遠等不到結束的那一天。');
     await sp('R', 'chen', 's', '他每天等的，也是「結束的那一天」。');
     const r = await pick('你翻開卷宗之前，心裡想的是——', [
       { t: '「當年的法官，一定也很認真。」', fx: { emp: 1 } }, { t: '「不管是誰簽的名，重新看一次。」', fx: { rea: 1 } }, { t: '「推翻前輩的判決，要有很硬的證據。」', fx: { law: 1 } }], true);
-    logS('n16', '2016年接到再審案時：' + r.t);
+    logS('n16', '2016年重新接到這件案子時：' + r.t);
     save();
   } },
   { n: '第十二幕　同一份卷宗', async f() {
     Stage.bg('chambers'); Stage.clear();
-    await dossier('閱卷室｜再審案（被告 簡先生，化名）', DOCS_E, G.D.R, 8);
+    await dossier('閱卷室｜再審案（被告 簡先生，化名）', DOCS_E, G.D.R, 5);
     const D = G.D;
     if (D.R.marks.includes('e_hole')) await inn(D.marks.includes('d_photo') ? '照片編號十七。……當年，也有人盯著這張照片看過。' : '照片編號十七。它在卷宗裡，躺了十四年。');
     if (D.inv.length) await nar('一張泛黃的便條紙從卷宗裡掉出來。上面寫著：「沒查：' + INV.filter(x => !D.inv.includes(x.id)).map(x => x.t).join('、') + '」。');
-    await inn('原來，他也知道。');
+    if (D.inv.length) await inn('原來，他也知道。');
     save();
   } },
   { n: '第十三幕　一瞬間', async f() {
     Stage.bg('ktv');
-    await nar('你請人照著舊圖，把那個包廂重新搭了起來。');
+    await nar('你請人照著舊圖，把那個包廂重新搭起來。');
     G.D.room = await roomPanel(G.D);
-    await inn({ sit: '你還是認為是他。但有兩個地方卡住了，你得在判決書裡解釋。', move: '一瞬間，一條被打穿的腿，越過兩個人。你得說服自己，這是可能的。', other: '最說得通的那個人，已經不能說話了。', doubt: '你不知道是誰。但你知道，你不能說「確定是他」。' }[G.D.room]);
+    await inn({ sit: '我還是覺得是他。可是，有個地方卡住了。', move: '一瞬間，一條被打穿的腿，越過兩個人。……可能嗎？', other: '最說得通的那個人，已經不能說話了。', doubt: '我不知道是誰。但我不能說「確定是他」。' }[G.D.room]);
     save();
   } },
   { n: '第十四幕　一張自白', async f() {
     Stage.bg('night');
-    await nar('你把自白書影印了一份，放大，貼在牆上。');
     await confPanel(G.D);
     const n = Object.values(G.D.conf).filter(x => x < 0).length;
-    await inn(n >= 3 ? '每一句，單獨看都像真的。合起來，卻不是那一夜。' : '你還是相信其中幾句。那麼，是哪一句讓你相信的？');
-    const m = await pick('你想起一個很親的人。記憶開始變差以後，他也會很肯定地說起沒有發生過的事。那不是說謊。那麼，人為什麼會承認自己沒做過的事？', [
+    if (n >= 3) await inn('每一句，單獨看都像真的。合起來，卻不是那一夜。');
+    const m = await pick('人，為什麼會承認自己沒做過的事？', [
       { t: '「因為怕。」', fx: { emp: 1 } }, { t: '「因為累了，想要一切停下來。」', fx: { emp: 1, tired: 1 } }, { t: '「一般人不會。除非真的做了。」', fx: { law: 1 } }], true);
     logS('why', '人為什麼會承認沒做過的事：' + m.t);
     save();
@@ -468,12 +430,12 @@ const ACTS3 = [
   { n: '第十五幕　再審庭', async f() {
     Stage.bg('court'); Stage.show('L', 'pros'); Stage.show('R', 'def'); Stage.show('C', 'defE', 'n');
     await nar('2017年。被告走進法庭。他的頭髮白了一半。');
-    await sp('L', 'pros', 's', '公訴人也有義務，替被告注意有利的證據。……請庭上依法判決。');
+    await sp('L', 'pros', 's', '檢察官的工作，不只是定人的罪。……請法院依法判決。');
     Stage.hide('R'); await wait(250);
-    await sp('R', 'docF', 'n', '三槍同一個方向，連續射出。原本說的「開一槍、再移動、補兩槍」，我認為不成立。');
-    const q = await pick('你想問鑑定人——', [
-      { t: '「那麼，開槍的是石先生嗎？」', k: 'who', fx: { rea: 1 } }, { t: '「當年的鑑定，為什麼會不一樣？」', k: 'why', fx: { rea: 1 } }, { t: '「您有幾成把握？」', k: 'sure', fx: { law: 1 } }]);
-    await sp('R', 'docF', 'n', { who: '我只能說，子彈來自員警右前方那個範圍。範圍裡是誰，科學沒辦法告訴您名字。', why: '當年只看了報告的文字。照片上的第二個洞，沒有人寫下來。', sure: '方向和連續射擊，我很有把握。是誰扣的扳機，我沒有辦法說。' }[q.k]);
+    await sp('R', 'docF', 'n', '三槍同一個方向，連續射出。當年說的「開一槍、走過去、再補兩槍」，我認為不可能。');
+    const q = await pick('你想問法醫——', [
+      { t: '「那麼，開槍的是石先生嗎？」', k: 'who', fx: { rea: 1 } }, { t: '「當年的報告，為什麼會不一樣？」', k: 'why', fx: { rea: 1 } }, { t: '「您有幾成把握？」', k: 'sure', fx: { law: 1 } }]);
+    await sp('R', 'docF', 'n', { who: '我只能說，子彈來自警察的右前方。那裡坐的是誰，科學沒辦法告訴您名字。', why: '當年只看了報告的文字。照片上的第二個洞，沒有人寫下來。', sure: '方向和連續射擊，我很有把握。是誰扣的扳機，我沒有辦法說。' }[q.k]);
     Stage.hide('R'); await wait(250);
     await sp('R', 'famD', 's', '十五年了。我們只想知道，是誰。……如果不是他，為什麼當年你們跟我們說是他？');
     const w = await pick('整個法庭很安靜。', [
@@ -486,25 +448,25 @@ const ACTS3 = [
   { n: '第十六幕　再一次，心證', async f() {
     Stage.bg('night'); const D = G.D, R = D.R;
     if (R.marks.length < 3) for (const c of ['e_same', 'e_conf', 'e_injury']) if (!R.marks.includes(c)) R.marks.push(c);
-    D.v2 = await scalePanel(R.marks, R, '同樣的問題，再問一次：你有沒有把握，開槍的人就是他？', {
+    D.v2 = await scalePanel(R.marks, R, '同樣的問題，再問一次：開槍的人，<b>確定是他嗎</b>？', {
       law: '罪證有疑，利歸被告：證據還有合理的懷疑時，應作有利被告的認定。被告不必證明自己清白。',
       l: '不是他／有疑', r: '就是他', L: '偏向有懷疑', R: '偏向就是他', a: '有疑', b: '是他',
-      btn: [{ t: '維持有罪', v: 'guilty' }, { t: '改判無罪', v: 'acquit' }]
+      btn: [{ t: '我確定是他。維持有罪', v: 'guilty' }, { t: '我不敢確定。改判無罪', v: 'acquit' }]
     });
     D.want2 = D.v2;
     Stage.bg('chambers'); G.zhou = 0;
     const W = { marks: R.marks, concede: '「這一點，我說服不了你。」' };
     if (D.v2 === 'guilty') {
       await argue('chen', '三槍、一瞬間、同一個方向。請你告訴我，他是怎麼做到的？', [], ['e_conf', 'e_hand'], null, W);
-      await sp('L', 'zhou', 's', '王法官，我一向站在「定讞」這一邊。但這一次，法條也不讓我們判他有罪。');
-      await nar('表決：1 比 2。你是少數。合議結論：無罪。');
+      await sp('L', 'zhou', 's', '王法官，我一向不喜歡翻案。但這一次，我也沒辦法說是他。');
+      await nar('表決。1 比 2。你輸了。無罪。');
       D.v2 = 'acquit'; D.dissent = true;
-      await inn('你要簽下一份自己不同意的判決。原來少數意見，是這種滋味。');
+      await inn('我要簽下一份自己不同意的判決。原來，是這種滋味。');
     } else {
-      await argue('zhou', '他在檢察官面前也承認過。推翻定讞判決，不能只靠「覺得可憐」。', ['e_rights', 'e_injury'], ['e_blood', 'e_same', 'e_who'], null, W);
-      await argue('zhou', '證人看過槍交到他手上。這一點，新鑑定推翻不了。', ['e_same', 'e_hole', 'e_drag'], ['e_blood', 'e_gsr', 'e_heart'], [{ t: '「交槍的時間在射酒瓶之前，不能證明槍戰時槍在他手上。」', c: '_g' }], W);
-      await nar(`表決無罪。${G.zhou >= 3 ? '3 比 0。' : '2 比 1。棒法官保留意見。'}`);
-      if (G.zhou >= 3) await sp('L', 'zhou', 's', '守住法律，不等於守住錯誤的判決。……這句話，我想了一整晚。');
+      G.zhou = 1;
+      await argue('zhou', '他自己承認過，還有人看過槍在他手上。這些，你要怎麼解釋？', ['e_rights', 'e_injury', 'e_same', 'e_drag'], ['e_blood', 'e_gsr', 'e_heart', 'e_hole', 'e_who'], [{ t: '「那是打酒瓶之前的事。之後，槍早就不在他手上了。」', c: '_g' }], W);
+      await nar(`表決。無罪，${G.zhou >= 3 ? '3 比 0。' : '2 比 1。棒法官反對。'}`);
+      if (G.zhou >= 3) await sp('L', 'zhou', 's', '守住法律，不等於守住錯的判決。……這句話，我想了一整晚。');
     }
     save();
   } },
@@ -512,44 +474,40 @@ const ACTS3 = [
     Stage.bg('chambers'); Stage.show('L', 'zhou', 'n'); Stage.show('R', 'chen', 's');
     const D = G.D;
     D.write = await triPanel({
-      k: 'd3', q: '主文只有兩個字。但理由要怎麼寫？',
-      law: '只能寫「不能證明被告犯罪」。法院不能替沒有被審判的人定罪，就算他已經死了。',
+      k: 'd3', q: '無罪，兩個字。可是，理由要怎麼寫？',
+      law: '只能寫「不能證明是他」。沒有被審判過的人，我們不能說他有罪，就算他已經死了。',
       emp: '他被關了十幾年，等的不是「不能證明」。他想聽到的是：不是你做的。',
       rea: '最說得通的解釋，是石先生開的槍。明明看到了，為什麼不寫？',
       opts: [
-        { t: '只寫「不能證明被告犯罪」，其他不多說。', drop: 'emp', v: 'min', cost: '他讀完判決書，問律師：「所以……法官覺得是我，只是沒有證據嗎？」' },
+        { t: '只寫「不能證明是他」，其他不多說。', drop: 'emp', v: 'min', cost: '他讀完判決書，問律師：「所以……法官覺得是我，只是沒有證據嗎？」' },
         { t: '寫明：開槍的就是石先生。', drop: 'law', v: 'name', cost: '石先生的家人打電話來：「他死了，沒有律師，沒有開過庭。你們就這樣判他殺人？」' },
         { t: '寫「不是你」，並向被告致歉，但不交代是誰。', drop: 'rea', v: 'sorry', cost: '員警家屬把判決書翻到最後一頁：「那是誰？為什麼你們不說，還有一個問題沒解開？」' }]
     });
     const RS = [
-      { t: '被告之自白欠缺任意性，且與客觀事證不符，不得作為論罪之依據。' }, { t: '三槍方向相同且連續擊發，原認定被告移動位置後補槍，與鑑定結果不符。' },
+      { t: '他的自白，不是自願說的，也和現場對不起來，不能拿來定罪。' }, { t: '三槍方向相同，而且是連著開的。原來的判決說他走過去補槍，和鑑定不合。' },
       { t: '證人所述交槍時點在槍戰之前，不足以證明槍戰時槍枝在被告持有中。' }, { t: '包廂內射擊多發，火藥殘跡有交互沾染之可能，不能據此認定被告開槍。' },
-      { t: '罪證有疑，利歸被告，此為刑事審判之基本原則。' }, { t: '被害人依法執行職務而殉職，其犧牲不因本判決而稍減。' }];
-    const AP = [{ k: 'none', t: '不加附言' }, { k: 'fam', t: '附言：請相關機關持續查明真相，並協助被害人家屬' }, { k: 'sys', t: '附言：請檢討偵訊錄影、告知權利與鑑識程序' }];
-    const r = await reasonsPanel(RS, AP, 'none'); G.reasons = r.rs; G.appx = r.ap;
+      { t: '只要還有合理的懷疑，就不能判一個人有罪。' }, { t: '被害人依法執行職務而殉職，其犧牲不因本判決而稍減。' }];
+    const r = { rs: [0, 1, 4], ap: 'none' }; G.reasons = r.rs; G.rt = r.rs.map(i => RS[i].t); G.appx = r.ap; // 這一案的理由，剛才那個決定就是；不再請玩家挑一次
     const main = '原確定判決關於殺人部分撤銷。簡○○被訴殺人部分無罪。';
-    await judgPanel('高等法院○○分院刑事判決', '簡○○（化名）', main, [...r.rs.map(i => RS[i].t), { min: '綜上，不能證明被告犯罪，應為無罪之諭知。', name: '本院認開槍者應為石○○，被告並未開槍。', sorry: '本院對被告長年所受之羈押與煎熬，深表歉意。' }[D.write],
+    await judgPanel('高等法院○○分院刑事判決', '簡○○（化名）', main, [...r.rs.map(i => RS[i].t), { min: '沒有辦法證明是他，所以，無罪。', name: '開槍的應該是石○○，不是他。', sorry: '對他失去的這些年，本院深感抱歉。' }[D.write],
       ...(r.ap === 'fam' ? ['本院亦盼相關機關持續查明真相，並協助被害人家屬。'] : r.ap === 'sys' ? ['本院亦盼相關機關檢討偵訊與鑑識程序，避免憾事重演。'] : [])], '高等<br>法　院', '理　由（節錄）');
-    await signPanel({ h: '十一年後，同一個姓', main: '無罪。', ms: 5000, alt: '先停一下', lines: ['同一個位置，同一個姓。', '上一個名字的最後一筆，有一點抖。', '你簽得很慢。'] });
+    await signPanel({ h: '十一年後，同一個姓', main: '無罪。', ms: 3500, alt: '先停一下', lines: ['同一個位置，同一個姓。', '上一個名字的最後一筆，有一點抖。', '你簽得很慢。'] });
     Stage.bg('court'); Stage.show('C', 'defE', 'n');
     await nar('2017年10月26日。宣判庭。'); Stage.zoom('C');
     await MOOD.verdict('被告被訴殺人部分，無罪。', { seal: '高等<br>法　院' });
     await PLAY.safe(() => PLAY.tell());
     await sp('C', 'defE', 's', '……'); await nar('他沒有歡呼。他低下頭，站了很久。'); Stage.zoom(null);
-    await nar('旁聽席的另一邊，有人慢慢地坐了回去。');
-    await inn('一個無罪，同時讓一個人自由，也讓一個家重新失去答案。');
+    await inn('一個無罪，讓一個人自由，也讓一個家重新失去答案。');
     save();
   } },
   { n: '終章　電視機前', async f() {
     Stage.bg('night'); Stage.clear();
-    await nar('同一天晚上。一位退休很久的老先生，坐在電視機前面。');
-    await nar(`他也姓${ME.s}。`);
+    await nar(`同一天晚上。一位退休很久的老先生，坐在電視機前面。他也姓${ME.s}。`);
     await inn(G.D.s1 === 'death' ? '你認得那個名字。你記得那支筆的重量。' : '你記得那個名字。你沒有判他死刑。可是，你也沒有把他救出來。');
     const r = await pick('電視上，他正走下法院的階梯。你——', [
       { t: '寫一封信給他。寫了三次，還是不知道怎麼開頭。', fx: { emp: 2 }, k: 'letter' }, { t: '把當年的判決書找出來，從第一頁重新讀。', fx: { rea: 2 }, k: 'read' },
       { t: '「我當年是依法判的。」你這樣告訴自己。', fx: { law: 1, tired: 1 }, k: 'law' }, { t: '關掉電視。', fx: { tired: 2 }, k: 'off' }]);
     G.D.end = r.k; logS('end', '退休後的你：' + r.t);
-    await nar('窗外下著雨。你想起那盞，每天晚上都亮著的燈。');
     await revealD();
   } }
 ];
@@ -563,7 +521,7 @@ function revealD() {
   if (D.s1 === 'life' || D.s1 === 'term') n.push(row(false, '「有疑問，所以判輕一點」', '這是很多人的直覺，也很像慈悲。但有合理懷疑時，法律要的答案是無罪，不是打折。'));
   if (D.dissent) n.push(row(false, '2017 年，你是少數', '你維持有罪，但必須解釋：接連的三槍、同一個方向，他怎麼做到？'));
   const nc = Object.values(D.conf).filter(x => x < 0).length;
-  n.push(row(!(D.want2 === 'acquit' && nc === 0), '自白', `五句自白裡，你認為 ${nc} 句不可信` + (D.confSw ? '，而且看過卷證後改變過判斷。願意改，是好事。' : '。') + ({ use: '2005 年你採用了它。', delay: '2005 年你選擇延後再查。', out: '2005 年你沒查清楚就排除了它。' }[D.useConf] || '')));
+  n.push(row(!(D.want2 === 'acquit' && nc === 0), '自白', `他的 ${CONF.length} 句自白，你有 ${nc} 句不信` + '。' + ({ use: '2005 年你採用了它。', delay: '2005 年你選擇延後再查。', out: '2005 年你沒查清楚就排除了它。' }[D.useConf] || '')));
   let cross = ''; const r1 = rec1();
   if (r1) cross = `<div class="ana"><h3>跨案對照</h3><p>第一案，你${r1.a ? '相信' : '沒有採信'}被告的處境足以減刑，判${r1.m}。第一案的被告承認了，她真的做了；這一案的被告也承認過，法院最後認定那份自白不能用。<b>「他自己都承認了」，從來不是答案，只是問題的開始。</b></p></div>`;
   const P = persona(), T = G.tri, K = { emp: '情', rea: '理', law: '法' }, top = Object.entries(T).sort((a, b) => b[1] - a[1])[0];

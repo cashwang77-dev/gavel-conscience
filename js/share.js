@@ -49,16 +49,16 @@ const CARD = {
       lim(document.fonts?.load('700 60px "Noto Serif TC"', txt) || Promise.resolve())]);
     this.bg = im || null;
   },
-  show(g) {
+  show(g, nx) {
     const d = this.data(g); let show = true, file = null, url = '';
     return UI.panel(`<div class="wrap share"><p class="kick">結案</p><h2>留下你的判決</h2>
       <div class="shr"><div class="im"><img id="im" alt="結案圖卡"></div><div class="ac">
-        <p>可以把這張圖存起來，或傳給朋友，問問對方會怎麼判。</p>
+        <p>傳給朋友，問問對方會怎麼判。</p>
         <label class="sw"><input type="checkbox" id="num" checked> 圖上顯示我的刑度</label>
         <button class="opt" id="sh" hidden>分享圖片</button><button class="opt" id="dl">存成圖片</button><button class="opt" id="cp">複製文字和網址</button>
         <p class="note" id="ms" role="status">手機也可以長按圖片儲存。</p>
         <p class="note">圖上只有你自己的選擇，沒有案情。分享時，也請體諒真實案件中的雙方家屬。</p></div></div>
-      <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => {
+      ${nx ? `<p class="nxt">${nx.t}</p><div class="bar"><button class="opt" id="no">先回標題</button><button class="pri" id="go">${nx.b}</button></div>` : '<div class="bar"><span></span><button class="pri" id="go">回標題</button></div>'}</div>`, (p, done) => {
       const q = s => p.querySelector(s), msg = t => { q('#ms').textContent = t; };
       const im = q('#im'); let n = 0;
       const paint = async () => {
@@ -81,7 +81,7 @@ const CARD = {
         }
         msg(ok ? '已複製，可以直接貼上。' : '這個瀏覽器不讓網頁複製，請改用圖片。');
       };
-      q('#go').onclick = () => done();
+      q('#go').onclick = () => done(!!nx); if (nx) q('#no').onclick = () => done(false);
     });
   }
 };

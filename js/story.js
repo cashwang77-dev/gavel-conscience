@@ -17,44 +17,44 @@ const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
 
 // ── 證據卡 ──
 const CARDS = {
-  tape: { t: '案發前一日購買封箱膠帶', lean: -1 },
-  lock: { t: '趁看護盥洗時反鎖房門', lean: -1 },
-  method: { t: '以事先準備的物品，使無法自救的被害人停止呼吸', lean: -1 },
-  fear: { t: '確診隔離中，自覺時日無多，不願兒子繼續受苦', lean: 1 },
+  tape: { t: '前一天，買了封箱膠帶', lean: -1 },
+  lock: { t: '趁看護去洗臉，把房門反鎖', lean: -1 },
+  method: { t: '用準備好的東西，讓無法自救的兒子停止呼吸', lean: -1 },
+  fear: { t: '確診隔離中，覺得自己快不行了，怕兒子沒人顧', lean: 1 },
   self: { t: '請家人報警、自首並認罪', lean: 1 },
-  bed: { t: '被害人自幼癱瘓、極重度身障，由被告照顧約50年', lean: 1 },
-  clean: { t: '相驗：被害人衣著整潔、身上無褥瘡', lean: 1 },
-  health: { t: '被告案發時79歲，曾跌倒骨折、心臟裝多根支架', lean: 1 },
-  carer: { t: '家中聘有外籍看護協助照顧', lean: -1 },
-  forgive: { t: '家屬表示原諒被告', lean: 1 },
-  nursing: { t: '看護證述：阿嬤照顧得比我還仔細', lean: 1 },
-  noway: { t: '被告：「能想的，都想過了。」（未具體說明）', lean: 0 },
+  bed: { t: '兒子從小癱瘓，她照顧了五十年', lean: 1 },
+  clean: { t: '兒子衣服乾淨，身上一個褥瘡都沒有', lean: 1 },
+  health: { t: '她79歲，骨折過，心臟裝了好幾根支架', lean: 1 },
+  carer: { t: '家裡有請外籍看護幫忙', lean: -1 },
+  forgive: { t: '家人都原諒她', lean: 1 },
+  nursing: { t: '看護說：阿嬤照顧得比我還仔細', lean: 1 },
+  noway: { t: '她說：「能想的，都想過了。」', lean: 0 },
   // 案 B
   knife: { t: '持刀攻擊母親致死', lean: -1 },
-  leave: { t: '沒有報案，也沒有請同住的大姊幫忙送醫；只傳訊息告知姊妹，離開現場', lean: -1 },
+  leave: { t: '沒有報案，也沒有求救；傳了訊息給姊妹，就離開', lean: -1 },
   admit: { t: '事後坦承犯行', lean: 1 },
-  claim: { t: '母親兩度中風，都由被告長期陪同復健；法院認定他是主要照顧者', lean: 1 },
-  share: { t: '與大姊同住；案發前兩個月起，白天有外籍看護；二姊每週給餐費', lean: -1 },
-  prime: { t: '被告正值壯年、無身體疾病', lean: -1 },
-  eval: { t: '量刑鑑定：反社會人格、攻擊傾向、再犯可能高', lean: -1 },
-  prior: { t: '多次暴力犯罪前科；其中妨害公務罪執行完畢未滿五年，構成累犯', lean: -1 }
+  claim: { t: '母親兩次中風，都是他長期陪著復健', lean: 1 },
+  share: { t: '大姊同住，二姊每週給餐費，白天還有看護', lean: -1 },
+  prime: { t: '他正值壯年，身體健康', lean: -1 },
+  eval: { t: '專家評估：容易動手，再犯的可能性高', lean: -1 },
+  prior: { t: '有好幾次暴力前科，最近一次出獄還不到五年', lean: -1 }
 };
 const THINK = {
   tape: '前一天就買了膠帶。這不是一時失控。', clean: '五十年，一個褥瘡都沒有。', method: '這一頁很短。你看了很久。',
   carer: '家裡有看護。她不是完全一個人。', fear: '「我先走了，他怎麼辦。」這句話，你在安養院聽過。',
-  share: '大姊、看護、餐費……「獨自照顧」？', eval: '鑑定報告寫的是「再犯可能性高」。'
+  share: '大姊、看護、餐費……「獨自照顧」？', eval: '專家寫的是「再犯的可能性高」。'
 };
 
 const DOCS_A = [
-  { id: 'ind', t: '起訴書（摘要）', l: [['p', '檢察官起訴要旨：'], ['m', 'tape', '被告於案發前一日購買封箱膠帶。'], ['m', 'lock', '案發當日上午，被告趁外籍看護離開房間盥洗之際，將房門反鎖。'], ['m', 'method', '被告以事先準備之物品，使無法自救之被害人停止呼吸，致其死亡。'], ['p', '核被告所為，係犯刑法第271條第1項殺人罪。']] },
-  { id: 'stm', t: '被告筆錄（改編摘錄）', l: [['p', '問：為什麼這麼做？'], ['m', 'fear', '答：我確診了，人很不舒服，覺得自己快不行了。我怕我先走了，他還要繼續受苦。'], ['p', '問：事後你做了什麼？'], ['m', 'self', '答：我叫家裡的人報警。是我做的，我承認。']] },
-  { id: 'med', t: '照顧與醫療紀錄', l: [['m', 'bed', '被害人自幼因腦膜炎等病症致癱瘓臥床，領有極重度身心障礙證明，生活無法自理，由被告照顧約50年。'], ['m', 'clean', '相驗紀錄：被害人衣著整潔，身上無褥瘡。'], ['m', 'health', '被告案發時79歲，曾跌倒骨折，心臟裝有多根支架；案發前確診新冠肺炎，在房內隔離。'], ['m', 'carer', '家中聘有外籍看護一名，協助日常照顧。'], ['p', '為了籌措照顧費用，被告賣掉了房子。年邁的丈夫，也由她照顧。']] },
-  { id: 'fam', t: '家屬陳述（改編）', l: [['m', 'forgive', '家屬到庭表示：已原諒被告，希望法院從輕。']] }
+  { id: 'ind', t: '起訴書（摘要）', l: [['m', 'tape', '案發前一天，她買了一捲封箱膠帶。'], ['m', 'lock', '那天早上，看護離開房間去洗臉。她把門反鎖。'], ['m', 'method', '她用準備好的東西，讓無法自救的兒子停止了呼吸。']] },
+  { id: 'stm', t: '她的筆錄', l: [['p', '問：為什麼這麼做？'], ['m', 'fear', '答：我確診了，人很不舒服，覺得自己快不行了。我怕我先走了，他還要繼續受苦。'], ['p', '問：事後你做了什麼？'], ['m', 'self', '答：我叫家裡的人報警。是我做的，我承認。']] },
+  { id: 'med', t: '照顧與醫療紀錄', l: [['m', 'bed', '兒子小時候生了一場病，從此癱瘓在床。吃飯、翻身、擦身體，都是她。五十年。'], ['m', 'clean', '檢查遺體的紀錄：衣服乾淨，身上沒有褥瘡。'], ['m', 'health', '她那年79歲，跌斷過骨頭，心臟裝了好幾根支架。案發前確診新冠，關在房間裡隔離。'], ['m', 'carer', '家裡請了一位外籍看護幫忙。'], ['p', '為了照顧他，她賣掉了房子。年老的丈夫，也是她在顧。']] },
+  { id: 'fam', t: '家人的話', l: [['m', 'forgive', '家人說：我們都原諒她。請法院判輕一點。']] }
 ];
 const DOCS_B = [
-  { id: 'bind', t: '犯罪事實', l: [['m', 'knife', '被告持刀攻擊被害人（其母，中風），致其死亡。'], ['m', 'leave', '被告未自行報案，也未請同住的大姊協助送醫；只傳訊息告知姊妹，便離開現場。'], ['m', 'admit', '被告事後坦承犯行。']] },
-  { id: 'blife', t: '生活與照顧狀況', l: [['m', 'claim', '被告主張：十餘年來獨自照顧母親，生活封閉，一時情緒失控。母親兩度中風，確實都由被告長期陪同復健；他沒有受過照顧訓練，身心負荷沉重。'], ['m', 'share', '卷證顯示：被告與大姊同住，二姊每週提供餐費；案發前約兩個月起，外籍看護從清晨工作到晚上。「十餘年」之間，被告還有兩段時間在監服刑。'], ['m', 'prime', '被告正值壯年，無身體疾病。']] },
-  { id: 'beval', t: '量刑鑑定與前科', l: [['m', 'eval', '量刑鑑定（跨專業團隊）：智能正常，但法律意識薄弱，情緒與行為控制不佳，再犯可能性高。'], ['m', 'prior', '被告早年犯過傷害、重傷未遂；近年又犯妨害公務，執行完畢未滿五年再犯本案，構成累犯。']] }
+  { id: 'bind', t: '犯罪事實', l: [['m', 'knife', '他拿刀攻擊中風的母親。母親過世。'], ['m', 'leave', '他沒有報案，也沒有叫同住的大姊幫忙。傳了訊息給姊妹，就離開了。'], ['m', 'admit', '事後，他承認了。']] },
+  { id: 'blife', t: '生活與照顧狀況', l: [['m', 'claim', '他說：十幾年來，我一個人顧她，一時失控。母親兩次中風，確實都是他陪著復健。'], ['m', 'share', '但大姊和他們同住，二姊每週給餐費。最近兩個月，還有看護從清晨做到晚上。那「十幾年」裡，他坐過兩次牢。'], ['m', 'prime', '他正值壯年，沒有生病。']] },
+  { id: 'beval', t: '專家評估與前科', l: [['m', 'eval', '專家評估：智力正常，但管不住脾氣，再犯的可能性高。'], ['m', 'prior', '年輕時傷過人，也差點把人打成重傷。最近一次出獄，還不到五年。']] }
 ];
 
 Object.assign(NAME, NAME2); Object.assign(CARDS, CARDS2); Object.assign(THINK, THINK2);
@@ -68,119 +68,180 @@ const NEWS = [
   { k: 'A', h: '照顧重度身障兒五十年　高齡母親涉殺人', s: '高齡母親照顧極重度身障兒子近50年。確診新冠隔離期間，結束了兒子的生命，隨後請家人報警。', c: ['這不是犯罪，是社會的失敗', '生命不能由別人決定，媽媽也不行', '國家長照到底在哪裡？', '判她有罪的法官良心過得去嗎'] },
   { k: 'B', h: '男子涉殺害中風母親　又一起長照悲歌？', s: '50多歲男子照顧中風母親，案發後稱長期照顧壓力大、一時失控。', c: ['我也在照顧中風的爸爸，看了好難過', '先別急著同情，等調查結果', '她生病，不是她的錯', '他有沒有找人幫過忙？'] }
 ];
+// 一次一則，像在滑手機；點了直覺就滑到下一則
 function newsPanel(list = NEWS, kick = '2025年5月27日　晚上十點', lead = '你看得到的，只有標題和留言。') {
-  const card = n => `<article class="nw"><span class="src">新聞快訊</span><h3>${n.h}</h3><p>${n.s}</p>
-    <ul class="cm">${n.c.map((x, i) => `<li style="animation-delay:${.4 + i * .5}s">${x}</li>`).join('')}</ul>
-    <p class="q">憑直覺，你覺得該判多重？</p><div class="gut" data-k="${n.k}">${GUT.map(g => `<button data-v="${g.v}">${g.t}</button>`).join('')}</div></article>`;
-  return UI.panel(`<div class="wrap"><p class="kick">${kick}</p><h2>此刻的你，是滑著手機的一般民眾。</h2>
-    <p class="lead">${lead}</p><div class="feed">${list.map(card).join('')}</div>
-    <button class="pri" id="go" disabled>送出我的直覺</button></div>`, (p, done) => {
+  const card = (n, i) => `<article class="nw" ${i ? 'hidden' : ''}><span class="src">新聞快訊${list.length > 1 ? '　' + (i + 1) + '／' + list.length : ''}</span><h3>${n.h}</h3><p>${n.s}</p>
+    <ul class="cm">${n.c.map((x, i) => `<li style="animation-delay:${.3 + i * .4}s">${x}</li>`).join('')}</ul>
+    <p class="q">憑直覺，該判多重？</p><div class="gut" data-k="${n.k}">${GUT.map(g => `<button data-v="${g.v}">${g.t}</button>`).join('')}</div></article>`;
+  return UI.panel(`<div class="wrap phw"><p class="kick">${kick}</p><h2>此刻的你，是滑著手機的一般民眾。</h2>
+    <p class="lead">${lead}</p><div class="feed one">${list.map(card).join('')}</div>
+    <button class="pri" id="go" hidden>放下手機</button></div>`, (p, done) => {
+    const A = [...p.querySelectorAll('.nw')], go = p.querySelector('#go'); let t = 0;
     p.querySelectorAll('.gut button').forEach(b => b.onclick = () => {
-      const k = b.parentNode.dataset.k; G.gut[k] = +b.dataset.v;
+      const k = b.parentNode.dataset.k, i = A.indexOf(b.closest('.nw')); G.gut[k] = +b.dataset.v;
       b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-      UI.sfx('tick'); p.querySelector('#go').disabled = !list.every(n => n.k in G.gut);
+      UI.sfx('tick'); clearTimeout(t);
+      if (i < A.length - 1) t = setTimeout(() => { A[i].hidden = true; A[i + 1].hidden = false; p.scrollTop = 0; }, 650);
+      if (list.every(n => n.k in G.gut)) { go.hidden = false; go.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
     });
-    p.querySelector('#go').onclick = () => done();
+    go.onclick = () => { clearTimeout(t); done(); };
   });
 }
 
 // ── 面板：閱卷室 ──
+// 一頁一頁翻。劃線的句子點一下就變成證據卡
 function dossier(title, docs, store, limit) {
-  return UI.panel(`<div class="wrap"><h2>${title}</h2><p class="lead">點左邊的文件閱讀。看到你認為重要的句子，點一下就會<b>標記成證據卡</b>${limit ? `（最多 ${limit} 張）` : ''}。你標記什麼，你的心證就從哪裡開始。</p>
-    <div class="dos"><nav>${docs.map((d, i) => `<button data-i="${i}">${d.t}</button>`).join('')}</nav><div class="doc" id="doc"><p class="hint">← 先選一份文件</p></div></div>
-    <div class="bar"><span id="cnt"></span><button class="pri" id="go">闔上卷宗</button></div></div>`, (p, done) => {
-    const doc = p.querySelector('#doc'), cnt = p.querySelector('#cnt');
-    const upd = () => cnt.textContent = `已讀 ${Object.keys(store.opened).length}/${docs.length} 份｜證據卡 ${store.marks.length}${limit ? '/' + limit : ''} 張`;
-    const show = i => {
-      const d = docs[i]; store.opened[d.id] = 1;
-      p.querySelectorAll('nav button').forEach((b, k) => b.classList.toggle('on', k === i));
-      doc.innerHTML = `<h3>${d.t}</h3>` + d.l.map(([ty, a, b]) => ty === 'p' ? `<p>${a}</p>` : `<p class="mk${store.marks.includes(a) ? ' on' : ''}" data-c="${a}">${b}</p>`).join('');
-      doc.querySelectorAll('.mk').forEach(e => e.onclick = () => {
-        const c = e.dataset.c, on = store.marks.includes(c);
-        if (on) store.marks = store.marks.filter(x => x !== c);
-        else {
-          if (limit && store.marks.length >= limit) return UI.toast(`證據卡已滿 ${limit} 張，先取消一張`);
-          store.marks.push(c); UI.sfx('mark');
-          if (THINK[c]) UI.toast('心聲：' + THINK[c], 'inner');
-        }
-        e.classList.toggle('on', !on); upd(); save();
+  return UI.panel(`<div class="wrap dsw"><h2>${title}</h2><p class="lead">覺得重要的句子，點一下劃線${limit ? `（最多 ${limit} 句）` : ''}。後面開會，你只能拿這些出來說。</p>
+    <div class="dos"><nav aria-label="卷宗頁籤">${docs.map((d, i) => `<button data-i="${i}">${d.t}</button>`).join('')}</nav><div class="doc" id="doc" tabindex="-1"></div></div>
+    <div class="bar dsb"><button class="lk" id="pv">← 上一份</button><span id="cnt"></span><button class="opt" id="go">闔上卷宗</button><button class="pri" id="nx">翻下一份</button></div></div>`, (p, done) => {
+    const q = x => p.querySelector(x), doc = q('#doc'), nav = [...p.querySelectorAll('nav button')]; let at = 0;
+    const upd = () => {
+      const last = at === docs.length - 1, all = docs.every(d => store.opened[d.id]);
+      q('#cnt').textContent = `劃了 ${store.marks.length}${limit ? '／' + limit : ''} 句`;
+      q('#pv').style.visibility = at ? '' : 'hidden'; q('#nx').hidden = last; q('#go').className = last || all ? 'pri' : 'opt'; q('#go').hidden = !last && !all && store.marks.length < 3;
+      nav.forEach((b, k) => { b.classList.toggle('on', k === at); b.classList.toggle('rd1', !!store.opened[docs[k].id]); });
+    };
+    const show = (i, quiet) => {
+      const d = docs[at = Math.max(0, Math.min(docs.length - 1, i))]; store.opened[d.id] = 1;
+      doc.innerHTML = `<h3>${d.t}</h3>` + d.l.map(([ty, a, b]) => ty === 'p' ? `<p>${a}</p>` : `<p class="mk${store.marks.includes(a) ? ' on' : ''}" data-c="${a}" role="button" tabindex="0" aria-pressed="${store.marks.includes(a)}"><span>${b}</span></p>`).join('');
+      if (!quiet) { MOOD.hit('page'); doc.classList.remove('turn'); void doc.offsetWidth; doc.classList.add('turn'); p.scrollTop = 0; }
+      nav[at].scrollIntoView?.({ block: 'nearest', inline: 'center' });
+      doc.querySelectorAll('.mk').forEach(e => {
+        e.onclick = () => {
+          const c = e.dataset.c, on = store.marks.includes(c);
+          if (on) store.marks = store.marks.filter(x => x !== c);
+          else {
+            if (limit && store.marks.length >= limit) return UI.toast(`已經劃滿 ${limit} 句，先取消一句`);
+            store.marks.push(c); UI.sfx('mark');
+            if (THINK[c]) UI.toast('心聲：' + THINK[c], 'inner');
+          }
+          e.classList.toggle('on', !on); e.setAttribute('aria-pressed', !on); upd(); save();
+        };
+        e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); e.click(); } };
       });
       upd();
     };
-    p.querySelectorAll('nav button').forEach(b => b.onclick = () => show(+b.dataset.i));
-    p.querySelector('#go').onclick = () => done();
-    upd();
+    nav.forEach(b => b.onclick = () => show(+b.dataset.i));
+    q('#nx').onclick = () => show(at + 1); q('#pv').onclick = () => show(at - 1);
+    const off = SWIPE(doc, d => show(at + (d < 0 ? 1 : -1)), true);
+    q('#go').onclick = () => { off(); done(); };
+    show(0, true);
   });
 }
+// 左右滑與方向鍵。cb(-1)＝往左，cb(1)＝往右；keep＝不讓紙跟著手指移動
+function SWIPE(el, cb, keep) {
+  let x = 0, y = 0, on = false;
+  const mv = e => { if (!on) return; const d = e.clientX - x; if (!keep && Math.abs(d) > 6) { el.style.transition = 'none'; el.style.transform = `translateX(${d}px) rotate(${d / 40}deg)`; el.dataset.dir = d < -30 ? 'l' : d > 30 ? 'r' : ''; } };
+  const up = e => { if (!on) return; on = false; const d = e.clientX - x, v = e.clientY - y; el.style.transition = ''; el.style.transform = ''; el.dataset.dir = ''; if (e.type === 'pointerup' && Math.abs(d) > 70 && Math.abs(d) > Math.abs(v) * 1.5 && !String(getSelection())) cb(Math.sign(d)); };
+  const key = e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'ArrowLeft') cb(-1); if (e.key === 'ArrowRight') cb(1); };
+  el.style.touchAction = 'pan-y';
+  el.addEventListener('pointerdown', e => { on = true; x = e.clientX; y = e.clientY; });
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('keydown', key);
+  return () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', key); };
+}
+// 法條收起來，白話放外面
+const EZ = h => { const m = /<span class="ez">(?:白話：)?([\s\S]*?)<\/span>/.exec(h || ''), l = (h || '').replace(/<span class="ez">[\s\S]*?<\/span>/, ''); return { z: m ? m[1] : '', l }; };
+const lawBox = (h, t = '看法條怎麼寫') => { const e = EZ(h); return (e.z ? `<p class="plain">${e.z}</p>` : '') + `<details class="lw1"><summary>${t}</summary><p class="law">${e.l}</p></details>`; };
 
 // ── 面板：心證天平 ──
 const SCALE59 = {
   law: '刑法第59條：犯罪之情狀顯可憫恕，認科以最低度刑仍嫌過重者，得酌量減輕其刑。<span class="ez">白話：有時候，連法律允許的最低刑度都嫌太重。這一條，讓法官可以再往下減。</span>',
-  l: '有利被告', r: '不利被告', L: '偏向有利被告', R: '偏向不利被告', a: '有利', b: '不利',
-  btn: [{ t: '我認為：適用§59（情狀顯可憫恕）', v: true }, { t: '我認為：不適用§59', v: false }]
+  l: '體諒她', r: '不能原諒', L: '偏向體諒', R: '偏向不能原諒', a: '體諒', b: '不能原諒',
+  btn: [{ t: '她值得，再減一次', v: true }, { t: '不該再減了', v: false }]
 };
+// 一次放一張：往左、往右、或不放。全部放完，再問哪一張最重
 function scalePanel(ids, store, q, X = SCALE59) {
   ids.forEach(id => store.scale[id] = store.scale[id] || { s: 0, w: 1 });
-  return UI.panel(`<div class="wrap"><h2>心證天平</h2><p class="lead">${q}</p>
-    <p class="law">${X.law}</p>
-    <div class="stk"><svg id="sc" viewBox="0 0 400 170" class="scale"><text x="70" y="20" text-anchor="middle" class="sl">${X.l}</text><text x="330" y="20" text-anchor="middle" class="sl">${X.r}</text>
-      <rect x="196" y="40" width="8" height="110" fill="#8a94a6"/><rect x="150" y="148" width="100" height="12" rx="4" fill="#8a94a6"/>
+  return UI.panel(`<div class="wrap scw"><h2>心證天平</h2><p class="lead">${q}</p>
+    <div class="stk"><svg id="sc" viewBox="0 0 400 170" class="scale" aria-hidden="true"><rect x="196" y="40" width="8" height="110" fill="#8a94a6"/><rect x="150" y="148" width="100" height="12" rx="4" fill="#8a94a6"/>
       <g id="beam" style="transform-origin:200px 44px"><rect x="40" y="40" width="320" height="8" rx="4" fill="#c9d2e0"/>
       <path d="M70 48 L40 100 L100 100Z M330 48 L300 100 L360 100Z" fill="none" stroke="#c9d2e0" stroke-width="2"/>
-      <rect x="34" y="100" width="72" height="8" rx="3" fill="#3d6fd1"/><rect x="294" y="100" width="72" height="8" rx="3" fill="#c8102e"/></g></svg>
-    <div class="lt"><p id="lean" class="leanT"></p><p class="lg"><i></i>${X.l}　<i class="r"></i>${X.r}</p></div></div>
-    <div class="cards">${ids.map(id => `<div class="cd" data-id="${id}"><p>${CARDS[id].t}</p><div class="seg">
-      <button data-s="1">${X.a}</button><button data-s="0">不採</button><button data-s="-1">${X.b}</button></div>
-      <div class="seg w"><span>份量</span><button data-w="1">輕</button><button data-w="2">中</button><button data-w="3">重</button></div></div>`).join('')}</div>
-    <div class="bar col">${X.btn.map((b, i) => `<button class="pri${i ? ' alt' : ''}" data-b="${i}" disabled>${b.t}</button>`).join('')}</div></div>`, (p, done) => {
+      <g id="wl"></g><g id="wr"></g><rect x="34" y="100" width="72" height="8" rx="3" fill="#3d6fd1"/><rect x="294" y="100" width="72" height="8" rx="3" fill="#c8102e"/></g></svg>
+    <p class="lg2"><b>${X.l}</b><span id="lean" class="leanT"></span><b class="r">${X.r}</b></p></div>
+    <div id="put"></div>
+    <div id="end" hidden><p class="q" id="hq">這裡面，哪一張最重？<small>點一張。說不出來，也可以不點。</small></p><div class="tls" id="tl"></div>
+      ${lawBox(X.law)}
+      <div class="bar col">${X.btn.map((b, i) => `<button class="pri${i ? ' alt' : ''}" data-b="${i}">${b.t}</button>`).join('')}</div></div>
+    <div class="bar"><button class="lk" id="bk">← 重放上一張</button><button class="lk" id="sk" hidden>夠了，直接下決定</button></div></div>`, (p, done) => {
+    const $q = x => p.querySelector(x), put = $q('#put'); let n = 0, off = () => { }, busy = false;
+    const placed = () => ids.filter(id => store.scale[id].s);
     const draw = () => {
-      let L = 0, n = 0;
-      p.querySelectorAll('.cd').forEach(e => {
-        const v = store.scale[e.dataset.id];
-        e.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', +b.dataset.s === v.s));
-        e.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', +b.dataset.w === v.w));
-        e.className = 'cd s' + v.s; L += v.s * v.w; if (v.s) n++;
-      });
+      let L = 0; const W = { 1: 0, '-1': 0 };
+      ids.forEach((id, i) => { const v = store.scale[id]; L += v.s * v.w; if (v.s) W[v.s] += v.w; });
       store.lean = L;
-      p.querySelector('#beam').style.transform = `rotate(${Math.max(-18, Math.min(18, -L * 3))}deg)`;
-      p.querySelector('#lean').textContent = n ? `心證傾向：${L > 1 ? X.L : L < -1 ? X.R : '大致平衡'}（${L > 0 ? '+' : ''}${L}）${n < 3 ? `｜再放 ${3 - n} 張就能下決定` : ''}` : `把證據卡放上天平：${X.a}、${X.b}，或不採。至少放 3 張。`;
-      p.querySelectorAll('[data-b]').forEach(b => b.disabled = n < 3);
+      $q('#beam').style.transform = `rotate(${Math.max(-16, Math.min(16, -L * 3))}deg)`;
+      const pile = (k, x, c) => Array.from({ length: Math.min(9, W[k]) }, (_, i) => `<rect x="${x + i % 3 * 20}" y="${90 - (i / 3 | 0) * 11}" width="18" height="9" rx="2" fill="${c}"/>`).join('');
+      $q('#wl').innerHTML = pile(1, 41, '#8fb0f0'); $q('#wr').innerHTML = pile(-1, 301, '#ec8a97');
+      $q('#lean').textContent = placed().length ? (L > 1 ? '← ' + X.L : L < -1 ? X.R + ' →' : '還分不出輕重') : '';
     };
-    p.querySelectorAll('.cd').forEach(e => e.onclick = ev => {
-      const b = ev.target.closest('button'); if (!b) return;
-      const v = store.scale[e.dataset.id];
-      if (b.dataset.s) v.s = +b.dataset.s; else v.w = +b.dataset.w;
-      UI.sfx('tick'); draw(); save();
-    });
-    p.querySelectorAll('[data-b]').forEach(b => b.onclick = () => done(X.btn[+b.dataset.b].v));
-    draw();
+    const show = () => {
+      off(); off = () => { }; busy = false; const end = n >= ids.length;
+      $q('#bk').style.visibility = n ? '' : 'hidden'; $q('#end').hidden = !end; put.hidden = end; $q('#sk').hidden = end || placed().length < 3;
+      if (end) {
+        const T = placed();
+        $q('#hq').hidden = !T.length;
+        $q('#tl').innerHTML = T.map(id => { const v = store.scale[id]; return `<button class="tl s${v.s}${v.w > 1 ? ' on' : ''}" data-k="${id}" aria-pressed="${v.w > 1}">${CARDS[id].t}</button>`; }).join('');
+        p.querySelectorAll('.tl').forEach(b => b.onclick = () => { const v = store.scale[b.dataset.k], w = v.w > 1 ? 1 : 3; T.forEach(id => store.scale[id].w = 1); v.w = w; UI.sfx(w > 1 ? 'thud' : 'tick'); p.querySelectorAll('.tl').forEach(y => { const o = store.scale[y.dataset.k].w > 1; y.classList.toggle('on', o); y.setAttribute('aria-pressed', o); }); draw(); save(); });
+        draw(); return;
+      }
+      const id = ids[n];
+      put.innerHTML = `<p class="note ctr">第 ${n + 1} 張，共 ${ids.length} 張　可以左右滑</p><div class="cd big" data-id="${id}"><p>${CARDS[id].t}</p></div>
+        <div class="seg big3"><button class="L" data-s="1">← ${X.a}</button><button data-s="0">不放</button><button class="R" data-s="-1">${X.b} →</button></div>`;
+      const cd = put.querySelector('.cd');
+      const go = v => {
+        if (busy) return; busy = true; off(); store.scale[id] = { s: v, w: 1 }; UI.sfx(v ? 'thud' : 'tick'); cd.classList.add(v > 0 ? 'fl' : v < 0 ? 'fr' : 'fd'); draw(); save(); n++;
+        RM ? show() : setTimeout(show, 260);
+      };
+      put.querySelectorAll('[data-s]').forEach(b => b.onclick = () => go(+b.dataset.s));
+      off = SWIPE(cd, d => go(-d)); draw();
+    };
+    $q('#bk').onclick = () => { if (n && !busy) { n--; ids.slice(n).forEach(id => store.scale[id] = { s: 0, w: 1 }); show(); } };
+    $q('#sk').onclick = () => { if (!busy) { ids.slice(n).forEach(id => store.scale[id] = { s: 0, w: 1 }); n = ids.length; show(); } };
+    p.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { off(); done(X.btn[+b.dataset.b].v); });
+    ids.forEach(id => store.scale[id] = { s: 0, w: 1 }); show();
   });
 }
 
-// ── 面板：量刑工作台 ──
+// ── 面板：量刑 ──
+// 讓數字變成日子：今天出生的孩子，那時候幾歲
+const KID = m => '今天出生的孩子，到那天' + (m < 1 ? '，還在睡覺。' : m < 12 ? '，剛學會坐。' : m < 24 ? '，剛會走路。' : m < 42 ? '，會問「為什麼」了。' : m < 72 ? '，正在上幼兒園。' : m < 84 ? '，背著書包上小學。' : m < 144 ? `，讀小學${'一二三四五六'[Math.min(5, Math.floor((m - 72) / 12))]}年級。` : m < 180 ? '，已經是國中生。' : m < 216 ? '，已經在讀高中。' : m < 240 ? '，可以投公投、考駕照了。' : '，二十歲，可以投票了。');
 function sentencing(cfg) {
-  return UI.panel(`<div class="wrap"><h2>量刑工作台</h2><p class="lead">${cfg.crime}</p><p class="law">${cfg.base}</p>
-    <div class="seg big" id="ty">${cfg.noDeath ? '' : '<button data-t="death">死刑</button>'}<button data-t="life">無期徒刑</button><button data-t="term">有期徒刑</button></div>
+  return UI.panel(`<div class="wrap snt"><p class="kick">量刑</p><h2>你要寫下的數字</h2>
+    <p id="rt" class="num" aria-live="polite"></p><p id="kid" class="kid"></p>
+    <input type="range" id="sl" step="1" aria-label="刑期（月）">
+    <div class="rng"><div class="trk"><i id="seg"></i><em id="pin"></em></div><div class="tks"><span>0</span><span>5年</span><span>10年</span><span>15年</span><span>20年</span></div><p class="note" id="rg"></p></div>
     <div class="reds">${cfg.red.map(r => `<label class="rd${r.ok ? '' : ' no'}"><input type="checkbox" data-r="${r.id}" ${r.on ? 'checked' : ''} ${r.lock || !r.ok ? 'disabled' : ''}><span><b>${r.label}</b><small>${r.note}</small></span></label>`).join('')}</div>
-    <div class="rng"><div class="trk"><i id="seg"></i><em id="pin"></em></div><div class="tks"><span>0</span><span>5年</span><span>10年</span><span>15年</span><span>20年</span></div></div>
-    <p id="rt" class="leanT"></p><input type="range" id="sl" step="1" aria-label="刑期（月）">
-    <label class="rd" id="prw"><input type="checkbox" id="pr"><span><b>宣告緩刑</b><small>刑法第74條：受2年以下有期徒刑之宣告者，始得緩刑。</small></span></label>
-    ${cfg.conf ? `<label class="rd"><input type="checkbox" id="cf" checked><span><b>${cfg.conf}</b><small>犯罪所用之物，得沒收。</small></span></label>` : ''}
-    <p class="note">${cfg.note || ''}</p><div class="bar"><span></span><button class="pri" id="go">確定刑度</button></div></div>`, (p, done) => {
+    <p id="why" class="law" aria-live="polite" hidden></p>
+    <label class="rd" id="prw"><input type="checkbox" id="pr"><span><b>宣告緩刑：先不關，期間沒再犯就不用關</b><small>判2年以下才可以（刑法第74條）。</small></span></label>
+    <div class="seg big" id="ty" hidden><button data-t="term">有期徒刑</button><button data-t="life">無期徒刑</button>${cfg.noDeath ? '' : '<button data-t="death">死刑</button>'}</div>
+    <button class="lk" id="hv">我想判更重：無期徒刑${cfg.noDeath ? '' : '、死刑'}</button>
+    ${cfg.conf ? '<input type="checkbox" id="cf" checked hidden>' : ''}
+    ${lawBox(cfg.base + '<br>' + cfg.crime + (cfg.conf ? '<br>' + cfg.conf + '：犯罪所用之物，得沒收。' : '') + (cfg.note ? '<br>' + cfg.note : ''))}
+    <div class="bar"><span></span><button class="pri" id="go">就寫這個數字</button></div></div>`, (p, done) => {
+    p.querySelector('#hv').onclick = e => { e.target.hidden = true; p.querySelector('#ty').hidden = false; };
     let ty = 'term';
     const sl = p.querySelector('#sl');
     const calc = () => {
       let r = ty === 'term' ? { type: 'term', lo: cfg.term[0], hi: cfg.term[1] } : { type: ty };
       const on = [...p.querySelectorAll('[data-r]')].filter(x => x.checked).map(x => x.dataset.r);
-      for (const _ of on) {
+      const why = [];
+      for (const id of on) {
+        const from = r.type;
         if (r.type === 'death') r = { type: 'life' };
         else if (r.type === 'life') r = { type: 'term', lo: 180, hi: 240 };
         else r = { type: 'term', lo: r.lo / 2, hi: r.hi / 2 };
+        const n = cfg.red.find(x => x.id === id).label.replace(/　.*/, '');
+        why.push(`因為${n}減輕，${from === 'death' ? '死刑依法減為無期徒刑' : from === 'life' ? '無期徒刑依法減為15～20年有期徒刑' : '刑期上下限再減至二分之一'}`);
       }
-      return { r, on };
+      return { r, on, why };
     };
     const draw = (reset) => {
-      const { r, on } = calc();
+      const { r, on, why } = calc(), w = p.querySelector('#why');
+      w.hidden = ty === 'term' || !why.length;
+      if (!w.hidden) {
+        const own = cfg.red.filter(x => on.includes(x.id)), free = own.filter(x => !x.lock).map(x => x.label.replace(/　.*/, '')), lock = own.filter(x => x.lock).map(x => x.label.replace(/　.*/, ''));
+        w.innerHTML = `你選了${fmt({ type: ty })} → ${why.join(' → ')}。<span class="ez">${free.length ? `不想減輕，可以取消勾選上面的「${free.join('、')}」。` : ''}${lock.length ? `「${lock.join('、')}」是你前面已經做的決定，這裡不能改。` : ''}</span>`;
+      }
       p.querySelectorAll('#ty button').forEach(b => b.classList.toggle('on', b.dataset.t === ty));
       const seg = p.querySelector('#seg'), pin = p.querySelector('#pin');
       if (r.type === 'term') {
@@ -189,14 +250,16 @@ function sentencing(cfg) {
         const m = +sl.value;
         seg.style.left = r.lo / 240 * 100 + '%'; seg.style.width = (r.hi - r.lo) / 240 * 100 + '%';
         pin.style.left = m / 240 * 100 + '%'; pin.hidden = false;
-        p.querySelector('#rt').textContent = `可判範圍：${fmtM(r.lo)} ～ ${fmtM(r.hi)}｜你選擇：${fmt({ type: 'term', m })}${m === r.lo ? '（已是法定最低）' : ''}`;
+        p.querySelector('#rt').textContent = fmtM(m); p.querySelector('#kid').textContent = KID(m);
+        p.querySelector('#rg').textContent = `法律允許：${fmtM(r.lo)} ～ ${fmtM(r.hi)}${m === r.lo ? '。這已經是最低了。' : ''}`;
         const can = m <= 24; const pr = p.querySelector('#pr');
         pr.disabled = !can; if (!can) pr.checked = false;
-        p.querySelector('#prw').classList.toggle('no', !can);
+        p.querySelector('#prw').hidden = !can;
       } else {
         sl.hidden = true; seg.style.left = '0'; seg.style.width = '100%'; pin.hidden = true;
-        p.querySelector('#rt').textContent = `宣告刑：${fmt(r)}` + (r.type === 'death' ? '｜憲法法庭113年憲判字第8號：死刑僅限犯罪情節最嚴重之情形，並須經最嚴密之正當程序。' : '');
-        p.querySelector('#pr').disabled = true; p.querySelector('#pr').checked = false; p.querySelector('#prw').classList.add('no');
+        p.querySelector('#rt').textContent = fmt(r); p.querySelector('#rg').textContent = r.type === 'death' ? '憲法法庭說過：死刑只能用在最嚴重的情形，而且每一步程序都不能有瑕疵。' : '';
+        p.querySelector('#kid').textContent = r.type === 'death' ? '這個數字，寫下去就不能收回。' : '沒有寫出口的日期。';
+        p.querySelector('#pr').disabled = true; p.querySelector('#pr').checked = false; p.querySelector('#prw').hidden = true;
       }
       return { r, on };
     };
@@ -215,7 +278,10 @@ function sentencing(cfg) {
 async function argue(id, t, good, mid, extra, W = {}) {
   const at = id === 'chen' ? 'R' : 'L';
   await sp(at, id, 'a', t);
-  const own = (W.marks || G.marks).map(c => ({ t: '出示證據：' + CARDS[c].t, c }));
+  // 最多拿三張：能回應的優先，再補一張別的，照劃線的順序排
+  const all = [...(W.marks || G.marks)], hit = [...all.filter(c => good.includes(c)).slice(0, 2), ...all.filter(c => mid.includes(c)).slice(0, 1)], rest = all.filter(c => !hit.includes(c));
+  const keep = [...hit, ...rest.slice(0, Math.max(1, 3 - hit.length))].slice(0, 3);
+  const own = all.filter(c => keep.includes(c)).map(c => ({ t: '出示證據：' + CARDS[c].t, c }));
   const list = [...own, ...(extra || []), { t: W.concede || '「你說得對，這一點對她不利。」', c: '_concede', fx: { law: 1 } }];
   const r = await pick('你要怎麼回應？', list);
   if (r.c === '_concede') { await sp(at, id, 'n', '……謝謝你沒有迴避這一點。'); return 0; }
@@ -227,9 +293,9 @@ async function argue(id, t, good, mid, extra, W = {}) {
 
 // ── 面板：判決理由、判決書 ──
 function reasonsPanel(RS, AP, def) {
-  return UI.panel(`<div class="wrap"><h2>撰寫判決理由</h2><p class="lead">挑選最多 3 句寫進判決理由。你寫下的，就是社會讀到的你。</p>
+  return UI.panel(`<div class="wrap"><h2>撰寫判決理由</h2><p class="lead">最多 3 句。社會讀到的你，就是這幾句。</p>
     <div class="rs pap">${RS.map((x, i) => `<label class="rd"><input type="checkbox" data-i="${i}"><span>${x.t}</span></label>`).join('')}</div>
-    <h3>判決附言</h3><div class="rs">${AP.map(a => `<label class="rd"><input type="radio" name="ap" value="${a.k}" ${a.k === def ? 'checked' : ''}><span>${a.t}</span></label>`).join('')}</div>
+    <h3>要不要多寫一句？</h3><div class="rs">${AP.map(a => `<label class="rd"><input type="radio" name="ap" value="${a.k}" ${a.k === def ? 'checked' : ''}><span>${a.t}</span></label>`).join('')}</div>
     <div class="bar"><span id="c"></span><button class="pri" id="go" disabled>完成判決書</button></div></div>`, (p, done) => {
     const cb = [...p.querySelectorAll('[data-i]')];
     const upd = () => { const n = cb.filter(x => x.checked).length; cb.forEach(x => x.disabled = !x.checked && n >= 3); p.querySelector('#go').disabled = !n; p.querySelector('#c').textContent = `已選 ${n}/3`; };
@@ -254,39 +320,34 @@ function judgPanel(court, who, main, paras, seal, h = '量刑理由（節錄）'
 const ACTS = [
   { n: '序　民眾之眼', async f() {
     Stage.bg('street');
-    await nar('2025年5月27日，深夜。');
-    await nar('你剛下班，在捷運上滑著手機。兩則新聞同時跳了出來。');
+    await nar('深夜的捷運上，你滑著手機。兩則新聞同時跳了出來。');
     await newsPanel();
-    await nar('你按下送出，關掉螢幕。明天，大家就會忘了這兩則新聞。');
-    await nar('——但如果，你就是要判這件案子的法官呢？');
+    await nar('你關掉螢幕。明天，大家就會忘了。');
+    await nar('——但如果，要判這件案子的人，就是你呢？');
   } },
   { n: '第一幕　分案', async f() {
     Stage.bg('chambers');
-    await nar('時間倒回一年多前。某地方法院，刑事庭法官辦公室。');
-    await nar('你是王法官，這一庭的審判長，任官第十六年。桌上放著新分到的卷宗——殺人案，被告欄寫著：八十多歲。');
-    await inn('上週安養院打電話來，說你母親又認不得你了。');
-    await sp('L', 'zhou', 'n', '王法官，這案子媒體很關注。網路上已經有人在喊「無罪」了。');
-    await sp('R', 'chen', 'n', '我先看過卷了。被告認罪，事實大概沒有爭議。爭點會在量刑。');
+    await nar('時間倒回一年多前。你是王法官，當了十六年法官。桌上有一疊新的卷宗：殺人案。被告，八十多歲。');
+    await inn('上週安養院打電話來，說母親又認不得我了。');
+    await sp('L', 'zhou', 'n', '王法官，這件媒體盯得很緊。網路上，已經有人在喊「無罪」了。');
+    await sp('R', 'chen', 'n', '我先看過卷了。她認罪。難的不是有沒有做，是該判多少。');
     const r = await pick('你心裡想的是——', [
       { t: '「輿論不能進法庭。」', fx: { law: 1 } },
       { t: '「……八十多歲，還要走進法庭。」', fx: { emp: 1 } },
       { t: '「先看卷吧。」', fx: { tired: 1 } }], true);
     logS('n0', r.t);
-    await sp('L', 'zhou', 'n', '那我們分頭讀卷。三天後準備程序。');
   } },
   { n: '第二幕　閱卷室', async f() {
     Stage.bg('chambers'); Stage.clear();
-    await nar('卷宗攤開在桌上。法官看得到的，比新聞多得多——但每一頁都要自己讀。');
-    await dossier('閱卷室｜殺人案（被告 江阿嬤，化名）', DOCS_A, G, 7);
+    await dossier('閱卷室｜殺人案（被告 江阿嬤，化名）', DOCS_A, G, 5);
     const n = Object.keys(G.opened).length;
     if (n < DOCS_A.length) await inn(`四份文件，你只讀了 ${n} 份。……明天再補吧。`);
-    else await inn('卷讀完了。事實很清楚，難的是接下來。');
+    else await inn('事實很清楚。難的是接下來。');
     save();
   } },
   { n: '第三幕　第一夜', async f() {
     Stage.bg('night');
-    await nar('晚上十一點。雨下個不停，卷宗還攤在書桌上。');
-    await nar('手機亮了，是安養院的訊息：「令堂今晚又在找您，一直說要回家。」');
+    await nar('晚上十一點，雨下個不停。手機亮了，是安養院：「令堂今晚又在找您，一直說要回家。」');
     const a = await pick('你要怎麼做？', [
       { t: '明天下班去看她。', fx: { emp: 1, tired: 1 } },
       { t: '回訊息：「麻煩你們了，這週案子多。」', fx: { tired: 1 } },
@@ -302,16 +363,14 @@ const ACTS = [
   } },
   { n: '第四幕　審理庭', async f() {
     Stage.bg('court');
-    await nar('審判期日。旁聽席坐滿了記者。');
     Stage.show('L', 'pros'); Stage.show('R', 'def');
-    await nar('法警推著輪椅進來。');
+    await nar('開庭了，旁聽席坐滿記者。法警推著一張輪椅進來。');
     Stage.show('C', 'defA', 's');
     await inn('她的手背布滿老人斑——和母親的一樣。');
     const v = await pick('你——', [{ t: '移開視線，看向卷宗。', fx: { law: 1 } }, { t: '看著她。', fx: { emp: 1 } }]);
     logS('court', v.t);
-    await sp('L', 'pros', 'a', '被告預先購買膠帶、趁看護離開時反鎖房門，犯意明確。請鈞院依法量處適當之刑。');
-    await sp('R', 'def', 's', '被告照顧兒子五十年，連房子都賣了。案發時她自己也重病在身。請鈞院審酌刑法第59條，酌減其刑。');
-    await nar('（以上檢辯主張為改編。）');
+    await sp('L', 'pros', 'a', '她前一天就買了膠帶，等看護離開，把門反鎖。她想得很清楚。請法院依法判刑。');
+    await sp('R', 'def', 's', '她照顧兒子五十年，連房子都賣了。那幾天，她自己也病得很重。法律給了法官一條路，可以再減一次。請您用它。');
     G.asked = [];
     const Q = [
       { id: 'q1', t: '問被告：「為什麼是那一天？」', c: 'fear', fx: { emp: 1 }, a: [['C', 'defA', 's', '那幾天……我一直咳、一直喘。'], ['C', 'defA', 's', '我想，我如果先走了，誰來顧他。']] },
@@ -319,8 +378,8 @@ const ACTS = [
       { id: 'q3', t: '問證人（看護）：「被告平常怎麼照顧他？」', c: 'nursing', w: 'carer', a: [['C', 'carer', 's', '阿嬤每天幫他擦身體、翻身。比我還仔細。']], imp: 1 },
       { id: 'q4', t: '問證人（看護）：「案發那天早上，你看到什麼？」', c: 'lock', w: 'carer', a: [['C', 'carer', 'n', '我去洗臉。回來的時候，門已經鎖了。'], ['C', 'carer', 's', '我從陽台看進去……阿嬤在裡面哭。']] },
       { id: 'q5', t: '問家屬：「你們希望法院怎麼判？」', c: 'forgive', w: 'fam', fx: { emp: 1 }, a: [['C', 'fam', 's', '他生過好幾次大病，都是她救回來的。她從來不要我們分擔。'], ['C', 'fam', 's', '我們都原諒她。請法院輕判。']] },
-      { id: 'q6', t: '問檢察官：「主張預謀，依據是什麼？」', c: 'tape', a: [['L', 'pros', 'a', '購買膠帶與犯行只相隔一天，又刻意反鎖房門。犯意早已形成。']] },
-      { id: 'q7', t: '問辯護人：「被告目前的身體狀況？」', c: 'health', a: [['R', 'def', 'n', '被告心臟裝有多根支架，曾骨折，現在行動需要人攙扶。']] }
+      { id: 'q6', t: '問檢察官：「主張預謀，依據是什麼？」', c: 'tape', a: [['L', 'pros', 'a', '膠帶是前一天買的，門是她自己鎖的。這不是一時失控。']] },
+      { id: 'q7', t: '問辯護人：「被告目前的身體狀況？」', c: 'health', a: [['R', 'def', 'n', '心臟裝了好幾根支架，跌斷過骨頭，現在走路要人扶。']] }
     ];
     const [q1, q2, q3, q4, q5, q6, q7] = Q;
     await PLAY.three([[q1, q2], [q3, q4], [q5, q6, q7]], async q => {
@@ -331,109 +390,100 @@ const ACTS = [
       if (!G.marks.includes(q.c)) { G.marks.push(q.c); UI.sfx('mark'); UI.toast('獲得證據卡：' + CARDS[q.c].t); }
       if (q.i) await inn(q.i);
       if (q.imp) {
-        await nar('證人說到一半，眼眶紅了，一直低著頭。');
+        await nar('看護說到一半，眼眶紅了。');
         const m = await pick('你怎麼看這段證詞？', [
           { t: '眼淚說明她說的是真話。', k: 'tear', fx: { emp: 1 } },
-          { t: '眼淚不代表什麼，要看有沒有其他證據佐證。', k: 'corro', fx: { law: 1 } },
+          { t: '眼淚不代表什麼，要看有沒有別的證據。', k: 'corro', fx: { law: 1 } },
           { t: '先記下來，不急著判斷。', k: 'hold' }], true);
         G.imp = m.k;
       }
       if (q.w) Stage.show('C', 'defA', 's');
     });
-    await nar('交互詰問。檢察官再度傳喚看護。');
     Stage.show('C', 'carer', 'n');
     await sp('L', 'pros', 'a', '證人，依你看，被告是不是早就打算這麼做了？');
     Stage.shake();
-    await sp('R', 'def', 'a', '異議！檢察官在要求證人陳述個人推測。');
-    const o = await pick('審判長，請裁決。', [{ t: '異議成立。檢察官請換個問法。', ok: true }, { t: '異議駁回。證人請回答。', ok: false }]);
+    await sp('R', 'def', 'a', '異議！他在叫證人用猜的。');
+    const o = await pick('所有人都看向你。', [{ t: '「異議成立。檢察官，請換個問法。」', ok: true }, { t: '「異議駁回。證人，請回答。」', ok: false }]);
     G.obj = o.ok;
     if (o.ok) { UI.st({ law: 1 }); await sp('L', 'pros', 'n', '……問題撤回。'); }
     else { await sp('C', 'carer', 's', '……我不知道。我真的不知道。'); }
-    await nar('（刑事訴訟法第166條之7：詰問不得要求證人陳述個人意見或推測、評論。第160條：證人的意見或推測，以實際經驗為基礎的，才可以當證據。）');
     Stage.show('C', 'defA', 's');
     await UI.say('審判長（王法官）', '被告，最後還有什麼話要說？', { who: null });
     await sp('C', 'defA', 's', '……我認罪。');
     await inn('八十多年的人生，最後在法庭上，只剩這三個字。');
-    await nar('辯論終結。定期宣判。');
   } },
   { n: '第五幕　第二夜', async f() {
     Stage.bg('night');
-    await nar('又是深夜。手機推播一則接一則，你的名字出現在新聞裡。');
+    await nar('又是深夜。你的名字出現在新聞裡。');
     const a = await pick('要點開留言嗎？', [{ t: '點開來看。', k: 1, fx: { pub: 2, tired: 1 } }, { t: '不看。把手機關機。', k: 0, fx: { law: 1 } }]);
     logS('n2', a.t);
     if (a.k) {
-      const cm = ['法官有照顧過家人嗎？', '輕判的話，別的身障者會不會害怕？', '我媽照顧我外婆十二年，我看得懂她的眼神', '兒子也是一條命，誰替他說話？', '關她，到底是在保護誰？', '法律就是法律，不能看誰可憐', '喘息服務我排了四個月', '看完新聞，我打了電話回家', '如果他會說話，他會想說什麼？', '不要只罵法官，法條是立法院訂的', '她這五十年，有放過一天假嗎？', '我不知道怎麼判。還好不是我判'];
+      const cm = ['法官有照顧過家人嗎？', '我媽照顧我外婆十二年，我看得懂她的眼神', '兒子也是一條命，誰替他說話？', '關她，到底是在保護誰？', '法律就是法律，不能看誰可憐', '喘息服務我排了四個月', '如果他會說話，他會想說什麼？', '我不知道怎麼判。還好不是我判'];
       await UI.panel(`<div class="wrap flood"><h2>留言 3,482 則</h2>${cm.map((x, i) => `<p style="animation-delay:${i * .25}s">${x}</p>`).join('')}<button class="pri" id="go">關掉</button></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
-      await inn('判輕，有人說你縱容殺人；判重，有人說你沒有人性。');
-      await inn('可是這些人，都沒有讀過卷。');
-    } else await inn('你知道外面在吵什麼。你也知道，那些聲音不能寫進判決書。');
+      await inn('判輕，有人說我縱容殺人；判重，有人說我沒有人性。可是他們，都沒有讀過卷。');
+    } else await inn('外面在吵什麼，我猜得到。那些聲音，不能寫進判決書。');
   } },
   { n: '第六幕　心證', async f() {
     Stage.bg('night');
-    await nar('你把證據卡一張一張攤在桌上。');
-    G.ap59 = await scalePanel(G.marks, G, '本案最大的爭點：被告的犯罪情狀，是否「顯可憫恕」？逐張決定每張卡在你心中的方向與份量。沒有標準答案。');
-    await inn(G.ap59 ? '你傾向減刑。明天要說服另外兩位法官。' : '你不打算酌減。明天，有人會反對。');
+    G.ap59 = await scalePanel(G.marks, G, '殺人最少關10年。她自首，可以減一次。問題是：她值不值得<b>再減一次</b>？');
+    await inn(G.ap59 ? '我想再減一次。明天，要說服另外兩位法官。' : '我不打算再減。明天，有人會反對。');
     save();
   } },
   { n: '第七幕　合議庭', async f() {
     Stage.bg('chambers');
-    await nar('評議室。三位法官，一張桌子。判決由多數決定。');
+    await nar('門關上了。三位法官，一張桌子，少數服從多數。');
     G.zhou = 0;
     Stage.show('R', 'chen');
-    await argue('zhou', '前一天買膠帶、趁看護離開時反鎖房門——這是預謀。§59要的是「情狀顯可憫恕」，預謀殺人也算嗎？', ['fear', 'health', 'bed'], ['clean', 'nursing', 'noway']);
-    await argue('zhou', '還有，如果判得太輕，社會會不會覺得「照顧壓力大，就可以殺人」？一般預防也要考慮。', ['clean', 'nursing', 'bed'], ['self', 'health'], [{ t: '「個案判決不是政策宣示。這個案子的事實，非常特殊。」', c: '_g' }]);
+    await argue('zhou', '前一天買膠帶，等看護離開才鎖門。她早就想好了。這樣，也算值得同情嗎？', ['fear', 'health', 'bed'], ['clean', 'nursing', 'noway']);
+    await argue('zhou', '判得太輕，會不會有人覺得：照顧太累，就可以殺人？', ['clean', 'nursing', 'bed'], ['self', 'health'], [{ t: '「我們判的是她這一件，不是替所有人訂規矩。」', c: '_g' }]);
     await sp('L', 'zhou', 'n', '……王法官，我直接問了。你是不是想到你母親了？');
     const h = await pick('你——', [
       { t: '「是。所以我更要把理由寫清楚。」', k: 'yes', fx: { emp: 1, law: 1 } },
       { t: '「這跟本案無關。」', k: 'no', fx: { law: 1 } },
       { t: '「……我不知道。」', k: 'idk', fx: { tired: 1, emp: 1 } }]);
     G.honest = h.k; logS('honest', h.t);
-    await sp('R', 'chen', 's', '殺人罪最低10年，自首減輕後最低5年。對一個八十多歲、心臟裝了支架的人，5年可能就是……');
-    await sp('L', 'zhou', 'n', '刑法第18條，滿八十歲可以減輕。但看的是行為那一天。那天，她七十九。');
-    const c = await pick('你回答——', [{ t: '「刑期不能只看她還剩多少壽命。」', fx: { law: 1 } }, { t: '「我明白你的意思。」', fx: { emp: 1 } }]);
-    logS('chen', c.t);
+    await sp('R', 'chen', 's', '自首減一次，最少還是5年。她八十多歲，心臟裝了支架。5年，可能就是……');
+    await sp('L', 'zhou', 'n', '法律有寫，滿八十歲可以減刑。但看的是做那件事的那一天。那天，她七十九。');
     if (G.ap59) {
-      await sp('R', 'chen', 'n', '就算一路減到最低，2年6月也超過緩刑的上限。法院能做的……好像只剩一件事。');
-      const d = await pick('你說——', [{ t: '「在判決裡，建請總統特赦，免去她的刑罰。」', k: 1, fx: { emp: 1 } }, { t: '「判決書不是請願書。」', k: 0, fx: { law: 1 } }]);
+      await sp('R', 'chen', 'n', '就算減到最低，也是2年6月。超過兩年，就一定要關。我們能做的，好像只剩一件事。');
+      const d = await pick('你說——', [{ t: '「在判決裡，請總統特赦她。」', k: 1, fx: { emp: 1 } }, { t: '「判決書不是請願書。」', k: 0, fx: { law: 1 } }]);
       G.pardonIdea = !!d.k;
     }
     const zhouYes = G.ap59 ? G.zhou >= 3 : true, chenYes = G.ap59 ? true : false;
     const votes = 1 + (zhouYes ? 1 : 0) + (chenYes ? 1 : 0);
-    await nar(`表決：關於是否適用§59，你的看法以 ${votes} 比 ${3 - votes} 成為合議結論。`);
-    if (votes === 2) await sp(zhouYes ? 'R' : 'L', zhouYes ? 'chen' : 'zhou', 'a', '我保留我的意見。但結論，就照多數。');
+    await nar(`表決。${G.ap59 ? '再減一次' : '不再減'}：${votes} 比 ${3 - votes}。你的看法，成了結論。`);
+    if (votes === 2) await sp(zhouYes ? 'R' : 'L', zhouYes ? 'chen' : 'zhou', 'a', '我不同意。但結論，照多數。');
     else await sp('L', 'zhou', 'n', '……好。我被你說服了。');
-    const k = await pick('評議結束前，你要不要改變判斷？', [{ t: '維持我的心證。' }, { t: `改變判斷：${G.ap59 ? '不適用' : '適用'}§59。`, sw: 1 }]);
-    if (k.sw) { G.ap59 = !G.ap59; G.switched = true; await inn('你推翻了自己。這需要勇氣，也可能只是動搖。'); }
+    const k = await pick('門打開之前，你還可以反悔。', [{ t: '就這樣。' }, { t: `等一下。我想改成：${G.ap59 ? '不再減' : '再減一次'}。`, sw: 1 }]);
+    if (k.sw) { G.ap59 = !G.ap59; G.switched = true; await inn('我推翻了自己。這是勇氣，還是動搖？'); }
     save();
   } },
   { n: '第八幕　量刑', async f() {
     Stage.bg('chambers'); Stage.clear();
     await triPanel(TRI1);
     Stage.clear();
-    await nar('最後一步：刑度。法律給你一個範圍，你要在裡面找到一個數字。');
     const self = !!G.opened.stm || G.marks.includes('self');
     G.sent = await sentencing({
       crime: '罪名：刑法第271條第1項　殺人罪', base: '法定刑：死刑、無期徒刑或10年以上有期徒刑（有期徒刑上限15年）。減輕時，有期徒刑上下限各減至二分之一；死刑減為無期，無期減為15～20年。<span class="ez">白話：不減，最少關10年。減一次，最低5年。減兩次，最低2年6月。</span>',
       term: [120, 180],
       red: [
-        { id: '62', label: '§62 自首　得減輕其刑', ok: self, on: self, note: self ? '被告請家人報警並自首。是否減輕，由你裁量。' : '你沒有讀到筆錄，卷中的自首事實沒有進入你的心證。' },
-        { id: '59', label: '§59 情狀顯可憫恕　酌量減輕', ok: true, on: G.ap59, lock: true, note: '依你在合議庭的結論' + (G.ap59 ? '：適用。' : '：不適用。') }],
+        { id: '62', label: '自首，減一次　（刑法第62條）', ok: self, on: self, note: self ? '她請家人報警，坐著等警察來。減不減，由你決定。' : '你沒有讀她的筆錄，不知道她自首。' },
+        { id: '59', label: '很值得同情，再減一次　（刑法第59條）', ok: true, on: G.ap59, lock: true, note: '三位法官剛才的結論：' + (G.ap59 ? '再減一次。' : '不再減。') }],
       conf: '扣案膠帶沒收'
     });
     UI.sfx('thud');
     await inn(`${fmt(G.sent)}。這個數字，會跟著她走完剩下的人生。`);
-    if (G.sent.type === 'term' && !G.sent.prob && G.sent.m > 24 && G.ap59) await inn('最低也只能到2年6月——超過2年，不能緩刑。');
     save();
   } },
   { n: '第九幕　判決', async f() {
     const RS = [
-      { t: '被告預先購買膠帶、反鎖房門，犯意明確，剝奪無自救能力之人之生命，惡性非輕。', l: -1 },
-      { t: '被告照顧被害人約50年，被害人衣著整潔、無褥瘡，足見照顧用心。', l: 1 },
-      { t: '被告高齡多病且確診隔離，自覺時日無多，不忍被害人繼續受苦，心力交瘁下犯案，情狀堪憫。', l: 1 },
-      { t: '被告犯後請家人報警並自首，坦承犯行，態度良好。', l: 1 },
-      { t: '生命權不容他人處分，縱出於憐憫，仍不能正當化殺人行為。', l: -1 },
-      { t: '家屬雖表示原諒，然家屬之原諒不等同於被害人本人之意思。', l: 0 }];
-    const AP = [{ k: 'none', t: '不加附言' }, { k: 'pardon', t: '附言：建請總統審酌特赦' }, { k: 'policy', t: '附言：呼籲政府正視家庭照顧者困境' }];
+      { t: '她先買了膠帶，鎖上門。她知道自己要做什麼，而他沒有辦法保護自己。', l: -1 },
+      { t: '她照顧他將近五十年。他身上乾乾淨淨，沒有一處褥瘡。', l: 1 },
+      { t: '她老了，病了，又確診隔離。她怕自己先走，留下他一個人受苦。', l: 1 },
+      { t: '她請家人報警，等在那裡，什麼都承認了。', l: 1 },
+      { t: '沒有人可以替別人決定要不要活下去。就算是因為心疼，也不行。', l: -1 },
+      { t: '家人原諒了她。可是他自己，沒有機會說。', l: 0 }];
+    const AP = [{ k: 'none', t: '不多寫' }, { k: 'pardon', t: '多寫一句：請總統考慮特赦' }, { k: 'policy', t: '多寫一句：請看見在家照顧的人' }];
     const r = await reasonsPanel(RS, AP, G.pardonIdea ? 'pardon' : 'none');
     G.reasons = r.rs; G.appx = r.ap; G.rsLean = r.rs.reduce((a, i) => a + RS[i].l, 0);
     const s = G.sent;
@@ -441,16 +491,14 @@ const ACTS = [
       [...r.rs.map(i => RS[i].t), ...(r.ap === 'pardon' ? ['本院認對被告執行刑罰之必要性已甚薄弱，爰建請總統審酌依赦免法予以特赦。'] : r.ap === 'policy' ? ['本院亦盼政府正視家庭照顧者之困境，強化長照支持，以免悲劇重演。'] : [])], '○○<br>地方法院');
     Stage.bg('court');
     Stage.show('C', 'defA', 's');
-    await nar('宣判庭。全場起立。');
+    await nar('全場起立。');
     Stage.zoom('C');
     await MOOD.verdict(`被告犯殺人罪，處${fmt(s)}${s.prob ? '，緩刑貳年' : ''}。`);
     await PLAY.safe(() => PLAY.tell());
-    await nar('她沒有抬頭。');
-    const w = await pick('宣判後，你要對她說一句話嗎？', [
+    const w = await pick('她沒有抬頭。你要對她說一句話嗎？', [
       { t: '「請保重身體。」', fx: { emp: 1 } }, { t: '「本院已經盡力了。」', fx: { tired: 1 } }, { t: '（什麼都不說。法官只說判決。）', fx: { law: 1 } }]);
     G.words = w.t; logS('words', w.t);
     Stage.zoom(null);
-    await nar('退庭。');
     save();
   } },
   { n: '揭曉　真實的判決', async f() {
@@ -459,18 +507,16 @@ const ACTS = [
   } },
   { n: '第十幕　同一天的另一個判決', async f() {
     Stage.bg('chambers');
-    await nar('宣判那天下午，你在司法院新聞上看到另一件「長照悲歌」——國民法官參與審判，被害人是被告的母親。');
-    await inn('新聞標題幾乎一模一樣。如果這件，也在你面前呢？');
+    await nar('還記得捷運上的第二則新聞嗎？同一天，另一個法院。標題幾乎一模一樣。如果這件，也在你面前呢？');
     await dossier('閱卷室｜殺人案（被告 何先生，化名）', DOCS_B, G.B, 0);
     if (G.B.opened.blife) await inn('他說自己「獨自照顧」。卷裡卻寫著：大姊、看護、餐費。');
-    if (G.B.opened.beval) await inn('鑑定報告裡，有一個詞：再犯可能性高。');
     Stage.show('C', 'defB', 'n');
     await sp('C', 'defB', 's', '我顧她顧了十幾年，我也是會累的……那天我只是一時失控。');
-    const r = await pick('本案是否「犯罪情狀顯可憫恕」而適用§59？', [{ t: '適用§59。照顧壓力是真實的。', v: true, fx: { emp: 1 } }, { t: '不適用。卷證和「長照悲歌」的標題不一樣。', v: false, fx: { law: 1 } }]);
+    const r = await pick('他值得再減一次嗎？', [{ t: '再減一次。他的累，也是真的。', v: true, fx: { emp: 1 } }, { t: '不減。卷宗裡的他，和標題不一樣。', v: false, fx: { law: 1 } }]);
     G.B.ap59 = r.v;
     G.B.sent = await sentencing({
       crime: '罪名：殺害直系血親尊親屬（刑法第272條：犯第271條之罪，加重其刑至二分之一）', base: '法定刑：死刑、無期徒刑，或10年以上有期徒刑。殺害直系尊親屬與累犯都要加重，但死刑、無期徒刑不能再加重。<span class="ez">白話：最輕從10年起跳，加重之後只會更長。除非你認為他的處境值得減刑。</span>',
-      term: [122, 240], red: [{ id: '59', label: '§59 情狀顯可憫恕　酌量減輕', ok: true, on: G.B.ap59, lock: true, note: '依你的判斷' + (G.B.ap59 ? '：適用。' : '：不適用。') }],
+      term: [122, 240], red: [{ id: '59', label: '很值得同情，減一次　（刑法第59條）', ok: true, on: G.B.ap59, lock: true, note: '你剛才的決定：' + (G.B.ap59 ? '減一次。' : '不減。') }],
       conf: '扣案刀械沒收', note: '※ 加重後，有期徒刑可在10年2月到20年之間選擇。'
     });
     Stage.hide('C');
@@ -486,28 +532,33 @@ const ACTS = [
 function bars(rows) {
   return `<div class="bars">${rows.map(r => { const m = r.m >= 999 ? 240 : Math.min(240, r.m); return `<div class="br ${r.c || ''}"><span>${r.t}</span><div><i style="width:${Math.max(1.5, m / 240 * 100)}%"></i></div><b>${r.v}</b></div>`; }).join('')}<div class="br ax"><span></span><div><small>0</small><small>5年</small><small>10年</small><small>15年</small><small>20年+</small></div><b></b></div></div>`;
 }
-// 揭曉分段看：先比數字，再一段一段往下。每段只剩一顆主按鈕，最後一段才離開。
+// 揭曉三頁：比數字 → 真實經過的重點 → 回頭看你自己。其餘收在最後一頁的「想看更多」
 const staged = (p, done) => {
   const wrap = p.querySelector('.wrap'), go = p.querySelector('#go'), bar = go.parentElement, end = go.textContent;
-  const pages = [[]], names = [''];
-  for (const e of [...wrap.children]) {
-    if (e === bar || e.matches('.kick')) continue;
-    const box = e.matches('.real,.ana'), h = e.querySelector('h3')?.textContent || '';
-    const join = h === '跨案對照' || (e.matches('.pers') && names.at(-1).startsWith('情、理、法'));
-    const lone = pages.length === 1 && !pages[0].some(x => !x.matches('h2')); // 只有一句標題時，和第一段放一起
-    if (box && !join && !lone) { pages.push([]); names.push(e.matches('.pers') ? '你是哪一種法官' : h.split('（')[0]); }
-    pages.at(-1).push(e);
+  const h3 = e => e.querySelector('h3')?.textContent || '', K = [...wrap.children].filter(e => e !== bar && !e.matches('.kick'));
+  const isMe = e => e.matches('.pers') || /回頭看你自己|你這位審判長|前後的你|兩個故事/.test(h3(e)), box = e => e.matches('.real,.ana');
+  const real = K.find(e => box(e) && e.dataset.top), me = K.filter(e => box(e) && isMe(e)), more = K.filter(e => box(e) && e !== real && !isMe(e)), head = K.filter(e => !box(e));
+  // 自己的觀察最多先看兩則
+  const fold = (e, keep, label) => {
+    const rest = [...e.querySelectorAll('li')].filter((x, i) => !keep(i)); if (!rest.length) return;
+    rest.forEach(x => x.hidden = true);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mor'; b.textContent = `${label}（還有 ${rest.length} 項）`;
+    b.onclick = () => { rest.forEach(x => { x.hidden = false; x.classList.add('nw1'); }); b.remove(); LAW.mark(); };
+    e.append(b);
+  };
+  if (real) { const top = real.dataset.top.split(',').map(Number); fold(real, i => top.includes(i), '看完整經過'); real.querySelector('h3').textContent = '真實案件，後來怎麼了'; }
+  me.filter(e => !e.matches('.pers')).forEach(e => fold(e, i => i < 2, '再看'));
+  const tail = [];
+  if (more.length) {
+    const t = document.createElement('p'); t.className = 'kick mrk'; t.textContent = '想看更多'; tail.push(t);
+    more.forEach(e => {
+      const d = document.createElement('details'), s = document.createElement('summary'), h = e.querySelector('h3'); d.className = 'mrd'; s.textContent = h ? h.textContent : '更多'; h?.remove(); d.append(s, e); tail.push(d);
+      e.querySelectorAll('.note').forEach(x => { if (/專線|1925|113（/.test(x.textContent)) tail.push(x); }); // 求助電話不收起來
+    });
   }
+  const pages = [head, ...(real ? [[real]] : []), [...me, ...tail]].filter(x => x.length), names = ['', ...(real ? ['真實的經過'] : []), '回頭看你自己'];
   const els = pages.map((list, i) => {
     const d = document.createElement('section'); d.className = 'pg' + (i ? '' : ' p0'); d.tabIndex = -1; d.append(...list); bar.before(d); return d;
-  });
-  // 真實經過：先列重點，其餘收起來
-  wrap.querySelectorAll('[data-top]').forEach(e => {
-    const top = e.dataset.top.split(',').map(Number), rest = [...e.querySelectorAll('li')].filter((x, i) => !top.includes(i));
-    rest.forEach(x => x.hidden = true);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'mor'; b.textContent = `看完整經過（還有 ${rest.length} 項）`;
-    b.onclick = () => { rest.forEach(x => { x.hidden = false; x.classList.add('nw'); }); b.remove(); LAW.mark(); };
-    e.append(b);
   });
   const back = document.createElement('button'); back.type = 'button'; back.className = 'lk'; back.textContent = '← 上一段';
   bar.firstElementChild.replaceWith(back);
@@ -516,7 +567,7 @@ const staged = (p, done) => {
   const show = first => {
     els.forEach((e, i) => e.hidden = i !== n);
     back.style.visibility = n ? '' : 'hidden';
-    go.textContent = n < els.length - 1 ? `接著看：${names[n + 1]}` : end;
+    go.textContent = n < els.length - 1 ? names[n + 1] : end;
     dots.innerHTML = els.map((e, i) => `<i class="${i === n ? 'on' : i < n ? 'ok' : ''}"></i>`).join('');
     dots.setAttribute('aria-label', `第 ${n + 1} 段，共 ${els.length} 段`); dots.setAttribute('role', 'img');
     if (!first) { p.scrollTop = 0; els[n].focus({ preventScroll: true }); els[0].classList.add('sn'); }
@@ -534,8 +585,8 @@ function revealA() {
   const s = G.sent, m = s.type === 'term' ? s.m : 999, gap = m - 30;
   const notes = [];
   const lean = G.lean || 0;
-  if (G.ap59 && lean < -1) notes.push('你的天平偏向「不利被告」，結論卻適用§59。最後推了你一下的，是什麼？');
-  else if (!G.ap59 && lean > 1) notes.push('你的天平明顯偏向「有利被告」，結論卻不減刑——你在擔心什麼？是預謀，還是輿論？');
+  if (G.ap59 && lean < -1) notes.push('你的天平偏向「不能原諒」，結論卻是再減一次。最後推了你一下的，是什麼？');
+  else if (!G.ap59 && lean > 1) notes.push('你的天平明顯偏向「體諒」，結論卻不再減。你在擔心什麼？是那捲膠帶，還是外面的聲音？');
   else notes.push('你的天平和結論，站在同一邊。');
   if (!s.red.includes('62')) notes.push(G.opened.stm ? '她請家人報警，坐著等警察來。你沒有因此減輕。如果有人問，你會怎麼回答？' : '你沒有讀她的筆錄。她請家人報警、坐著等警察來，這件事沒有進到你的判決裡。');
   if (G.obj === false) notes.push('你讓證人回答了：「依你看，她是不是早就打算這麼做？」那是請證人用猜的。可是，全台灣都想知道答案。');
@@ -579,9 +630,9 @@ function revealFinal() {
   const P = persona();
   const A = G.ap59, B = G.B.ap59;
   const cons = A && !B ? '你區分了兩案的事實差異——同樣的標題，不同的卷證。讓它們變得不一樣的，是哪一頁？'
-    : A && B ? '兩案你都適用§59。值得想一想：你是被事實說服，還是被「長照悲歌」這個標籤說服？'
+    : A && B ? '兩件你都多減了一次。值得想一想：你是被事實說服，還是被「長照悲歌」這個標籤說服？'
       : !A && B ? '你沒有替自首的母親再減，卻替沒有報案的兒子減了。你在他身上，看見了什麼她沒有的？'
-        : '你對兩案都不減刑：對殺人罪一視同仁地嚴格。也想想，§59這條規定，存在是為了什麼？';
+        : '你對兩案都不減刑：對殺人罪一視同仁地嚴格。也想想，法律留著「再減一次」這條路，是為了誰？';
   return UI.panel(`<div class="wrap"><p class="kick">終章</p><h2>同一天，同一個標題，相差8倍的刑期。</h2>
     <h3>案A｜照顧五十年的母親</h3>${bars([{ t: '你的直覺', m: G.gut.A, v: fmtM(G.gut.A), c: 'g' }, { t: '你的判決', m: am, v: fmt(G.sent).replace('有期徒刑', ''), c: 'y' }, { t: '真實判決', m: 30, v: '2年6月', c: 'r' }])}
     <h3>案B｜中風的母親與兒子</h3>${bars([{ t: '你的直覺', m: G.gut.B, v: fmtM(G.gut.B), c: 'g' }, { t: '你的判決', m: bm, v: fmt(b).replace('有期徒刑', ''), c: 'y' }, { t: '真實判決', m: 240, v: '20年', c: 'r' }])}
@@ -630,8 +681,9 @@ async function run(from) {
   await Stage.full(G.case); UI.logReset(); MOOD.on = true;
   if (!from) await MOOD.thing(G.case, 0);
   for (let i = from; i < acts.length; i++) {
+    if (i === 1 && !ME.set) await ME.ask();
     G.act = i; save(); snap = JSON.stringify(G);
-    await UI.card(acts[i].n, `${CASES[G.case].t.replace('｜', '　')}　${i + 1}／${acts.length}`);
+    await UI.card(acts[i].n, CASES[G.case].t.replace('｜', '　'), i && !/判決|揭曉/.test(acts[i].n));
     await acts[i].f();
     await PLAY.safe(() => PLAY.after(G.case, acts[i].n));
   }
@@ -641,10 +693,12 @@ async function run(from) {
   try { await EYES.play(G); } catch (e) { console.error(e); } // 隔天早上：出錯也不能擋住結案
   MOOD.on = false;
   try { REC.add(G); } catch (e) { console.error(e); }
-  try { await CARD.show(G); } catch (e) { console.error(e); } // 圖卡出錯也不能擋住結案
   LIFE.finish(G); snap = null;
+  try { localStorage.setItem('hcxz1', JSON.stringify(G0())); } catch (e) { } // 已記入，重新整理也不會再算一次
+  const nx = lifeNext(); let on = false;
+  try { on = await CARD.show(G, nx); } catch (e) { console.error(e); on = !!nx; } // 圖卡出錯也不能擋住結案
   G = G0(); save(); UI.hud();
-  if (LIFE.open()) await life(async () => { if (await lifeGate()) await LIFE.play(LIFE.G.read); });
+  if (on) await life(() => LIFE.play(LIFE.G.read));
   title();
 }
 async function life(f) { await Stage.full(0); UI.logReset(); $('#app').classList.add('life'); try { await f(); } finally { $('#app').classList.remove('life'); } }
@@ -656,17 +710,19 @@ function title() {
   UI.panel(`<div class="ttl"><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
     <p class="lead">如果你是法官，你會怎麼判？</p>
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
+    ${!cont && !dn.length ? '<div class="col"><button class="pri" id="st1">開始第一案</button></div>' : ''}
     ${!cont && !dn.length ? QK : ''}
-    <div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
+    <details class="all" ${cont || dn.length ? 'open' : ''}><summary>${cont || dn.length ? '所有案件' : '其他案件和故事'}</summary><div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
     <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿各案的故事。每判完一案，解開一章。'}</span></button>
       <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button>
       ${REC.list().length ? `<button class="mo wide${REC.fresh ? ' new' : ''}" id="rc"><b>我的心證紀錄　${REC.list().length}/${Object.keys(CASES).length}</b><span>${REC.list().length > 1 ? '把你判過的案子放在一起，看看前後的標準一不一樣。' : '你的直覺、判決和理由都留在這裡。再判一案，就能開始比較。'}</span></button>` : ''}
       ${PLAY.ready() ? `<button class="mo wide${localStorage.getItem('hcxz_let') === null ? ' new' : ''}" id="lt"><b>十年後的信</b><span>${localStorage.getItem('hcxz_let') === null ? '五個案子都判完了。有一封信，寄到你的辦公室。' : '再讀一次那封信。'}</span></button>` : ''}
-      ${cont || dn.length ? QK.replace('mo q1', 'mo wide') : ''}</div>
+      ${cont || dn.length ? QK.replace('mo q1', 'mo wide') : ''}</div></details>
     <div class="lks"><button class="lk" id="nm1">你是王法官（改名字）</button><button class="lk" id="ab">關於本作</button></div>
     <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
     p.classList.add('tp');
     p.querySelectorAll('[data-case]').forEach(b => b.onclick = () => done({ from: 0, c: +b.dataset.case }));
+    if (p.querySelector('#st1')) p.querySelector('#st1').onclick = () => done({ from: 0, c: 1 });
     if (cont) p.querySelector('#c').onclick = () => done({ from: G.act });
     p.querySelector('#lf').onclick = () => done({ x: 'life' });
     p.querySelector('#du').onclick = () => done({ x: 'duty' });
@@ -690,7 +746,6 @@ function title() {
 const QK = '<button class="mo q1" id="qk"><b>五分鐘版</b><span>先試一個決定：第一案，要不要再減一次刑？</span></button>';
 async function open1(c) {
   if (!await notice(c)) return title();
-  if (!ME.set) await ME.ask();
   G = G0(); G.case = c; UI.hud(); run(0);
 }
 async function recs() {

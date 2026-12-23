@@ -37,9 +37,9 @@ const PLAY = {
   // ── 開庭只能問三題：每次兩三個問題擺在一起，問了一個，其他的就沒有機會了 ──
   async three(groups, f) {
     const left = [], q = x => (x.t.match(/「.*」/) || [x.t])[0];
-    await nar('今天的庭期排得很滿。你只能問三個問題。問了這一個，擺在旁邊的那一個，就沒有機會再問了。');
+    await nar('庭期很滿，你只能問三個問題。沒有選的，就再也問不到了。');
     for (let i = 0; i < 3; i++) {
-      const L = groups[i], r = (await UI.choice(`【第 ${i + 1}／3 題】只能選一個問。沒有選的，不會再出現。（台詞為改編）`, L.map(x => ({ t: x.t, x })))).x;
+      const L = groups[i], r = (await UI.choice(`【第 ${i + 1}／3 題】你要問哪一個？`, L.map(x => ({ t: x.t, x })))).x;
       left.push(...L.filter(x => x !== r)); await f(r);
     }
     G.unq = left.map(q);
@@ -62,25 +62,20 @@ const PLAY = {
   },
   async after(c, n) {
     const E = this.EV[c]; if (!E || E.a !== n) return;
-    const a = await this.hand(E, null, `<p class="kick">證據能不能看　1／3</p><h2>先記下現在的你</h2><p class="lead">${E.q}</p>`, '記下來');
-    const g = await UI.panel(`<div class="wrap evd"><p class="kick">證據能不能看　2／3</p><h2>你看到了一樣東西</h2><p class="lead">${E.from}</p>
-      <article class="evc"><small>${E.h}</small><p>${E.t}</p></article><p class="note">這樣東西是虛構的，用來說明規則，不是真實案件的內容。</p>
-      <p class="q">判決的時候，可以用它嗎？</p><div class="two"><button class="pri" data-g="1">可以用</button><button class="pri" data-g="0">不可以用</button></div></div>`,
-      (p, done) => p.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { UI.sfx('tick'); done(+b.dataset.g); }));
-    const hit = g !== E.no;
-    const b = await this.hand(E, a, `<p class="kick">證據能不能看　3／3</p><h2>法律說：${E.no ? '不可以用' : '可以用'}</h2><p class="lead">${hit ? '法律的答案，和你一樣。' : '法律的答案，和你不一樣。你不一定要覺得它有道理。'}</p>
-      <p>${E.no ? '法律要你當作沒看過。可是你看過了。' : '它會留在卷宗裡，你也忘不掉。'}現在再問你一次：${E.q}</p><details class="why"><summary>規則為什麼這樣定？</summary><div class="cst tinT">${E.w}</div></details>`, '就放在這裡');
+    const a = await this.hand(E, null, `<p class="kick">闔上卷宗之前</p><h2>${E.q}</h2>`, '先這樣想');
+    const b = await this.hand(E, a, `<p class="kick">${E.from}</p><h2>你看到了一樣東西</h2>
+      <article class="evc"><small>${E.h}</small><p>${E.t}</p></article><p class="rule">${E.no ? '法律說：這個不能用，要當作沒看過。' : '法律說：這個可以用。'}</p>
+      <p>${E.no ? '可是，你已經看過了。' : '可是，你忘不掉它。'}再問一次：${E.q}</p>`, '就放在這裡', `<details class="lw1"><summary>規則為什麼這樣定？</summary><p class="law">${E.w}</p></details><p class="note">這樣東西是虛構的，不是真實案件的內容。</p>`);
     const d = Math.abs(a - b); G.evd = { d, no: E.no }; logS('evd', `${E.h}：看過之後，你的手移動了 ${d} 格。`);
     if (E.no) await inn(d ? `規則說當作沒看過。我的手，移動了 ${d} 格。` : '我的手沒有動。可是，我怎麼知道它真的沒有影響我？');
     else await inn(d ? `它是合法的證據。可是讓我移動 ${d} 格的，是證據，還是難受？` : '我的手沒有動。那幾頁，我還是忘不掉。');
-    if (E.no) await nar('法官不能用的東西，常常要先看過，才知道不能用。');
     save();
   },
-  hand(E, at, head, btn) {
+  hand(E, at, head, btn, tail = '') {
     return UI.panel(`<div class="wrap swp evd">${head}
       <div class="ruler"><div class="rk">${Array.from({ length: 11 }, (_, i) => `<i style="left:${i * 10}%"></i>`).join('')}${at === null ? '' : `<q style="left:${at * 10}%">剛才</q>`}<em class="pn" style="left:${(at ?? 5) * 10}%"></em></div>
         <input type="range" id="sl" min="0" max="10" step="1" value="${at ?? 5}" aria-label="${E.q}　左邊是${E.l[0]}，右邊是${E.l[1]}"><div class="tks"><span>${E.l[0]}</span><span>${E.l[1]}</span></div></div>
-      <div class="bar"><span></span><button class="pri" id="go">${btn}</button></div></div>`, (p, done) => {
+      <div class="bar"><span></span><button class="pri" id="go">${btn}</button></div>${tail}</div>`, (p, done) => {
       const s = p.querySelector('#sl'); s.oninput = () => { p.querySelector('.pn').style.left = s.value * 10 + '%'; UI.sfx('tick'); };
       p.querySelector('#go').onclick = () => done(+s.value);
     });

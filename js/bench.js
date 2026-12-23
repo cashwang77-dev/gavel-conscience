@@ -115,11 +115,11 @@ const ASK = {
           h: ['「看他違反了多少該做的事，不是只數人數。」', '「好。這把尺，下一次也要拿得出來。」'], o: ['「我發現，我心裡其實在數人數。」', '「大部分的人都會。知道了，才有辦法多看一眼別的。」'] }];
     }
   },
-  pick(g) { return this.Q[g.case](g).filter(x => x.if).slice(0, 2); },
+  pick(g) { return this.Q[g.case](g).filter(x => x.if).slice(0, 1); },
   // 理由書上圈出被問的地方
   panel(g, x, i, n) {
     const hit = (x.hit || []).filter(k => g.reasons.includes(k)), rs = g.reasons.map((k, j) => `<p class="${hit.includes(k) ? 'ring' : ''}">${g.rt[j]}</p>`).join('');
-    return UI.panel(`<div class="wrap ask"><p class="kick">上級審的提問・模擬　${i + 1}／${n}</p>
+    return UI.panel(`<div class="wrap ask"><p class="kick">判決書開口了</p>
       <article class="judg"><h3>你寫的理由</h3>${rs}${hit.length ? '' : '<p class="hole"><span>這裡，好像少了一段</span></p>'}</article>
       <h2 class="q">${x.q}</h2>
       <div class="bar col" id="os"><button class="pri alt" data-k="hold">${x.h[0]}</button><button class="pri alt" data-k="own">${x.o[0]}</button><button class="pri alt" data-k="mute">（沒有回答。）</button></div>
@@ -141,8 +141,7 @@ const ASK = {
     // 舊存檔可能沒有理由的文字，就略過這一幕
     if (!G.rt || !G.rt.length || G.rt.length !== G.reasons.length) return;
     Stage.bg('chambers'); Stage.clear();
-    await nar('判決送出去了。如果有一天，它被送到上級審的桌上——');
-    await nar('（這一段是模擬。真實的上級審不會把法官找來問話，他們讀的是你的判決書。這裡，讓判決書開口問你。）');
+    await nar('判決送出去了。有一天，它會躺在上級審的桌上。如果紙會說話，它會問你——');
     const L = ASK.pick(G); G.ask = [];
     for (let i = 0; i < L.length; i++) {
       const k = await ASK.panel(G, L[i], i, L.length); G.ask.push({ s: L[i].s, k });
@@ -150,7 +149,7 @@ const ASK = {
     }
     const c = k => G.ask.filter(x => x.k === k).length, h = c('hold'), o = c('own'), m = c('mute');
     logS('ask', `上級審問了你 ${L.length} 題：${[h && `堅持 ${h} 題`, o && `承認 ${o} 題`, m && `沒有回答 ${m} 題`].filter(Boolean).join('，')}。`);
-    await inn(o === L.length ? '每一題，你都承認了。誠實很好。可是那份判決，已經有人在讀了。' : o ? '判決宣示之後，就不能自己改了。你今天承認的，只能留給下一件。' : m === L.length ? '你一句話都沒有說。桌上的判決書，也沒有替你說。' : '你守住了自己的理由。回到辦公室，你還是把它從頭再讀了一遍。');
+    await inn(o === L.length ? '判決唸出來之後，就不能自己改了。我今天承認的，只能留給下一件。' : m === L.length ? '我一句話都沒有說。桌上的判決書，也沒有替我說。' : '我守住了自己的理由。回到辦公室，我還是把它從頭再讀了一遍。');
     save();
   },
   // 放在看到真實判決之前，免得先看答案再辯解
