@@ -234,7 +234,7 @@ function reasonsPanel(RS, AP, def) {
     const cb = [...p.querySelectorAll('[data-i]')];
     const upd = () => { const n = cb.filter(x => x.checked).length; cb.forEach(x => x.disabled = !x.checked && n >= 3); p.querySelector('#go').disabled = !n; p.querySelector('#c').textContent = `已選 ${n}/3`; };
     cb.forEach(x => x.onchange = upd);
-    p.querySelector('#go').onclick = () => done({ rs: cb.filter(x => x.checked).map(x => +x.dataset.i), ap: p.querySelector('[name=ap]:checked').value });
+    p.querySelector('#go').onclick = () => done({ rs: (G.rt = [], cb.filter(x => x.checked).map(x => { G.rt.push(RS[+x.dataset.i].t); return +x.dataset.i; })), ap: p.querySelector('[name=ap]:checked').value });
     upd();
   });
 }
@@ -573,6 +573,7 @@ const CASES = {
   4: { t: '第四案｜九張票', d: '受暴三十多年的妻子，奪走了丈夫的生命。你和六位素人一起評議。爭點：九個人，怎麼決定一個數字？', acts: ACTS4 },
   5: { t: '第五案｜五年', d: '一場夏夜派對起火，近五百人死傷，法律的上限只有五年。爭點：刑度裝不下的，該放在哪裡？', acts: ACTS5 }
 };
+for (const k in CASES) ASK.into(CASES[k].acts); // 每一案在揭曉前加一幕「上級審的提問」
 const rec1 = () => { try { return JSON.parse(localStorage.getItem('hcxz_rec1') || 'null'); } catch (e) { return null; } };
 // 選單「回標題」：案件回到這一幕的開頭存好；故事與快審不動到案件存檔
 let snap = null;
@@ -593,6 +594,7 @@ async function run(from) {
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
+  try { REC.add(G); } catch (e) { console.error(e); }
   try { await CARD.show(G); } catch (e) { console.error(e); } // 圖卡出錯也不能擋住結案
   LIFE.finish(G); snap = null;
   G = G0(); save(); UI.hud();
@@ -610,7 +612,8 @@ function title() {
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
     <div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
     <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿各案的故事。每判完一案，解開一章。'}</span></button>
-      <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button></div>
+      <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button>
+      ${REC.list().length ? `<button class="mo wide${REC.fresh ? ' new' : ''}" id="rc"><b>我的心證紀錄　${REC.list().length}/${Object.keys(CASES).length}</b><span>${REC.list().length > 1 ? '把你判過的案子放在一起，看看前後的標準一不一樣。' : '你的直覺、判決和理由都留在這裡。再判一案，就能開始比較。'}</span></button>` : ''}</div>
     <button class="lk" id="ab">關於本作</button>
     <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
     p.classList.add('tp');
@@ -618,10 +621,12 @@ function title() {
     if (cont) p.querySelector('#c').onclick = () => done({ from: G.act });
     p.querySelector('#lf').onclick = () => done({ x: 'life' });
     p.querySelector('#du').onclick = () => done({ x: 'duty' });
+    if (p.querySelector('#rc')) p.querySelector('#rc').onclick = () => done({ x: 'rec' });
     p.querySelector('#ab').onclick = () => done(null);
   }).then(v => {
     $('#panel').classList.remove('tp');
     if (!v) return about();
+    if (v.x === 'rec') return REC.show().then(title);
     if (v.x) return extra(v.x);
     $('#dlg').classList.remove('hide');
     if (v.c) return notice(v.c).then(ok => { if (!ok) return title(); G = G0(); G.case = v.c; UI.hud(); run(0); });
@@ -657,6 +662,7 @@ function about() {
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
     <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」，第五案談「法律的上限不夠用時，怎麼判」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。這兩個部分的人物與案件全部是虛構的。</p>
+    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。</p>
     <p>你是審判長王法官。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。評價看的是你的理由：證據是否支撐結論、前後標準是否一致、程序是否合法。</p>
     <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；遊戲中的宣判，以宣讀主文與蓋院印呈現。</p>
