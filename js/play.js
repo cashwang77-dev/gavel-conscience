@@ -155,11 +155,12 @@ const PLAY = {
     return UI.panel(`<div class="wrap fbk"><p class="kick">結案之前，最後一題</p><h2>這一案，哪一刻最難決定？</h2>
       <div class="two">${O.map((t, i) => `<button class="opt" data-o="${i}" aria-pressed="false">${t}</button>`).join('')}</div>
       <label class="fbl">想多說一點也可以（可以不寫）<textarea id="tx1" maxlength="300" rows="3"></textarea></label>
-      <p class="note">答案只留在這台裝置的「我的心證紀錄」，沒有上傳。想告訴別人，可以自己複製。</p>
-      <div class="bar"><button class="opt" id="cp">複製我的回答</button><button class="pri" id="go">略過</button></div></div>`, (p, done) => {
+      <p class="note">答案只留在這台裝置的「我的心證紀錄」，沒有上傳。想告訴作者，可以複製後貼到部落格留言。留言是公開的，請不要寫真實案件當事人的姓名。</p>
+      <div class="bar"><button class="opt" id="cp">複製我的回答</button><button class="opt" id="bl">到部落格留言</button><button class="pri" id="go">略過</button></div></div>`, (p, done) => {
       let v = null; const go = p.querySelector('#go'), tx = p.querySelector('#tx1'), val = () => [v, tx.value.trim()].filter(Boolean).join('：'), upd = () => go.textContent = val() ? '留下這個答案' : '略過';
       p.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { v = O[b.dataset.o]; p.querySelectorAll('[data-o]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); UI.sfx('tick'); upd(); });
       tx.oninput = upd; go.onclick = () => done(val());
+      p.querySelector('#bl').onclick = () => window.open('https://cashkingw.blogspot.com/2026/12/blog-post.html#comments', '_blank', 'noopener');
       p.querySelector('#cp').onclick = async () => {
         if (!val()) return UI.toast('先選一個，或寫一句。');
         try { await navigator.clipboard.writeText(`《法槌之下－心證》第${NO[G.case]}案，最難決定的一刻：${val()}`); UI.toast('已複製'); } catch (e) { UI.toast('這個瀏覽器不能自動複製，請長按文字自己複製。'); }
