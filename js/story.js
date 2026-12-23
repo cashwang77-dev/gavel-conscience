@@ -123,12 +123,12 @@ function scalePanel(ids, store, q, X = SCALE59) {
   ids.forEach(id => store.scale[id] = store.scale[id] || { s: 0, w: 1 });
   return UI.panel(`<div class="wrap"><h2>心證天平</h2><p class="lead">${q}</p>
     <p class="law">${X.law}</p>
-    <svg id="sc" viewBox="0 0 400 170" class="scale"><text x="70" y="20" text-anchor="middle" class="sl">${X.l}</text><text x="330" y="20" text-anchor="middle" class="sl">${X.r}</text>
+    <div class="stk"><svg id="sc" viewBox="0 0 400 170" class="scale"><text x="70" y="20" text-anchor="middle" class="sl">${X.l}</text><text x="330" y="20" text-anchor="middle" class="sl">${X.r}</text>
       <rect x="196" y="40" width="8" height="110" fill="#8a94a6"/><rect x="150" y="148" width="100" height="12" rx="4" fill="#8a94a6"/>
       <g id="beam" style="transform-origin:200px 44px"><rect x="40" y="40" width="320" height="8" rx="4" fill="#c9d2e0"/>
       <path d="M70 48 L40 100 L100 100Z M330 48 L300 100 L360 100Z" fill="none" stroke="#c9d2e0" stroke-width="2"/>
       <rect x="34" y="100" width="72" height="8" rx="3" fill="#3d6fd1"/><rect x="294" y="100" width="72" height="8" rx="3" fill="#c8102e"/></g></svg>
-    <p id="lean" class="leanT"></p>
+    <div class="lt"><p id="lean" class="leanT"></p><p class="lg"><i></i>${X.l}　<i class="r"></i>${X.r}</p></div></div>
     <div class="cards">${ids.map(id => `<div class="cd" data-id="${id}"><p>${CARDS[id].t}</p><div class="seg">
       <button data-s="1">${X.a}</button><button data-s="0">不採</button><button data-s="-1">${X.b}</button></div>
       <div class="seg w"><span>份量</span><button data-w="1">輕</button><button data-w="2">中</button><button data-w="3">重</button></div></div>`).join('')}</div>
@@ -143,7 +143,7 @@ function scalePanel(ids, store, q, X = SCALE59) {
       });
       store.lean = L;
       p.querySelector('#beam').style.transform = `rotate(${Math.max(-18, Math.min(18, -L * 3))}deg)`;
-      p.querySelector('#lean').textContent = n ? `心證傾向：${L > 1 ? X.L : L < -1 ? X.R : '大致平衡'}（${L > 0 ? '+' : ''}${L}）` : `把證據卡放上天平：${X.a}、${X.b}，或不採。`;
+      p.querySelector('#lean').textContent = n ? `心證傾向：${L > 1 ? X.L : L < -1 ? X.R : '大致平衡'}（${L > 0 ? '+' : ''}${L}）${n < 3 ? `｜再放 ${3 - n} 張就能下決定` : ''}` : `把證據卡放上天平：${X.a}、${X.b}，或不採。至少放 3 張。`;
       p.querySelectorAll('[data-b]').forEach(b => b.disabled = n < 3);
     };
     p.querySelectorAll('.cd').forEach(e => e.onclick = ev => {
@@ -486,6 +486,50 @@ const ACTS = [
 function bars(rows) {
   return `<div class="bars">${rows.map(r => { const m = r.m >= 999 ? 240 : Math.min(240, r.m); return `<div class="br ${r.c || ''}"><span>${r.t}</span><div><i style="width:${Math.max(1.5, m / 240 * 100)}%"></i></div><b>${r.v}</b></div>`; }).join('')}<div class="br ax"><span></span><div><small>0</small><small>5年</small><small>10年</small><small>15年</small><small>20年+</small></div><b></b></div></div>`;
 }
+// 揭曉分段看：先比數字，再一段一段往下。每段只剩一顆主按鈕，最後一段才離開。
+const staged = (p, done) => {
+  const wrap = p.querySelector('.wrap'), go = p.querySelector('#go'), bar = go.parentElement, end = go.textContent;
+  const pages = [[]], names = [''];
+  for (const e of [...wrap.children]) {
+    if (e === bar || e.matches('.kick')) continue;
+    const box = e.matches('.real,.ana'), h = e.querySelector('h3')?.textContent || '';
+    const join = h === '跨案對照' || (e.matches('.pers') && names.at(-1).startsWith('情、理、法'));
+    const lone = pages.length === 1 && !pages[0].some(x => !x.matches('h2')); // 只有一句標題時，和第一段放一起
+    if (box && !join && !lone) { pages.push([]); names.push(e.matches('.pers') ? '你是哪一種法官' : h.split('（')[0]); }
+    pages.at(-1).push(e);
+  }
+  const els = pages.map((list, i) => {
+    const d = document.createElement('section'); d.className = 'pg' + (i ? '' : ' p0'); d.tabIndex = -1; d.append(...list); bar.before(d); return d;
+  });
+  // 真實經過：先列重點，其餘收起來
+  wrap.querySelectorAll('[data-top]').forEach(e => {
+    const top = e.dataset.top.split(',').map(Number), rest = [...e.querySelectorAll('li')].filter((x, i) => !top.includes(i));
+    rest.forEach(x => x.hidden = true);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mor'; b.textContent = `看完整經過（還有 ${rest.length} 項）`;
+    b.onclick = () => { rest.forEach(x => { x.hidden = false; x.classList.add('nw'); }); b.remove(); LAW.mark(); };
+    e.append(b);
+  });
+  const back = document.createElement('button'); back.type = 'button'; back.className = 'lk'; back.textContent = '← 上一段';
+  bar.firstElementChild.replaceWith(back);
+  const dots = document.createElement('p'); dots.className = 'dots'; bar.before(dots);
+  let n = 0;
+  const show = first => {
+    els.forEach((e, i) => e.hidden = i !== n);
+    back.style.visibility = n ? '' : 'hidden';
+    go.textContent = n < els.length - 1 ? `接著看：${names[n + 1]}` : end;
+    dots.innerHTML = els.map((e, i) => `<i class="${i === n ? 'on' : i < n ? 'ok' : ''}"></i>`).join('');
+    dots.setAttribute('aria-label', `第 ${n + 1} 段，共 ${els.length} 段`); dots.setAttribute('role', 'img');
+    if (!first) { p.scrollTop = 0; els[n].focus({ preventScroll: true }); els[0].classList.add('sn'); }
+    LAW.mark();
+  };
+  go.onclick = () => { if (n < els.length - 1) { n++; UI.sfx('tick'); show(); } else done(); };
+  back.onclick = () => { if (n) { n--; UI.sfx('tick'); show(); } };
+  // 數字一條一條出現，真實判決最後
+  const rows = [...els[0].querySelectorAll('.br:not(.ax),.vs>div')];
+  rows.forEach((r, i) => r.style.setProperty('--d', i * .45 + 's'));
+  els[0].style.setProperty('--e', rows.length * .45 + .2 + 's');
+  show(true);
+};
 function revealA() {
   const s = G.sent, m = s.type === 'term' ? s.m : 999, gap = m - 30;
   const notes = [];
@@ -503,7 +547,7 @@ function revealA() {
   return UI.panel(`<div class="wrap"><p class="kick">揭曉</p><h2>真實的判決：有期徒刑2年6月</h2>
     ${bars([{ t: '你的直覺（民眾）', m: G.gut.A, v: fmtM(G.gut.A), c: 'g' }, { t: '你的判決（法官）', m, v: fmt(s).replace('有期徒刑', ''), c: 'y' }, { t: '真實判決', m: 30, v: '2年6月', c: 'r' }])}
     <p class="gap">${gap === 0 ? '你的判決與法院完全相同。' : `你和法院相差 ${s.type === 'term' ? fmtM(Math.abs(gap)) : '一個刑種'}${gap > 0 ? '（你判得較重）' : '（你判得較輕）'}。`}差距不是錯，關鍵是你的理由站不站得住。</p>
-    <div class="real"><h3>真實案件經過（一審依判決書全文，確定與特赦依新聞報導）</h3><ul>
+    <div class="real" data-top="0,4,5"><h3>真實案件經過（一審依判決書全文，確定與特赦依新聞報導）</h3><ul>
       <li>臺北地方法院113年度重訴字第14號，2025年5月27日宣判（原依國民法官制度起訴，法院裁定改由三位職業法官審理）：殺人罪，依§62自首、§59情堪憫恕<b>遞減其刑</b>，判處有期徒刑2年6月，沒收犯案工具。</li>
       <li>殺人罪最輕10年，自首減輕後最低5年，再依§59酌減，2年6月已是法律允許的最低刑度。滿80歲者另可減刑，但她行為時79歲，不適用。</li>
       <li>判決書寫到：被害人長年臥床，身形卻與一般成年男子無異，衣著整潔、沒有褥瘡；她為照顧費用賣了房子。家屬到庭表示諒解，請求從輕。</li>
@@ -513,7 +557,7 @@ function revealA() {
     <div class="ana"><h3>你的判決分析</h3><ul>${notes.map(x => `<li>${x}</li>`).join('')}</ul>
     <p><b>模擬・上級審撤銷風險：</b>${risk}</p><p><b>模擬・隔天新聞標題：</b>「${headline}」</p></div>
     <div class="ana"><h3>這些，不會寫進判決書</h3><ul>${G.log.map(x => `<li>${x.t}</li>`).join('')}</ul><p class="note">失眠、母親、留言、動搖——判決書只會留下主文與理由。法官的掙扎，社會看不見。</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">繼續：同一天的另一個判決</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續：同一天的另一個判決</button></div></div>`, staged);
 }
 
 // ── 終章 ──
@@ -531,7 +575,7 @@ function radar() {
   const poly = k.map((x, i) => pt(i, 20 + G.st[x] / mx * 90).join(',')).join(' ');
   const grid = [40, 75, 110].map(r => `<polygon points="${k.map((x, i) => pt(i, r).join(',')).join(' ')}" fill="none" stroke="#39414d"/>`).join('');
   const lb = k.map((x, i) => { const [a, b] = pt(i, 126); return `<text x="${a}" y="${b + 5}" text-anchor="middle" class="sl">${UI.LB[x]} ${G.st[x]}</text>`; }).join('');
-  return `<svg viewBox="0 0 300 260" class="radar">${grid}<polygon points="${poly}" fill="rgba(61,111,209,.35)" stroke="#6f97e6" stroke-width="2"/>${lb}</svg>`;
+  return `<svg viewBox="0 -10 300 272" class="radar">${grid}<polygon points="${poly}" fill="rgba(61,111,209,.35)" stroke="#6f97e6" stroke-width="2"/>${lb}</svg>`;
 }
 function revealFinal() {
   const b = G.B.sent, bm = b.type === 'term' ? b.m : 999, am = G.sent.type === 'term' ? G.sent.m : 999;
@@ -544,7 +588,7 @@ function revealFinal() {
   return UI.panel(`<div class="wrap"><p class="kick">終章</p><h2>同一天，同一個標題，相差8倍的刑期。</h2>
     <h3>案A｜照顧五十年的母親</h3>${bars([{ t: '你的直覺', m: G.gut.A, v: fmtM(G.gut.A), c: 'g' }, { t: '你的判決', m: am, v: fmt(G.sent).replace('有期徒刑', ''), c: 'y' }, { t: '真實判決', m: 30, v: '2年6月', c: 'r' }])}
     <h3>案B｜中風的母親與兒子</h3>${bars([{ t: '你的直覺', m: G.gut.B, v: fmtM(G.gut.B), c: 'g' }, { t: '你的判決', m: bm, v: fmt(b).replace('有期徒刑', ''), c: 'y' }, { t: '真實判決', m: 240, v: '20年', c: 'r' }])}
-    <div class="real"><h3>案B 真實案件經過</h3><ul>
+    <div class="real" data-top="0,1,3"><h3>案B 真實案件經過</h3><ul>
       <li>臺南地方法院113年度國審重訴字第2號（國民法官參審），2025年5月27日宣判。檢方求處無期徒刑，法院判處有期徒刑20年。</li>
       <li>國民法官與法官認為：被告手段與再犯風險都不輕，不符「情狀顯可憫恕」，未適用§59；累犯部分加重其刑。對他有利的事也寫進了判決：坦承犯行、長期陪母親復健、欠缺照顧專業與支持，經修復式司法獲得部分家人諒解。</li>
       <li>臺灣高等法院臺南分院114年度國審上訴字第8號，2025年9月9日駁回上訴。檢察官沒有上訴，只有被告就刑度上訴。二審原則上尊重國民法官的量刑，只看有沒有明顯不當。</li>
@@ -562,7 +606,7 @@ function revealFinal() {
       <li>蕃新聞：特赦證明書送達、判決字號</li></ul>
       <p class="note">人名皆為化名；法庭對話、筆錄與留言為改編，判決結果依公開資料。本作不構成法律意見。</p>
       <p class="note">如果你也是照顧者，覺得撐不下去：長照專線 1966｜家庭照顧者關懷專線 0800-507-272｜安心專線 1925（24小時）</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, staged);
 }
 
 // ── 主流程 ──

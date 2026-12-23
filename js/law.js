@@ -126,12 +126,21 @@ const LAW = (() => {
       t.innerHTML = html(n.data); n.replaceWith(t.content);
     }
   };
+  // 同一個畫面裡，同一名詞只在第一次出現時掛「?」；藏著的段落先不算，打開時再算一次
+  const mark = () => {
+    const got = new Set();
+    panel.querySelectorAll('.lw').forEach(x => {
+      if (!x.getClientRects().length) return;
+      const i = map.get(x.dataset.k)?.i, rp = got.has(i); got.add(i);
+      x.classList.toggle('rp', rp); x.tabIndex = rp ? -1 : 0;
+    });
+  };
   // 面板內容會被重畫（例如切換卷宗），用 MutationObserver 持續處理
   const panel = document.getElementById('panel');
   let pend = false;
   new MutationObserver(() => {
     if (pend) return; pend = true;
-    requestAnimationFrame(() => { pend = false; walk(panel); });
+    requestAnimationFrame(() => { pend = false; walk(panel); mark(); });
   }).observe(panel, { childList: true, subtree: true });
 
   // 📖 法律小辭典（隨時可翻）
@@ -143,5 +152,5 @@ const LAW = (() => {
   const bb = document.getElementById('lawbtn');
   bb.onclick = e => { e.stopPropagation(); hide(); book.classList.add('on'); book.scrollTop = 0; };
 
-  return { html, dlg, hide };
+  return { html, dlg, hide, mark };
 })();

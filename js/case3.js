@@ -572,7 +572,7 @@ function revealD() {
   const P = persona(), T = G.tri, K = { emp: '情', rea: '理', law: '法' }, top = Object.entries(T).sort((a, b) => b[1] - a[1])[0];
   return UI.panel(`<div class="wrap"><p class="kick">揭曉</p><h2>真實的結局：再審無罪</h2>
     <div class="vs"><div><small>新聞當天的直覺</small><b>${g === 999 ? '無期或死刑' : fmtM(g)}</b></div><div><small>2005 年的你</small><b>${V1[D.s1]}</b></div><div class="r"><small>當年真實判決</small><b>死刑</b></div><div class="g"><small>2017 年再審</small><b>無罪</b></div></div>
-    <div class="real"><h3>真實案件經過（依再審判決書、公開資料與新聞）</h3><ul>
+    <div class="real" data-top="0,4,8,9"><h3>真實案件經過（依再審判決書、公開資料與新聞）</h3><ul>
       <li>2002年1月，臺中一間 KTV 發生槍戰，一名員警殉職，開槍鬧事的男子也中彈死亡。同包廂的友人被控殺害員警，2006年5月死刑定讞。</li>
       <li>原確定判決認定：他先在座位上開一槍，員警倒地後再補兩槍。依據包括他在檢察官面前的自白、證人說詞、火藥殘跡與鑑定。</li>
       <li>2014年3月，監察院通過調查報告，質疑原判決：自白的任意性與真實性都有問題；開槍的位置與彈道沒有查明；槍枝在現場先被撿起、集中，沒有照標準程序保存。報告還指出，有一份2002年的鑑驗通知書沒有附在卷宗裡，法官當年看不到它。包廂裡另外兩位證人，也說自己被警察蒙眼毆打。監察院不是法院，這些是調查意見，最後仍要由再審法院認定。</li>
@@ -598,5 +598,5 @@ function revealD() {
       <li><a href="https://www.president.gov.tw/PORTALS/0/BULLETINS/PAPER/PDF/7179-46.PDF" target="_blank" rel="noopener">總統府公報：刑事訴訟法第420條修正</a></li>
       <li><a href="https://www.judicial.gov.tw/tw/cp-1454-924642-0c111-1.html" target="_blank" rel="noopener">司法院：112年憲判字第14號（法官迴避）</a></li></ul>
       <p class="note">人名皆為化名；對話、證詞、電話、留言、三位法官與調查經過皆為改編，不代表當年承辦法官的想法或作為。再審判決依判決書關鍵段落整理；法院認定被告遭刑求，但無法查證是哪一位警察所為。監察院部分依調查報告公布版整理；刑事補償依新聞報導，未讀裁定全文。本作不構成法律意見。</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, staged);
 }

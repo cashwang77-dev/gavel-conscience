@@ -358,7 +358,7 @@ function revealC() {
   return UI.panel(`<div class="wrap"><p class="kick">揭曉</p><h2>真實的判決：一審無罪，二審17年</h2>
     ${bars([{ t: '直覺（第一則）', m: G.gut.C, v: fmtM(G.gut.C), c: 'g' }, { t: '直覺（知道病史）', m: G.gut.C2, v: fmtM(G.gut.C2), c: 'g' }, { t: '你的判決', m, v: resT(C), c: 'y' }, { t: '真實一審', m: 0, v: '無罪＋監護5年', c: 'r' }, { t: '真實二審（定讞）', m: 204, v: '17年＋監護5年', c: 'r' }])}
     <p class="gap">同一個人、同一天、同一把刀。兩個法院，一個看到「完全喪失」，一個看到「顯著減低」。</p>
-    <div class="real"><h3>真實案件經過（三個審級均依判決書）</h3><ul>
+    <div class="real" data-top="1,4,5"><h3>真實案件經過（三個審級均依判決書）</h3><ul>
       <li>2019年7月3日，自強號列車上發生補票糾紛，到場的鐵路警察執勤中遭攻擊殉職。</li>
       <li><b>一審</b>（嘉義地方法院，2020年4月30日）：法院同樣認定他對殺人有間接故意，但採精神鑑定意見：他以為列車長與員警是同夥、下車就會死，已不能辨識行為違法，<b>判決無罪</b>，監護5年，兇刀沒收。他的控制能力，法院認為只是減損、沒有完全喪失；但辨識與控制，欠缺其中一項就不罰。</li>
       <li>檢察官提出多項質疑，一審逐一回應，並認為不必再送其他醫院鑑定。二審卻另送鑑定，結論就此改變。</li>
@@ -372,7 +372,7 @@ function revealC() {
     <div class="ana"><h3>你的判決分析</h3><ul>${notes.map(x => `<li>${x}</li>`).join('')}</ul>
       <p><b>模擬・上級審撤銷風險：</b>${risk}</p><p><b>模擬・隔天新聞標題：</b>「${head}」</p></div>
     <div class="ana"><h3>這些，不會寫進判決書</h3><ul>${G.log.map(x => `<li>${x.t}</li>`).join('')}</ul></div>
-    <div class="bar"><span></span><button class="pri" id="go">繼續：一致性檢測</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續：一致性檢測</button></div></div>`, staged);
 }
 
 function revealC2() {
@@ -405,5 +405,5 @@ function revealC2() {
       <li><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0000001&flno=87" target="_blank" rel="noopener">全國法規資料庫：刑法第87條</a></li></ul>
       <p class="note">人名皆為化名；法庭對話、鑑定人證詞、家屬陳述、筆錄與留言均為改編，不是真實當事人的發言。兩份鑑定原本出現在不同審級，本作合併呈現。三個審級均依判決書全文整理；交保金額的後續變動，依新聞報導。當天的時刻取自判決書，另有簡化。本作不構成法律意見。</p>
       <p class="note">需要有人聽你說：安心專線 1925（24小時）｜生命線 1995｜犯罪被害人保護協會 0800-005-850</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, staged);
 }

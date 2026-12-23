@@ -482,7 +482,7 @@ function revealF() {
   return UI.panel(`<div class="wrap"><p class="kick">揭曉</p><h2>真實的判決：有期徒刑7年2月</h2>
     ${bars([{ t: '第一則新聞的直覺', m: G.gut.F, v: G.gut.F === 999 ? '無期或死刑' : fmtM(G.gut.F), c: 'g' }, { t: '第二則新聞的直覺', m: G.gut.F2, v: G.gut.F2 === 999 ? '無期或死刑' : fmtM(G.gut.F2), c: 'g' }, { t: '你寫下的數字', m: F.mine, v: fmtM(F.mine), c: 'y' }, { t: '九個人的結論', m, v: fmtM(m), c: 'y' }, { t: '真實判決', m: 86, v: '7年2月', c: 'r' }])}
     <p class="gap">${gap === 0 ? '你們的結論，和真實判決完全相同。' : `你們和真實判決相差 ${fmtM(Math.abs(gap))}（${gap > 0 ? '你們較重' : '你們較輕'}）。`}差距不是錯，關鍵是理由站不站得住。</p>
-    <div class="real"><h3>真實案件經過（依判決書與新聞）</h3><ul>
+    <div class="real" data-top="1,2,4"><h3>真實案件經過（依判決書與新聞）</h3><ul>
       <li>新北地方法院112年度國審重訴字第2號，2023年7月21日宣判。這是台灣第一件由國民法官參與審判的案件。檢察官求刑8到12年。</li>
       <li>法院認定殺人罪成立，依自首減輕，判7年2月。她報警時沒有立刻說出全部實情，但事後詳細坦承、真誠悔悟，所以仍然減輕。</li>
       <li>沒有適用第59條。法院承認，客觀上足以讓人同情；但前一晚沒有肢體暴力，被害人已熟睡、沒有立即危險，也已有暫時保護令、社工與警察多次提議庇護。減輕後最低5年，不算過重。</li>
@@ -502,5 +502,5 @@ function revealF() {
       <li>公視新聞網、關鍵評論網</li></ul>
       <p class="note">真實的評議內容依法保密，沒有人知道他們說了什麼、投了幾票。本作的六位國民法官、發言、票數與每個人的數字，全部是虛構。人名為化名，法庭對話與留言為改編。刑度投票簡化了真實的討論過程。本作不構成法律意見。</p>
       <p class="note">如果你或身邊的人正在受到家庭暴力：113 保護專線（24小時）｜有立即危險請打 110｜安心專線 1925</p></div>
-    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
+    <div class="bar"><span></span><button class="pri" id="go">繼續</button></div></div>`, staged);
 }

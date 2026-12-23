@@ -93,7 +93,7 @@ nav button.on{border-color:var(--gold);background:#2a2618}
 .reds{display:flex;flex-direction:column;gap:8px;margin:12px 0}
 .rd{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#1a1e24;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin:6px 0}
 .rd input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--blue)}
-.rd span{display:flex;flex-direction:column}
+.rd>span{flex:1;min-width:0}.rd>span>b,.rd>span>small{display:block}
 .rd small{color:var(--mut)}
 .rd.no{opacity:.45}
 .rng{margin:16px 0 4px}
@@ -324,7 +324,7 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 
 /* 上級審的提問、我的心證紀錄 */
 .ask .judg{padding:18px 26px;animation:shin .5s}.ask .judg h3{margin-top:0}.ask .judg p{margin:8px 0;padding:6px 12px;position:relative}
-.ask .ring::after{content:"";position:absolute;inset:-3px -4px;border:3px solid var(--red);border-radius:46% 54% 50% 50%/60% 48% 52% 40%;pointer-events:none;animation:ring .8s .45s cubic-bezier(.6,0,.3,1) both}
+.ask .ring::after{content:"";position:absolute;inset:0 -4px;border:3px solid var(--red);border-radius:34px 22px 38px 26px/26px 34px 22px 32px;pointer-events:none;animation:ring .8s .45s cubic-bezier(.6,0,.3,1) both}
 @keyframes ring{from{clip-path:inset(-6px 100% -6px -6px)}to{clip-path:inset(-6px)}}
 .ask .hole{border:2px dashed #b9423f;border-radius:6px;color:#9c2430;text-align:center;animation:hole 1.6s .4s 2}@keyframes hole{50%{background:#c8102e22}}
 .ask .q{font-size:22px;line-height:1.6;margin:20px 0 12px}
@@ -338,3 +338,27 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 .rtb th,.rtb td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap}.rtb th{font-weight:400;color:#c5c9d1}.rtb th[scope=row]{text-align:left}.rtb .y{color:var(--gold);font-weight:700}.rtb .n{color:var(--mut)}.rtb .na{color:#7d8695}
 @media(max-width:640px){.ask .judg{padding:14px 12px}.ask .q{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.ask .judg,.ask .ring::after,.ask .hole,.recs .rec{animation:none}}
+
+/* 揭曉分段、固定的天平 */
+.pg[hidden],.pg li[hidden]{display:none}.pg{animation:pgin .45s both;outline:0}@keyframes pgin{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.pg.p0{animation:none}.p0 .br:not(.ax),.p0 .vs>div{animation:rowin .4s var(--d,0s) both}.p0 .br i{animation:grow 1s var(--d,0s) ease-out both}
+.p0 .br.r{font-weight:700}.p0>h2{animation:hit .5s var(--e,0s) both}.p0>.gap{animation:rowin .5s calc(var(--e,0s) + .3s) both}
+@keyframes rowin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes hit{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
+.p0.sn *{animation:none!important}
+.pg .ana li,.pg .real li{animation:rowin .4s both}.pg li:nth-child(2){animation-delay:.12s}.pg li:nth-child(3){animation-delay:.24s}.pg li:nth-child(n+4){animation-delay:.36s}.pg li.nw{animation-delay:0s}
+.mor{background:#1d232c;color:#e6c98f;border:1px solid #8a7347;border-radius:8px;font:inherit;cursor:pointer;width:100%;text-align:center;min-height:44px;margin-top:6px}
+.dots{display:flex;gap:8px;justify-content:center;margin:18px 0 0}.dots i{width:8px;height:8px;border-radius:4px;background:#39414d;transition:width .3s}.dots i.ok{background:#8a7347}.dots i.on{background:var(--gold);width:24px}
+.dots+.bar{margin-top:12px;flex-wrap:nowrap}.dots+.bar .lk{margin:0;padding:0 4px;flex:none}.dots+.bar .pri{min-width:0}
+#app .lw.rp{border-bottom:0;cursor:inherit}.lw.rp .lq{display:none}
+.judg:has(>.seal){padding-bottom:136px}
+.ask .judg .ring{padding:10px 16px;margin:12px 0}
+.cd.s0 .seg.w{display:none}.cd .seg.w{animation:fi .3s}.cd.s0 [data-s].on{background:#3a424e;border-color:#6b7584}.cd.s-1 [data-s].on{background:var(--red);border-color:var(--red)}
+.lg{display:none}
+@media(min-height:501px){
+  .stk{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;margin:0 -22px 12px;padding:6px 14px;background:#0f1216f2;border-bottom:1px solid var(--line);min-height:96px}
+  .stk .scale{width:42%;max-width:230px;margin:0;flex:none}.stk .sl{display:none}
+  .stk .lt{flex:1;padding-top:32px}.stk .leanT{text-align:left;margin:0;font-size:calc(14px*var(--z));line-height:1.4}
+  .lg{display:block;margin:2px 0 0;font-size:calc(12px*var(--z));color:var(--mut)}.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--blue);margin-right:4px}.lg i.r{background:var(--red)}
+}
+@media(min-width:641px) and (min-height:501px){.stk{justify-content:center;gap:26px}.stk .lt{flex:none;padding-top:0}.stk .leanT{font-size:calc(17px*var(--z))}}
+@media(prefers-reduced-motion:reduce){.pg,.pg *,.cd .seg.w{animation:none!important}}
