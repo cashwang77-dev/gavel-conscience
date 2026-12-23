@@ -176,7 +176,7 @@ const REC = {
   },
   add(g) {
     const s = this.sum(g); s.ch = s.ch.filter(Boolean);
-    this.d[g.case] = { ...s, r: g.reasons, rt: g.rt || [], ask: g.ask || [], st: { emp: g.st.emp, rea: g.st.rea, law: g.st.law } };
+    this.d[g.case] = { ...s, r: g.reasons, rt: g.rt || [], ask: g.ask || [], sw: g.sw?.r || [], st: { emp: g.st.emp, rea: g.st.rea, law: g.st.law } };
     this.fresh = true; this.put();
   },
   // 跨案的觀察：只說看得到的事，不下評價
@@ -192,6 +192,8 @@ const REC = {
     if (none.length) o.push(['你沒有寫過的', `「${none.map(x => THEME[x.t]).join('」「')}」出現過不只一次，你都沒有選進理由。`]);
     const q = L.flatMap(c => d[c].ask), k = v => q.filter(x => x.k === v).length;
     if (q.length) o.push(['被追問的時候', `一共 ${q.length} 題。你堅持 ${k('hold')} 題，承認 ${k('own')} 題，沒有回答 ${k('mute')} 題。`]);
+    const w = L.flatMap(c => d[c].sw || []), mv = w.filter(x => x.d !== '沒有改'), bad = mv.filter(x => x.k === 'no');
+    if (w.length) o.push(['換一個字的時候', !mv.length ? `${w.length} 次，你都維持原判。` : `${w.length} 次裡，你改了 ${mv.length} 次。${bad.length ? `讓你改判、法律卻說不出差別的，是「${bad.map(x => x.s).join('」「')}」。` : '每一次，都還有理由可以寫。'}`]);
     return o;
   },
   table() {
@@ -213,7 +215,8 @@ const REC = {
         ${r.x ? `<p class="note">${r.x}</p>` : ''}
         ${r.rt.length ? `<h4>你寫下的理由</h4><ul>${r.rt.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
         ${r.ch.length ? `<h4>途中，你改變過</h4><ul>${r.ch.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
-        ${r.ask.length ? `<h4>上級審問你的</h4><ul class="ak">${r.ask.map(q => `<li><em class="k-${q.k}">${{ hold: '堅持', own: '承認', mute: '沒回答' }[q.k]}</em>${q.s}</li>`).join('')}</ul>` : ''}</section>`; }).join('')}
+        ${r.ask.length ? `<h4>上級審問你的</h4><ul class="ak">${r.ask.map(q => `<li><em class="k-${q.k}">${{ hold: '堅持', own: '承認', mute: '沒回答' }[q.k]}</em>${q.s}</li>`).join('')}</ul>` : ''}
+        ${r.sw?.length ? `<h4>只換一件事，你會判</h4><ul>${r.sw.map(x => `<li>${x.s}：${x.v}（${x.d}）</li>`).join('')}</ul>` : ''}</section>`; }).join('')}
       ${old.length ? `<p class="note">${old.sort().map(c => `第${NO[c]}案`).join('、')}是在有這個功能之前判的，再判一次就會留下紀錄。</p>` : ''}
       <p class="note">同一案重玩，會換成最新的一次。紀錄只存在這台裝置的瀏覽器裡，沒有上傳。</p>
       <div class="bar"><button class="pri alt" id="rm">清除紀錄</button><button class="pri" id="go">返回</button></div></div>`, (p, done) => {

@@ -362,3 +362,15 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 }
 @media(min-width:641px) and (min-height:501px){.stk{justify-content:center;gap:26px}.stk .lt{flex:none;padding-top:0}.stk .leanT{font-size:calc(17px*var(--z))}}
 @media(prefers-reduced-motion:reduce){.pg,.pg *,.cd .seg.w{animation:none!important}}
+/* 換一個字 */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.swb{color:var(--gold);margin:0 .3em}
+.swh{display:flex;flex-direction:column;gap:2px;margin:14px 0!important}.swh s{position:relative;align-self:flex-start;text-decoration:none;color:var(--mut);font-size:calc(19px*var(--z));font-weight:400}
+.swh s::after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:2px;background:var(--red);transform-origin:0 50%;animation:swx .45s .5s both}@keyframes swx{from{transform:scaleX(0)}}
+.swh b{color:var(--gold);font-size:calc(32px*var(--z));line-height:1.35;animation:swi .6s 1s both cubic-bezier(.2,1.2,.4,1)}@keyframes swi{from{opacity:0;transform:translateY(18px)}}
+.swp .ruler{margin-top:46px}.rk q{quotes:none;position:absolute;top:-20px;transform:translateX(-50%);font-size:calc(12px*var(--z));color:var(--mut);white-space:nowrap}
+.rk q::after{content:"";position:absolute;left:50%;top:calc(100% + 2px);height:36px;border-left:1px dashed var(--mut)}
+.swp #v{font-size:calc(22px*var(--z));margin-bottom:0}.swn{text-align:center;margin-top:2px}
+.swr{background:#161a20;border:1px solid var(--line);border-radius:10px;padding:4px 18px 10px;margin:14px 0;animation:rowin .5s var(--d) both}
+.sk{display:inline-block;border:1px solid #8a7347;color:var(--gold);border-radius:6px;padding:1px 8px;margin-right:8px;font-size:calc(13px*var(--z));font-weight:400}.sk-no{border-color:#a4505c;color:#f0a9b3}.sk-yes{border-color:#6f97e6;color:#a9c2f5}
+@media(prefers-reduced-motion:reduce){.swh s::after,.swh b,.swr{animation:none}}

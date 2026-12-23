@@ -115,7 +115,7 @@ const LAW = (() => {
     UI.toast('有底線的字可以點，會用白話解釋。不點也不影響劇情。', 'inner');
   };
   // 面板：把已存在的 DOM 文字節點加上標記
-  const SKIP = 'script,style,button,a,input,select,textarea,h1,.seal,.lw,#lawbook .nolw';
+  const SKIP = 'script,style,button,a,input,select,textarea,h1,.seal,.lw,.nolw';
   const walk = root => {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: n => (re.lastIndex = 0, re.test(n.data) && !n.parentElement.closest(SKIP)) ? 1 : 2
