@@ -175,7 +175,7 @@ const NEED = {
 Stage.fetch = (k, first) => ART.get(k, first).then(im => { if (im && !Stage.sc.textures.exists(k)) Stage.sc.textures.addImage(k, im); });
 Stage.boot = async () => {
   // 只載標題圖就進標題，其餘在背景載入；開庭前用 Stage.full(案號) 等這一案的場景與基本表情，其他表情邊玩邊補
-  const im = await ART.get('bg_title');
+  const im = await Promise.race([ART.get('bg_title'), new Promise(r => setTimeout(r, 2500))]); // 網路慢就先進標題，圖到了再補
   window.__imgs = im ? [['bg_title', im]] : [];
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent: 'stage', width: 960 * Stage.K, height: 540 * Stage.K, backgroundColor: '#000',
@@ -194,6 +194,7 @@ Stage.full = async c => {
   const d = document.createElement('div'); d.id = 'load';
   d.innerHTML = '<div>卷宗準備中……<i><b></b></i></div>'; $('#app').append(d);
   let n = 0;
-  await Promise.all(ks.map(k => Stage.fetch(k, true).then(() => { d.querySelector('b').style.width = Math.round(++n / ks.length * 100) + '%'; })));
+  const all = Promise.all(ks.map(k => Stage.fetch(k, true).then(() => { d.querySelector('b').style.width = Math.round(++n / ks.length * 100) + '%'; })));
+  await Promise.race([all, new Promise(r => setTimeout(r, 4000))]); // 最多等 4 秒，晚到的圖由 Stage 自動補上
   d.remove();
 };
