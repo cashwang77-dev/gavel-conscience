@@ -167,7 +167,7 @@ const ACTS2 = [
     await sp('C', 'defC', 'a', '法官，你們也是一起的嗎？這個整人遊戲，還要玩多久？');
     await inn('法庭安靜了幾秒。沒有人知道該怎麼回答。');
     await nar('（以上陳述為改編。）');
-    const C = G.C; G.ap = 5; C.asked = [];
+    const C = G.C; C.asked = [];
     const Q = [
       { id: 'a1', t: '問甲鑑定人：「為什麼是完全喪失？」', c: 'c_evA', a: [['C', 'docA', 'n', '他殺人的理由，就是他的妄想。把妄想拿掉，這件事不會發生。'], ['C', 'docA', 'a', '一個人若活在另一個現實裡，你不能用我們的現實，問他對錯。']] },
       { id: 'a2', t: '問甲鑑定人：「他自己停藥，沒有責任嗎？」', c: 'c_insight', fx: { emp: 1 }, a: [['C', 'docA', 's', '不覺得自己有病，本來就是這個病的症狀。'], ['C', 'docA', 'n', '責怪他停藥，就像責怪骨折的人不肯走路。']] },
@@ -177,13 +177,13 @@ const ACTS2 = [
       { id: 'd1', t: '問辯護人：「被告能工作、能對答，怎麼解釋？」', c: 'c_iq', a: [['R', 'def', 'n', '被告智商76。有妄想的人，在妄想以外的事情上，可以很正常。'], ['R', 'def', 's', '他的邏輯沒有壞，壞的是他相信的前提。']] },
       { id: 'c1', t: '問被告：「那個警察，你認識他嗎？」', c: 'c_rep2', fx: { emp: 1 }, a: [['C', 'defC', 's', '……不認識。我早上有去找警察，他們叫我回家。'], ['C', 'defC', 'n', '他們說沒事。可是明明就有事。']] }
     ];
-    while (G.ap > 0) {
-      const r = await UI.choice(`【自由訊問】剩餘行動 ${G.ap} 次。你要問誰、問什麼？（台詞為改編）`, Q.filter(q => !C.asked.includes(q.id)).map(q => ({ t: q.t, q })));
-      const q = r.q; C.asked.push(q.id); G.ap--; UI.st(q.fx);
+    const [a1, a2, b1, b2, p1, d1, c1] = Q;
+    await PLAY.three([[a1, b1], [a2, b2], [p1, d1, c1]], async q => {
+      C.asked.push(q.id); UI.st(q.fx);
       for (const [s, id, ex, t] of q.a) await sp(s, id, ex, t);
       if (q.c && !C.marks.includes(q.c)) { C.marks.push(q.c); UI.toast('獲得證據卡：' + CARDS[q.c].t); }
       save();
-    }
+    });
     await nar('最後，被害人的母親請求陳述意見。');
     Stage.show('C', 'mom', 'n');
     await sp('C', 'mom', 'n', '法官，我兒子那天，只是去上班。');
@@ -319,6 +319,7 @@ const ACTS2 = [
     await nar('宣判這天，旁聽席坐滿了穿制服的人。');
     Stage.zoom('C');
     await MOOD.verdict(main.replace('羅○○', '被告').replace('扣案之刀械沒收。', '')); Stage.zoom(null);
+    await PLAY.safe(() => PLAY.tell());
     await nar('沒有人出聲。旁聽席慢慢空了，第一排，那位母親還坐在原位。');
     const w = await pick('隔著整個法庭，你看見她的背影。你要說什麼？', [
       { t: '「不罰，或減刑，都不代表您的兒子不重要。」', fx: { emp: 2 } },

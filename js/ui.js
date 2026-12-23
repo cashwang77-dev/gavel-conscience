@@ -12,7 +12,7 @@ const UI = {};
   });
 
   // 回看：留下最近的對話，點太快也找得回來
-  const LOG = [], log = (n, t) => { if (t) { LOG.push([n, t]); if (LOG.length > 80) LOG.shift(); } };
+  const LOG = [], log = (n, t) => { if (t) { LOG.push([ME.t(n), ME.t(t)]); if (LOG.length > 80) LOG.shift(); } };
   UI.note = log; UI.logReset = () => { LOG.length = 0; };
   const bk = document.createElement('div'); bk.id = 'back'; bk.setAttribute('role', 'dialog'); bk.setAttribute('aria-label', '回看對話');
   bk.innerHTML = '<div class="in"><h2>回看對話</h2><div class="ls"></div><button class="pri" type="button">關閉</button></div>';
@@ -29,6 +29,7 @@ const UI = {};
   };
 
   UI.say = (name, text, o = {}) => new Promise(res => {
+    name = ME.t(name); text = ME.t(text);
     dlg.classList.toggle('inner', !!o.inner);
     nm.textContent = name || ''; log(name, text);
     opts.innerHTML = ''; tx.textContent = ''; LAW.hide(); dlg.classList.remove('next');
@@ -59,13 +60,13 @@ const UI = {};
 
   UI.panel = (html, mount) => new Promise(res => {
     const p = $('#panel'); LAW.hide();
-    p.innerHTML = html; MOOD.place(p); p.classList.add('on'); p.scrollTop = 0;
+    p.innerHTML = ME.t(html); MOOD.place(p); p.classList.add('on'); p.scrollTop = 0;
     mount(p, v => { if (UI.duck.v < 1) UI.duck(1, 2); p.classList.remove('on'); p.innerHTML = ''; res(v); });
   });
 
   UI.card = (t, s) => new Promise(res => {
     const c = $('#chap');
-    c.innerHTML = `<div><small>${s}</small><b>${t}</b></div>`;
+    c.innerHTML = `<div><small>${s}</small><b>${ME.t(t)}</b></div>`;
     c.classList.add('on'); UI.sfx('thud');
     setTimeout(() => { c.classList.remove('on'); res(); }, RM ? 900 : 1900);
   });

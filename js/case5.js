@@ -225,11 +225,12 @@ const ACTS5 = [
       { id: 'tell', t: '「你知道有風險，為什麼沒有告訴工作人員？」', a: ['a', '我以為……那是在室內才要注意的事。我沒有想到要特別講。'] },
       { id: 'leave', t: '「你下台的時候，有沒有交代不要再噴？」', a: ['s', '……沒有。我以為大家都知道流程。'] },
       { id: 'visit', t: '「這段時間，你有沒有去看過他們？」', a: ['s', '沒有。我不知道去了要說什麼。我怕他們看到我，會更難過。'] },
-      { id: 'who', t: '「你覺得，這場火是誰的責任？」', a: ['a', '我有責任。可是……不應該只有我站在這裡。'] }];
-    for (let k = 0; k < 2; k++) {
-      const q = await pick(`審判長訊問（還可以問 ${2 - k} 題）。`, Q.filter(x => !H.asked.includes(x.id)));
-      H.asked.push(q.id); Stage.zoom('C'); await sp('C', 'defG', q.a[0], q.a[1]); Stage.zoom(null);
-    }
+      { id: 'who', t: '「你覺得，這場火是誰的責任？」', a: ['a', '我有責任。可是……不應該只有我站在這裡。'] },
+      { id: 'pros', t: '問檢察官：「出事的時候他不在台上，為什麼還要負責？」', w: ['L', 'pros'], a: ['a', '他是現場的總指揮。人離開了，責任沒有跟著離開。'] },
+      { id: 'def', t: '問辯護人：「你希望我們在五年以內，看見什麼？」', w: ['R', 'def'], a: ['n', '他沒有前科，也承認過失。法律在這裡處罰的是疏忽，不是故意。請把這兩件事分開看。'] }];
+    await PLAY.three([[Q[0], Q[1]], [Q[2], Q[3]], [Q[4], Q[5]]], async q => {
+      H.asked.push(q.id); const w = q.w || ['C', 'defG']; Stage.zoom(w[0]); await sp(...w, q.a[0], q.a[1]); Stage.zoom(null);
+    });
     Stage.clear();
     await sp('C', 'vic', 'n', '法官好。我本來想請媽媽代替我來，後來想，還是自己說。');
     await sp('C', 'vic', 's', '那天我朋友生日，票是我買的。我每天都會想到這件事。');
@@ -334,6 +335,7 @@ const ACTS5 = [
     await nar('全場起立。站不起來的人，坐著。');
     Stage.zoom('C');
     await MOOD.verdict(`被告犯業務過失致死罪，處有期徒刑${fmtM(H.m)}${fineH(H)}。`, { sit: [1, 3, 4] }); Stage.zoom(null);
+    await PLAY.safe(() => PLAY.tell());
     await nar('沒有人喊叫。整個法庭，安靜了很久。');
     await inn('你準備好被罵。你沒有準備好，這麼安靜。');
     const w = await pick('人慢慢散了。最後一排，羅爸爸還站在那裡。你可以離席，也可以再說一句話。', [

@@ -98,7 +98,7 @@ function herPanel(F) {
 // ── 評議桌 ──
 const SEAT = ['me', 'chen', 'j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'zhou'];
 const SN = { me: '你', chen: '咪法官', zhou: '棒法官', j1: '1號 老闆', j2: '2號 工程師', j3: '3號 老師', j4: '4號 護理師', j5: '5號 司機', j6: '6號 學生' };
-const faceF = id => id === 'me' ? '<i class="me">王</i>' : `<i style="background-image:url(img/${id[0] === 'j' ? id : id + '_n'}.webp)"></i>`;
+const faceF = id => id === 'me' ? `<i class="me">${[...ME.s][0]}</i>` : `<i style="background-image:url(img/${id[0] === 'j' ? id : id + '_n'}.webp)"></i>`;
 const seatsF = () => SEAT.map((s, i) => { const a = Math.PI / 2 + i * Math.PI * 2 / 9; return `<div class="st${s[0] === 'j' ? ' cz' : ''}" data-s="${s}" style="--x:${(50 + Math.cos(a) * 41).toFixed(1)}%;--y:${(50 + Math.sin(a) * 38).toFixed(1)}%">${faceF(s)}<small>${SN[s]}</small><b class="chip"></b></div>`; }).join('');
 // c: {k,h,q,law,opts:[{t,s,v}],need,line(id),vote(mine,first)->{id:v},end(n,both)->{ok,t}}
 function tablePanel(c, F) {
@@ -267,11 +267,12 @@ const ACTS4 = [
       { id: 'why', t: '「那一晚，他沒有動手。為什麼是那一晚？」', a: ['s', '他睡著了，很安靜。我在想，明天他醒來，又要開始了。'] },
       { id: 'lye', t: '「你發現他還有氣息。那時候，你可以停下來。」', a: ['a', '……（很久沒有說話）我怕他站起來。'] },
       { id: 'lie', t: '「你打電話的時候，為什麼先說是他打你？」', a: ['a', '我怕。……我後來都說了，我沒有要騙你們。'] },
-      { id: 'love', t: '「你恨他嗎？」', a: ['s', '他會陪我去看病，坐在外面等我。……他不喝酒的時候，不是那樣的人。'] }];
-    for (let k = 0; k < 2; k++) {
-      const q = await pick(`輪到你補充訊問（還可以問 ${2 - k} 題）。`, Q.filter(x => !F.asked.includes(x.id)));
-      F.asked.push(q.id); Stage.zoom('C'); await sp('C', 'defF', q.a[0], q.a[1]); Stage.zoom(null);
-    }
+      { id: 'love', t: '「你恨他嗎？」', a: ['s', '他會陪我去看病，坐在外面等我。……他不喝酒的時候，不是那樣的人。'] },
+      { id: 'pros', t: '問檢察官：「睡著的人，和正在動手的人，法律上差在哪裡？」', w: ['L', 'pros'], a: ['a', '差在危險有沒有正在發生。他睡著了，所以那不是正當防衛。'] },
+      { id: 'def', t: '問辯護人：「三十多年的事，和那一晚，要怎麼連在一起？」', w: ['R', 'def'], a: ['s', '我們看到的是一個晚上。她看到的，是下一個晚上。法律可以看她當時受的刺激。'] }];
+    await PLAY.three([[Q[0], Q[1]], [Q[2], Q[3]], [Q[4], Q[5]]], async q => {
+      F.asked.push(q.id); const w = q.w || ['C', 'defF']; Stage.zoom(w[0]); await sp(...w, q.a[0], q.a[1]); Stage.zoom(null);
+    });
     Stage.hide('C');
     await sp('C', 'dau', 's', '我是她的女兒，也是他的女兒。……我沒有爸爸了，我不想再沒有媽媽。');
     await sp('C', 'dau', 'a', '小時候聽到聲音，我就把棉被蓋起來。如果那時候有人出來講一句話，今天我們是不是就不用坐在這裡？');
@@ -435,6 +436,7 @@ const ACTS4 = [
     await nar('全場起立。你的左右兩邊，站著八個人。');
     Stage.zoom('C');
     await MOOD.verdict(`被告犯殺人罪，處有期徒刑${fmtM(F.res)}。`); Stage.zoom(null);
+    await PLAY.safe(() => PLAY.tell());
     await sp('C', 'defF', 's', '……謝謝。對不起。');
     await nar('旁聽席的兩邊，都有人安靜地站起來，走了出去。');
     const w = await pick('宣判之後，你看著空了一半的旁聽席。', [

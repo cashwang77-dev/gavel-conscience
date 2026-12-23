@@ -242,7 +242,7 @@ function judgPanel(court, who, main, paras, seal, h = '量刑理由（節錄）'
   return UI.panel(`<div class="wrap"><article class="judg"><p class="ct">${court}</p><p>被　告　${who}</p>
     <h3>主　文</h3><p class="main">${main}</p>
     <h3>${h}</h3>${paras.map(t => `<p>${t}</p>`).join('')}
-    <p class="sig">審判長法官　王（你）</p><div class="seal" id="seal">${seal}</div></article>
+    <p class="sig">審判長法官　${ME.sign()}</p><div class="seal" id="seal">${seal}</div></article>
     <p class="note">本判決書為遊戲模擬，不是真實的司法文書。</p>
     <div class="bar"><span></span><button class="pri" id="go">宣判</button></div></div>`, (p, done) => {
     setTimeout(() => { const s = p.querySelector('#seal'); if (s) { s.classList.add('on'); UI.sfx('stamp'); } }, RM ? 0 : 500);
@@ -312,7 +312,7 @@ const ACTS = [
     await sp('L', 'pros', 'a', '被告預先購買膠帶、趁看護離開時反鎖房門，犯意明確。請鈞院依法量處適當之刑。');
     await sp('R', 'def', 's', '被告照顧兒子五十年，連房子都賣了。案發時她自己也重病在身。請鈞院審酌刑法第59條，酌減其刑。');
     await nar('（以上檢辯主張為改編。）');
-    G.ap = 4; G.asked = [];
+    G.asked = [];
     const Q = [
       { id: 'q1', t: '問被告：「為什麼是那一天？」', c: 'fear', fx: { emp: 1 }, a: [['C', 'defA', 's', '那幾天……我一直咳、一直喘。'], ['C', 'defA', 's', '我想，我如果先走了，誰來顧他。']] },
       { id: 'q2', t: '問被告：「你有想過其他辦法嗎？」', c: 'noway', a: [['C', 'defA', 's', '……'], ['C', 'defA', 's', '能想的，都想過了。']], i: '她沒有說是哪些辦法。卷裡，也沒有。' },
@@ -322,9 +322,9 @@ const ACTS = [
       { id: 'q6', t: '問檢察官：「主張預謀，依據是什麼？」', c: 'tape', a: [['L', 'pros', 'a', '購買膠帶與犯行只相隔一天，又刻意反鎖房門。犯意早已形成。']] },
       { id: 'q7', t: '問辯護人：「被告目前的身體狀況？」', c: 'health', a: [['R', 'def', 'n', '被告心臟裝有多根支架，曾骨折，現在行動需要人攙扶。']] }
     ];
-    while (G.ap > 0) {
-      const r = await UI.choice(`【自由訊問】剩餘行動 ${G.ap} 次。你要問誰、問什麼？（台詞為改編）`, Q.filter(q => !G.asked.includes(q.id)).map(q => ({ t: q.t, q })));
-      const q = r.q; G.asked.push(q.id); G.ap--; save();
+    const [q1, q2, q3, q4, q5, q6, q7] = Q;
+    await PLAY.three([[q1, q2], [q3, q4], [q5, q6, q7]], async q => {
+      G.asked.push(q.id); save();
       if (q.w) Stage.show('C', q.w, 'n');
       for (const [s, id, ex, t] of q.a) await sp(s, id, ex, t);
       UI.st(q.fx);
@@ -339,7 +339,7 @@ const ACTS = [
         G.imp = m.k;
       }
       if (q.w) Stage.show('C', 'defA', 's');
-    }
+    });
     await nar('交互詰問。檢察官再度傳喚看護。');
     Stage.show('C', 'carer', 'n');
     await sp('L', 'pros', 'a', '證人，依你看，被告是不是早就打算這麼做了？');
@@ -444,6 +444,7 @@ const ACTS = [
     await nar('宣判庭。全場起立。');
     Stage.zoom('C');
     await MOOD.verdict(`被告犯殺人罪，處${fmt(s)}${s.prob ? '，緩刑貳年' : ''}。`);
+    await PLAY.safe(() => PLAY.tell());
     await nar('她沒有抬頭。');
     const w = await pick('宣判後，你要對她說一句話嗎？', [
       { t: '「請保重身體。」', fx: { emp: 1 } }, { t: '「本院已經盡力了。」', fx: { tired: 1 } }, { t: '（什麼都不說。法官只說判決。）', fx: { law: 1 } }]);
@@ -635,11 +636,13 @@ async function run(from) {
     G.act = i; save(); snap = JSON.stringify(G);
     await UI.card(acts[i].n, `${CASES[G.case].t.replace('｜', '　')}　${i + 1}／${acts.length}`);
     await acts[i].f();
+    await PLAY.safe(() => PLAY.after(G.case, acts[i].n));
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
   await MOOD.thing(G.case, 1); snap = null;
   try { await SWAP.play(G); } catch (e) { console.error(e); } // 換一個字：出錯也不能擋住結案
+  await PLAY.safe(async () => { G.hard = await PLAY.hard(); });
   MOOD.on = false;
   try { REC.add(G); } catch (e) { console.error(e); }
   try { await CARD.show(G); } catch (e) { console.error(e); } // 圖卡出錯也不能擋住結案
@@ -657,11 +660,14 @@ function title() {
   UI.panel(`<div class="ttl"><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
     <p class="lead">如果你是法官，你會怎麼判？</p>
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
+    ${!cont && !dn.length ? QK : ''}
     <div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
     <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿各案的故事。每判完一案，解開一章。'}</span></button>
       <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button>
-      ${REC.list().length ? `<button class="mo wide${REC.fresh ? ' new' : ''}" id="rc"><b>我的心證紀錄　${REC.list().length}/${Object.keys(CASES).length}</b><span>${REC.list().length > 1 ? '把你判過的案子放在一起，看看前後的標準一不一樣。' : '你的直覺、判決和理由都留在這裡。再判一案，就能開始比較。'}</span></button>` : ''}</div>
-    <button class="lk" id="ab">關於本作</button>
+      ${REC.list().length ? `<button class="mo wide${REC.fresh ? ' new' : ''}" id="rc"><b>我的心證紀錄　${REC.list().length}/${Object.keys(CASES).length}</b><span>${REC.list().length > 1 ? '把你判過的案子放在一起，看看前後的標準一不一樣。' : '你的直覺、判決和理由都留在這裡。再判一案，就能開始比較。'}</span></button>` : ''}
+      ${PLAY.ready() ? `<button class="mo wide${localStorage.getItem('hcxz_let') === null ? ' new' : ''}" id="lt"><b>十年後的信</b><span>${localStorage.getItem('hcxz_let') === null ? '五個案子都判完了。有一封信，寄到你的辦公室。' : '再讀一次那封信。'}</span></button>` : ''}
+      ${cont || dn.length ? QK.replace('mo q1', 'mo wide') : ''}</div>
+    <div class="lks"><button class="lk" id="nm1">你是王法官（改名字）</button><button class="lk" id="ab">關於本作</button></div>
     <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
     p.classList.add('tp');
     p.querySelectorAll('[data-case]').forEach(b => b.onclick = () => done({ from: 0, c: +b.dataset.case }));
@@ -669,19 +675,37 @@ function title() {
     p.querySelector('#lf').onclick = () => done({ x: 'life' });
     p.querySelector('#du').onclick = () => done({ x: 'duty' });
     if (p.querySelector('#rc')) p.querySelector('#rc').onclick = () => done({ x: 'rec' });
+    if (p.querySelector('#lt')) p.querySelector('#lt').onclick = () => done({ x: 'letter' });
+    p.querySelector('#qk').onclick = () => done({ x: 'quick' });
+    p.querySelector('#nm1').onclick = () => done({ x: 'name' });
     p.querySelector('#ab').onclick = () => done(null);
   }).then(v => {
     $('#panel').classList.remove('tp');
     if (!v) return about();
     if (v.x === 'rec') return REC.show().then(title);
+    if (v.x === 'name') return ME.ask().then(title);
     if (v.x) return extra(v.x);
     $('#dlg').classList.remove('hide');
-    if (v.c) return notice(v.c).then(ok => { if (!ok) return title(); G = G0(); G.case = v.c; UI.hud(); run(0); });
+    if (v.c) return open1(v.c);
     UI.hud(); run(v.from);
   });
 }
 // 故事線與快審：玩完回標題，不動到進行中的案件存檔
+const QK = '<button class="mo q1" id="qk"><b>五分鐘版</b><span>先試一個決定：第一案，要不要再減一次刑？</span></button>';
+async function open1(c) {
+  if (!await notice(c)) return title();
+  if (!ME.set) await ME.ask();
+  G = G0(); G.case = c; UI.hud(); run(0);
+}
 async function extra(x) {
+  if (x === 'quick') {
+    if (!await notice(1, true)) return title();
+    $('#dlg').classList.remove('hide'); let r = 0;
+    await life(async () => { r = await PLAY.safe(() => PLAY.quick()); });
+    return r ? open1(1) : title();
+  }
+  if (!ME.set) await ME.ask();
+  if (x === 'letter') { await life(() => PLAY.safe(() => PLAY.letter())); return title(); }
   await life(async () => {
     if (x === 'duty') { Stage.bg('court'); return duty(false); }
     const i = await lifeMenu(); if (i >= 0) await LIFE.play(i);
@@ -691,15 +715,15 @@ async function extra(x) {
 // 開場前的提醒：每一案都對應真實的人
 const WARN = { 1: '照顧者殺人、長期照顧的壓力', 2: '員警殉職、精神疾病', 3: '員警殉職、死刑、刑求主張', 4: '家庭暴力、伴侶間的殺人', 5: '火災、多人傷亡、失去子女' };
 const HELP = { 1: '長照專線 1966｜家庭照顧者關懷專線 0800-507-272', 2: '犯罪被害人保護協會 0800-005-850', 3: '犯罪被害人保護協會 0800-005-850', 4: '保護專線 113（24小時）｜立即危險請撥 110', 5: '犯罪被害人保護協會 0800-005-850' };
-function notice(c) {
+function notice(c, q) {
   Stage.ahead(c);
   return UI.panel(`<div class="wrap"><p class="kick">開庭之前</p><h2>這個故事，改編自真實案件。</h2>
     <p>案件裡的每一個人，都有還在生活的家人。逝去的人不是劇情，被告的家人也沒有犯錯。</p>
     <p>遊戲中的人名是化名，對話、心情與留言都是虛構。請不要搜尋、公開或打擾任何一方的當事人與家屬。</p>
     <p><b>內容提醒：</b>${WARN[c]}。你可以隨時關掉，下次再繼續。</p>
-    ${G.act > 0 ? `<p class="ovr"><b>注意：</b>第${'　一二三四五'[G.case]}案還沒判完（停在「${CASES[G.case].acts[G.act].n}」）。現在開始${G.case === c ? '，會從頭來過' : '新的一案，那邊的進度就會清掉'}。想接著玩，請按「先不要」，再按標題的「繼續」。</p>` : ''}
+    ${G.act > 0 && !q ? `<p class="ovr"><b>注意：</b>第${'　一二三四五'[G.case]}案還沒判完（停在「${CASES[G.case].acts[G.act].n}」）。現在開始${G.case === c ? '，會從頭來過' : '新的一案，那邊的進度就會清掉'}。想接著玩，請按「先不要」，再按標題的「繼續」。</p>` : ''}
     <p class="note">${HELP[c]}｜安心專線 1925（24小時）</p>
-    <div class="bar"><button id="no">先不要</button><button class="pri" id="go">我了解，開始</button></div></div>`, (p, done) => {
+    <div class="bar"><button class="opt" id="no">先不要</button><button class="pri" id="go">我了解，開始</button></div></div>`, (p, done) => {
     p.querySelector('#go').onclick = () => done(true);
     p.querySelector('#no').onclick = () => done(false);
   });
@@ -709,8 +733,8 @@ function about() {
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
     <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」，第五案談「法律的上限不夠用時，怎麼判」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。這兩個部分的人物與案件全部是虛構的。</p>
-    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。結案前的「換一個字」，每次只換掉一個條件，讓你再判一次，條件都是虛構的假設。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。</p>
-    <p>你是審判長王法官。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
+    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。結案前的「換一個字」，每次只換掉一個條件，讓你再判一次，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。</p>
+    <p>你是審判長王法官（名字可以在標題改）。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。評價看的是你的理由：證據是否支撐結論、前後標準是否一致、程序是否合法。</p>
     <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；遊戲中的宣判，以宣讀主文與蓋院印呈現。</p>
     <p class="note">人名皆為化名；法庭對話、筆錄與留言為改編，判決結果依公開判決與新聞。本作不構成法律意見。</p>
@@ -724,6 +748,6 @@ async function start(d) {
   window.claude?.hot?.snapshot?.(() => G);
   await Stage.boot();
   $('#load').remove();
-  UI.hud(); title();
+  UI.hud(); if (location.hash === '#short') { history.replaceState(null, '', location.pathname + location.search); $('#dlg').classList.add('hide'); extra('quick'); } else title();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

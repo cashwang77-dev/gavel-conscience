@@ -46,7 +46,7 @@ const DOCS_E = [
   { id: 'e2', t: '新的法醫鑑定', l: [['m', 'e_hole', '重看當年的照片：員警右胸有兩個創口，右手肘內側還有一處沒被記載的傷。應是同一顆子彈擦過手肘，再射進彎腰時皺起的胸口。'], ['m', 'e_same', '三槍出自同一把制式手槍，都由右往左、同一方向，接連射擊。同一把槍，不到兩秒就能打完十發。'], ['m', 'e_heart', '石先生胸口中彈。聲請再審的一方主張：中彈後，人未必立刻失去行動能力。']] },
   { id: 'e3', t: '現場血跡重建', l: [['m', 'e_blood', '茶几上有大量滴落的血跡：員警中槍後沒有馬上倒下。這和當年「第一槍後立即倒地」的說法不同。'], ['m', 'e_drag', '被告的座位到門口有血跡；到石先生的座位之間，沒有。'], ['m', 'e_gsr', '小小的包廂裡，光是警方就開了十九槍。未開槍的人手上，也驗出火藥殘跡。']] },
   { id: 'e4', t: '自白的錄影與傷勢', l: [['m', 'e_rights', '勘驗結果：寫自白書之前，沒有依法詢問姓名、告知權利。'], ['m', 'e_injury', '醫院病歷沒有眼傷；入所檢查卻有左眼瘀血浮腫、左大腿瘀青。傷，出現在警方借提之後。'], ['m', 'e_who', '卷內資料，無法確定是哪一位警察造成的。']] },
-  { id: 'e5', t: '最後一頁', l: [['p', '主文的下面，有三個簽名。最上面那一個，和你同姓。'], ['p', '那是當年的王法官。你沒有見過他。'], ['p', '你注意到最後一筆有一點抖。']] }
+  { id: 'e5', t: '最後一頁', get l() { return [['p', '主文的下面，有三個簽名。最上面那一個，和你同姓。'], ['p', '那是當年的王法官。你沒有見過他。'], ['p', '你注意到最後一筆有一點抖。']].map(([a, b]) => [a, ME.t(b)]); } }
 ];
 const NEWS_D = [{
   k: 'D', h: 'KTV 槍戰　員警中三槍命危　警逮開槍男子', s: '社會快訊｜2002年1月',
@@ -61,7 +61,7 @@ const CONF = [
 ];
 
 // ── 面板：情、理、法（三案共用）──
-const TRIK = { emp: ['情', '咪法官'], rea: ['理', '你自己（王法官）'], law: ['法', '棒法官'] };
+const TRIK = { emp: ['情', '咪法官'], get rea() { return ['理', `你自己（${ME.j}）`]; }, law: ['法', '棒法官'] };
 const TRI1 = {
   k: 'a1', q: '兩個人都說完了，都在等你。她八十多歲，殺了照顧五十年的兒子。這個判決，要往哪裡站？',
   law: '生命就是生命。躺在床上五十年的人，也有權利活下去。判太輕，等於說他的命比較不重要。',
@@ -111,7 +111,7 @@ function triPanel(c) {
 // ── 面板：長按簽名 ──
 function signPanel({ h, main, lines, ms, alt }) {
   return UI.panel(`<div class="wrap sgn"><h2>${h}</h2><article class="judg"><p class="main">${main}</p>
-    <div class="sgl"><span>審判長法官</span><svg viewBox="0 0 100 100" aria-label="簽名：王">${['M18 20 L82 17', 'M24 48 L77 46', 'M50 19 L50 81', 'M10 84 L91 80'].map(d => `<path d="${d}" pathLength="1"/>`).join('')}</svg></div></article>
+    <div class="sgl"><span>審判長法官</span>${ME.s !== '王' ? `<b class="sgf" aria-label="簽名：${ME.s}">${ME.s}</b>` : `<svg viewBox="0 0 100 100" aria-label="簽名：王">${['M18 20 L82 17', 'M24 48 L77 46', 'M50 19 L50 81', 'M10 84 L91 80'].map(d => `<path d="${d}" pathLength="1"/>`).join('')}</svg>`}</div></article>
     <p class="sgt" aria-live="polite">按住不放，簽下你的名字。</p>
     <div class="bar col"><button class="pri" id="pen">🖋 按住簽名</button><button class="pri alt" id="alt">${alt}</button><button class="lk" id="tap">不方便長按？改用點一下</button></div></div>`, (p, done) => {
     const pen = p.querySelector('#pen'), tx = p.querySelector('.sgt'), ps = [...p.querySelectorAll('path')], ar = p.querySelector('.judg');
@@ -127,7 +127,7 @@ function signPanel({ h, main, lines, ms, alt }) {
     const t = setInterval(() => {
       const now = performance.now(), dt = Math.min(200, now - last); last = now;
       v = Math.max(0, Math.min(1, v + (on ? dt / ms : -dt / ms * .35)));
-      ps.forEach((x, i) => x.style.strokeDashoffset = 1 - Math.max(0, Math.min(1, v * 4 - i)));
+      ar.style.setProperty('--v', v); ps.forEach((x, i) => x.style.strokeDashoffset = 1 - Math.max(0, Math.min(1, v * 4 - i)));
       if (on) {
         const k = Math.min(lines.length - 1, Math.floor(v * lines.length));
         if (k !== ln) { ln = k; tx.textContent = lines[k]; }
@@ -296,11 +296,9 @@ const ACTS3 = [
       { t: '「石先生有沒有把槍交給你？」', a: [['n', '他有拿給我看過。後來他自己又拿回去打酒瓶了。']] },
       { t: '「在檢察官面前，你為什麼也承認？」', a: [['s', '才過了兩個多小時，警察就站在旁邊。我還在怕，什麼都不敢改口。']] },
       { t: '「對家屬，你有什麼話要說？」', a: [['s', '我很難過。可是，我沒有開槍。']] }];
-    const D = G.D; let ap = 3; const asked = [];
-    while (ap-- > 0) {
-      const r = await UI.choice(`你要問被告什麼？（還能問 ${ap + 1} 題）`, Q.filter(q => !asked.includes(q)).map(q => ({ t: q.t, q })));
-      asked.push(r.q); for (const [ex, t] of r.q.a) await sp('C', 'defD', ex, t);
-    }
+    const D = G.D;
+    Q.push({ t: '問辯護人：「還有什麼，是到現在都沒有查的？」', w: ['R', 'def'], a: [['a', '槍在誰手上、從哪個位子開的，沒有人重新驗過、量過。']] });
+    await PLAY.three([[Q[0], Q[1]], [Q[2], Q[3]], [Q[4], Q[5]]], async q => { for (const [ex, t] of q.a) await sp(...(q.w || ['C', 'defD']), ex, t); });
     Stage.hide('L'); await wait(250);
     await sp('L', 'famD', 's', '法官，他出門前說，巡完這班就回來。……我到現在，還會幫他留燈。');
     await sp('L', 'famD', 'a', '他承認過了。他自己承認過的啊。');
@@ -536,6 +534,7 @@ const ACTS3 = [
     Stage.bg('court'); Stage.show('C', 'defE', 'n');
     await nar('2017年10月26日。宣判庭。'); Stage.zoom('C');
     await MOOD.verdict('被告被訴殺人部分，無罪。', { seal: '高等<br>法　院' });
+    await PLAY.safe(() => PLAY.tell());
     await sp('C', 'defE', 's', '……'); await nar('他沒有歡呼。他低下頭，站了很久。'); Stage.zoom(null);
     await nar('旁聽席的另一邊，有人慢慢地坐了回去。');
     await inn('一個無罪，同時讓一個人自由，也讓一個家重新失去答案。');
@@ -544,7 +543,7 @@ const ACTS3 = [
   { n: '終章　電視機前', async f() {
     Stage.bg('night'); Stage.clear();
     await nar('同一天晚上。一位退休很久的老先生，坐在電視機前面。');
-    await nar('他也姓王。');
+    await nar(`他也姓${ME.s}。`);
     await inn(G.D.s1 === 'death' ? '你認得那個名字。你記得那支筆的重量。' : '你記得那個名字。你沒有判他死刑。可是，你也沒有把他救出來。');
     const r = await pick('電視上，他正走下法院的階梯。你——', [
       { t: '寫一封信給他。寫了三次，還是不知道怎麼開頭。', fx: { emp: 2 }, k: 'letter' }, { t: '把當年的判決書找出來，從第一頁重新讀。', fx: { rea: 2 }, k: 'read' },

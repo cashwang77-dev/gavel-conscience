@@ -176,7 +176,7 @@ const REC = {
   },
   add(g) {
     const s = this.sum(g); s.ch = s.ch.filter(Boolean);
-    this.d[g.case] = { ...s, r: g.reasons, rt: g.rt || [], ask: g.ask || [], sw: g.sw?.r || [], st: { emp: g.st.emp, rea: g.st.rea, law: g.st.law } };
+    this.d[g.case] = { ...s, r: g.reasons, rt: g.rt || [], nq: g.unq || [], hd: g.hard || '', ask: g.ask || [], sw: g.sw?.r || [], st: { emp: g.st.emp, rea: g.st.rea, law: g.st.law } };
     this.fresh = true; this.put();
   },
   // 跨案的觀察：只說看得到的事，不下評價
@@ -216,11 +216,14 @@ const REC = {
         ${r.rt.length ? `<h4>你寫下的理由</h4><ul>${r.rt.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
         ${r.ch.length ? `<h4>途中，你改變過</h4><ul>${r.ch.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
         ${r.ask.length ? `<h4>上級審問你的</h4><ul class="ak">${r.ask.map(q => `<li><em class="k-${q.k}">${{ hold: '堅持', own: '承認', mute: '沒回答' }[q.k]}</em>${q.s}</li>`).join('')}</ul>` : ''}
+        ${r.nq?.length ? `<h4>開庭時，你沒有問的</h4><ul>${r.nq.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+        ${r.hd ? `<h4>最難決定的一刻</h4><p class="hdt"></p>` : ''}
         ${r.sw?.length ? `<h4>只換一件事，你會判</h4><ul>${r.sw.map(x => `<li>${x.s}：${x.v}（${x.d}）</li>`).join('')}</ul>` : ''}</section>`; }).join('')}
       ${old.length ? `<p class="note">${old.sort().map(c => `第${NO[c]}案`).join('、')}是在有這個功能之前判的，再判一次就會留下紀錄。</p>` : ''}
       <p class="note">同一案重玩，會換成最新的一次。紀錄只存在這台裝置的瀏覽器裡，沒有上傳。</p>
       <div class="bar"><button class="pri alt" id="rm">清除紀錄</button><button class="pri" id="go">返回</button></div></div>`, (p, done) => {
       p.querySelector('#go').onclick = () => done();
+      p.querySelectorAll('.hdt').forEach((e, i) => e.textContent = L.filter(c => d[c].hd).map(c => d[c].hd)[i]); // 玩家自己打的字，只當純文字放
       const b = p.querySelector('#rm'); let sure = false;
       b.onclick = () => { if (!sure) { sure = true; b.textContent = '再按一次，就會清除'; return; } this.d = {}; this.put(); done(); };
     });
