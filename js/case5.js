@@ -330,15 +330,13 @@ const ACTS5 = [
     const main = `紀○○犯業務過失致死罪，處有期徒刑${fmtM(H.m)}${fineH(H)}。`;
     await judgPanel('○○地方法院刑事判決', '紀○○（化名）', main, [...r.rs.map(i => RS[i].t), '被告以一行為同時侵害多人，為想像競合犯，從一重處斷。',
       ...(r.ap === 'cap' ? ['本院受現行法定刑之拘束。刑度是否足以回應此類事故，宜由立法者檢討。'] : r.ap === 'safe' ? ['每一個環節都有人多問一句，悲劇才有機會停下。盼所有舉辦活動之人，引以為戒。'] : [])], '○○<br>地方法院');
-    Stage.bg('court'); Stage.show('L', 'vic', 'n'); Stage.show('C', 'defG', 'n'); Stage.show('R', 'dad', 's');
+    Stage.bg('court'); Stage.show('C', 'defG', 'n');
     await nar('全場起立。站不起來的人，坐著。');
     Stage.zoom('C');
-    await UI.say('審判長（王法官）', `主文：被告犯業務過失致死罪，處有期徒刑${fmtM(H.m)}${fineH(H)}。`, { who: null });
-    Stage.flash(); UI.sfx('thud'); Stage.zoom(null);
-    await nar('沒有人喊叫。有人開始小聲地哭，然後，哭聲從一排傳到另一排。');
-    await sp('R', 'dad', 'n', '……謝謝法官。辛苦了。');
-    await inn('你準備好被罵。你沒有準備好，聽到這一句。');
-    const w = await pick('羅爸爸還站在那裡。你可以離席，也可以再說一句話。', [
+    await MOOD.verdict(`被告犯業務過失致死罪，處有期徒刑${fmtM(H.m)}${fineH(H)}。`, { sit: [1, 3, 4] }); Stage.zoom(null);
+    await nar('沒有人喊叫。整個法庭，安靜了很久。');
+    await inn('你準備好被罵。你沒有準備好，這麼安靜。');
+    const w = await pick('人慢慢散了。最後一排，羅爸爸還站在那裡。你可以離席，也可以再說一句話。', [
       { t: '「這個數字，不是您女兒的價值。它只是法律能寫的最大的字。」', no: '「這個數字，不是您女兒的價值。法律沒有一個字，寫得出那個。」', fx: { emp: 2 } },
       { t: '「判決理由有兩百多頁，每一頁我們都想過。請您慢慢看。」', fx: { rea: 1, law: 1 } },
       { t: '（向旁聽席鞠了一個躬。法官通常不這麼做。）', fx: { emp: 1, tired: 1 } }].map(o => o.no && H.m < 60 ? { ...o, t: o.no } : o));

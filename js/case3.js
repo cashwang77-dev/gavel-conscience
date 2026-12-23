@@ -413,12 +413,11 @@ const ACTS3 = [
       if (c.k !== s) await nar('你打電話給另外兩位法官。這一夜，評議重開。天快亮時，他們點了頭。');
     }
     UI.st({ tired: 1 }); logS('sign', `簽名時，你停下來 ${D.lifts} 次` + (D.repen ? '，還曾放下筆。' : '。'));
-    Stage.bg('court'); Stage.show('L', 'famD', 's'); Stage.show('C', 'defD', 'n'); Stage.show('R', 'def');
+    Stage.bg('court'); Stage.show('C', 'defD', 'n');
     await nar('宣判庭。全場起立。'); Stage.zoom('C');
-    await UI.say('審判長（王法官）', D.s1 === 'acquit' ? '主文：被告無罪。' : `主文：被告殺人，處${V1[D.s1]}。`, { who: null });
-    Stage.flash(); UI.sfx('thud'); Stage.zoom(null);
-    if (D.s1 === 'acquit') { Stage.shake(); await sp('L', 'famD', 'a', '無罪？他都承認了……那我們等了三年多，是在等什麼？'); }
-    else { await sp('C', 'defD', 'a', '法官，我沒有開槍！'); await sp('L', 'famD', 's', '……謝謝法官。'); await inn('她向你鞠躬。你點了點頭，不敢看另一邊。'); }
+    await MOOD.verdict(D.s1 === 'acquit' ? '被告無罪。' : `被告殺人，處${V1[D.s1]}。`, { seal: '高等<br>法　院' }); Stage.zoom(null);
+    if (D.s1 === 'acquit') { await nar('旁聽席很安靜。安靜了很久。'); await inn('他們等了三年多。你剛剛告訴他們，還要再等。'); }
+    else { await sp('C', 'defD', 'a', '法官，我沒有開槍！'); await inn('你低頭收拾卷宗，不敢看任何一邊。'); }
     await nar(D.s1 === 'death' ? '2006年5月，最高法院駁回上訴。死刑，定讞。' : '檢察官、被告，總有一方上訴。你的判決被撤銷，換了另一個合議庭。2006年5月，死刑，定讞。');
     if (D.s1 !== 'death') await nar('（真實案件中，當年的更審判決是死刑。你做了不同的選擇，但一個法官，擋不住整條路。）');
     save();
@@ -534,12 +533,11 @@ const ACTS3 = [
     await judgPanel('高等法院○○分院刑事判決', '簡○○（化名）', main, [...r.rs.map(i => RS[i].t), { min: '綜上，不能證明被告犯罪，應為無罪之諭知。', name: '本院認開槍者應為石○○，被告並未開槍。', sorry: '本院對被告長年所受之羈押與煎熬，深表歉意。' }[D.write],
       ...(r.ap === 'fam' ? ['本院亦盼相關機關持續查明真相，並協助被害人家屬。'] : r.ap === 'sys' ? ['本院亦盼相關機關檢討偵訊與鑑識程序，避免憾事重演。'] : [])], '高等<br>法　院', '理　由（節錄）');
     await signPanel({ h: '十一年後，同一個姓', main: '無罪。', ms: 5000, alt: '先停一下', lines: ['同一個位置，同一個姓。', '上一個名字的最後一筆，有一點抖。', '你簽得很慢。'] });
-    Stage.bg('court'); Stage.show('L', 'famD', 's'); Stage.show('C', 'defE', 'n'); Stage.show('R', 'def');
+    Stage.bg('court'); Stage.show('C', 'defE', 'n');
     await nar('2017年10月26日。宣判庭。'); Stage.zoom('C');
-    await UI.say('審判長（王法官）', '主文：被告被訴殺人部分，無罪。', { who: null });
-    Stage.flash(); UI.sfx('thud');
+    await MOOD.verdict('被告被訴殺人部分，無罪。', { seal: '高等<br>法　院' });
     await sp('C', 'defE', 's', '……'); await nar('他沒有歡呼。他低下頭，站了很久。'); Stage.zoom(null);
-    await sp('L', 'famD', 's', '我們尊重判決。……可是，我們又回到第一天了。');
+    await nar('旁聽席的另一邊，有人慢慢地坐了回去。');
     await inn('一個無罪，同時讓一個人自由，也讓一個家重新失去答案。');
     save();
   } },

@@ -228,12 +228,12 @@ async function argue(id, t, good, mid, extra, W = {}) {
 // ── 面板：判決理由、判決書 ──
 function reasonsPanel(RS, AP, def) {
   return UI.panel(`<div class="wrap"><h2>撰寫判決理由</h2><p class="lead">挑選最多 3 句寫進判決理由。你寫下的，就是社會讀到的你。</p>
-    <div class="rs">${RS.map((x, i) => `<label class="rd"><input type="checkbox" data-i="${i}"><span>${x.t}</span></label>`).join('')}</div>
+    <div class="rs pap">${RS.map((x, i) => `<label class="rd"><input type="checkbox" data-i="${i}"><span>${x.t}</span></label>`).join('')}</div>
     <h3>判決附言</h3><div class="rs">${AP.map(a => `<label class="rd"><input type="radio" name="ap" value="${a.k}" ${a.k === def ? 'checked' : ''}><span>${a.t}</span></label>`).join('')}</div>
     <div class="bar"><span id="c"></span><button class="pri" id="go" disabled>完成判決書</button></div></div>`, (p, done) => {
     const cb = [...p.querySelectorAll('[data-i]')];
     const upd = () => { const n = cb.filter(x => x.checked).length; cb.forEach(x => x.disabled = !x.checked && n >= 3); p.querySelector('#go').disabled = !n; p.querySelector('#c').textContent = `已選 ${n}/3`; };
-    cb.forEach(x => x.onchange = upd);
+    cb.forEach(x => x.onchange = () => { if (x.checked) MOOD.hit('pen'); upd(); });
     p.querySelector('#go').onclick = () => done({ rs: (G.rt = [], cb.filter(x => x.checked).map(x => { G.rt.push(RS[+x.dataset.i].t); return +x.dataset.i; })), ap: p.querySelector('[name=ap]:checked').value });
     upd();
   });
@@ -440,11 +440,10 @@ const ACTS = [
     await judgPanel('○○地方法院刑事判決', '江○○（化名）', `江○○犯殺人罪，處${fmt(s)}${s.prob ? '，緩刑貳年' : ''}。${s.conf ? '扣案之膠帶沒收。' : ''}`,
       [...r.rs.map(i => RS[i].t), ...(r.ap === 'pardon' ? ['本院認對被告執行刑罰之必要性已甚薄弱，爰建請總統審酌依赦免法予以特赦。'] : r.ap === 'policy' ? ['本院亦盼政府正視家庭照顧者之困境，強化長照支持，以免悲劇重演。'] : [])], '○○<br>地方法院');
     Stage.bg('court');
-    Stage.show('L', 'pros'); Stage.show('R', 'def'); Stage.show('C', 'defA', 's');
+    Stage.show('C', 'defA', 's');
     await nar('宣判庭。全場起立。');
     Stage.zoom('C');
-    await UI.say('審判長（王法官）', `主文：被告犯殺人罪，處${fmt(s)}${s.prob ? '，緩刑貳年' : ''}。`, { who: null });
-    Stage.flash(); UI.sfx('thud');
+    await MOOD.verdict(`被告犯殺人罪，處${fmt(s)}${s.prob ? '，緩刑貳年' : ''}。`);
     await nar('她沒有抬頭。');
     const w = await pick('宣判後，你要對她說一句話嗎？', [
       { t: '「請保重身體。」', fx: { emp: 1 } }, { t: '「本院已經盡力了。」', fx: { tired: 1 } }, { t: '（什麼都不說。法官只說判決。）', fx: { law: 1 } }]);
@@ -630,7 +629,8 @@ UI.where = () => {
 UI.leave = () => { if (snap) try { localStorage.setItem('hcxz1', snap); } catch (e) { } location.reload(); };
 async function run(from) {
   const acts = CASES[G.case].acts;
-  await Stage.full(G.case); UI.logReset();
+  await Stage.full(G.case); UI.logReset(); MOOD.on = true;
+  if (!from) await MOOD.thing(G.case, 0);
   for (let i = from; i < acts.length; i++) {
     G.act = i; save(); snap = JSON.stringify(G);
     await UI.card(acts[i].n, `${CASES[G.case].t.replace('｜', '　')}　${i + 1}／${acts.length}`);
@@ -638,7 +638,9 @@ async function run(from) {
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
+  await MOOD.thing(G.case, 1); snap = null;
   try { await SWAP.play(G); } catch (e) { console.error(e); } // 換一個字：出錯也不能擋住結案
+  MOOD.on = false;
   try { REC.add(G); } catch (e) { console.error(e); }
   try { await CARD.show(G); } catch (e) { console.error(e); } // 圖卡出錯也不能擋住結案
   LIFE.finish(G); snap = null;

@@ -13,7 +13,7 @@ const UI = {};
 
   // 回看：留下最近的對話，點太快也找得回來
   const LOG = [], log = (n, t) => { if (t) { LOG.push([n, t]); if (LOG.length > 80) LOG.shift(); } };
-  UI.logReset = () => { LOG.length = 0; };
+  UI.note = log; UI.logReset = () => { LOG.length = 0; };
   const bk = document.createElement('div'); bk.id = 'back'; bk.setAttribute('role', 'dialog'); bk.setAttribute('aria-label', '回看對話');
   bk.innerHTML = '<div class="in"><h2>回看對話</h2><div class="ls"></div><button class="pri" type="button">關閉</button></div>';
   $('#app').append(bk);
@@ -59,8 +59,8 @@ const UI = {};
 
   UI.panel = (html, mount) => new Promise(res => {
     const p = $('#panel'); LAW.hide();
-    p.innerHTML = html; p.classList.add('on'); p.scrollTop = 0;
-    mount(p, v => { p.classList.remove('on'); p.innerHTML = ''; res(v); });
+    p.innerHTML = html; MOOD.place(p); p.classList.add('on'); p.scrollTop = 0;
+    mount(p, v => { if (UI.duck.v < 1) UI.duck(1, 2); p.classList.remove('on'); p.innerHTML = ''; res(v); });
   });
 
   UI.card = (t, s) => new Promise(res => {
@@ -93,6 +93,7 @@ const UI = {};
   };
 
   let ac;
+  UI.ac = () => ac;
   UI.sfx = k => {
     try {
       ac = ac || new AudioContext();
@@ -117,27 +118,31 @@ const UI = {};
     ac.createMediaElementSource(a).connect(g).connect(ac.destination);
     return (tr[k] = { a, g });
   };
+  // 音樂和環境聲一起壓低：重大決定前慢慢安靜，宣判時完全停下
+  let dtc = .8;
+  UI.duck = (v, tc = .8) => { UI.duck.v = v; dtc = tc; apply(); MOOD.level(v, tc); dtc = .8; }; UI.duck.v = 1;
   const apply = () => {
     if (!ac) return;
+    MOOD.air();
     if (!Stage.done || document.hidden) return; // 圖片優先，載完才抓音樂
     if (want && !muted) node(want);
     for (const k in tr) {
       const on = k === want && !muted, t = tr[k], now = ac.currentTime;
-      t.g.gain.cancelScheduledValues(now); t.g.gain.setTargetAtTime(on ? .32 : 0, now, RM ? .05 : .8);
+      t.g.gain.cancelScheduledValues(now); t.g.gain.setTargetAtTime(on ? .32 * UI.duck.v : 0, now, dtc);
       if (on) t.a.play().catch(() => { });
       else setTimeout(() => { if (!(k === want && !muted)) t.a.pause(); }, 3000);
     }
   };
   UI.bgm = scene => { want = SCENE[scene] || want; apply(); };
   const unlock = () => {
-    try { ac = ac || new AudioContext(); ac.resume(); apply(); } catch (e) { }
+    try { ac = ac || new AudioContext(); ac.resume().then(() => MOOD.air()); apply(); } catch (e) { }
     removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock);
   };
   addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
   // 切到別的分頁或 App 就停音樂，回來再接著播
   document.addEventListener('visibilitychange', () => {
     if (!ac) return;
-    if (document.hidden) { for (const k in tr) tr[k].a.pause(); ac.suspend(); } else { ac.resume(); apply(); }
+    if (document.hidden) { for (const k in tr) tr[k].a.pause(); ac.suspend(); } else { ac.resume().then(() => MOOD.air()); apply(); }
   });
   const mb = $('#mute');
   UI.sound = () => { mb.click(); return !muted; }; UI.sound.on = () => !muted;
@@ -156,6 +161,7 @@ const UI = {};
     const w = UI.where?.();
     mn.innerHTML = `<div class="in"><h2>選單</h2>${w ? `<p>${w.t}</p>${w.r ? `<div class="pg"><i style="width:${Math.round(w.r * 100)}%"></i></div>` : ''}` : ''}
       <button type="button" data-m="snd">音樂<b>${UI.sound.on() ? '開' : '關'}</b></button>
+      <button type="button" data-m="amb">環境聲<b>${MOOD.amb() ? '開' : '關'}</b></button>
       <button type="button" data-m="big">文字大小<b>${big ? '大' : '標準'}</b></button>
       <button type="button" data-m="fast">文字出現方式<b>${UI.fast ? '整句' : '逐字'}</b></button>
       ${w ? `<button type="button" data-m="out">回標題<b>${w.o}</b></button>` : ''}
@@ -165,7 +171,7 @@ const UI = {};
     e.stopPropagation(); const m = e.target.closest('[data-m]')?.dataset.m;
     if (m === 'x' || e.target === mn) return close();
     if (m === 'out') return UI.leave();
-    if (m === 'snd') UI.sound(); else if (m === 'big') { keep('big', big = !big); document.documentElement.classList.toggle('big', big); } else if (m === 'fast') keep('fast', UI.fast = !UI.fast); else return;
+    if (m === 'snd') UI.sound(); else if (m === 'amb') MOOD.amb(!MOOD.amb()); else if (m === 'big') { keep('big', big = !big); document.documentElement.classList.toggle('big', big); } else if (m === 'fast') keep('fast', UI.fast = !UI.fast); else return;
     draw(); mn.querySelector(`[data-m=${m}]`).focus({ preventScroll: true });
   });
   addEventListener('keydown', e => { if (mn.classList.contains('on')) { if (e.key === 'Escape') close(); e.stopPropagation(); } }, true);

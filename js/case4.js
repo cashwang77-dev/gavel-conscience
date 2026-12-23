@@ -431,14 +431,12 @@ const ACTS4 = [
     await judgPanel('○○地方法院刑事判決', '方○○（化名）', main, [...r.rs.map(i => RS[i].t), '本件經國民法官全體參與審判。',
       ...(r.ap === 'policy' ? ['保護令是開始，不是結束。盼相關機關使求助之人，有處可去，有人同行。'] : r.ap === 'cit' ? ['六位國民法官放下工作與家庭，認真思辨，謹此致謝。'] : [])], '○○<br>地方法院');
     Stage.bg('court');
-    Stage.show('L', 'dau', 's'); Stage.show('C', 'defF', 'n'); Stage.show('R', 'def');
+    Stage.show('C', 'defF', 'n');
     await nar('全場起立。你的左右兩邊，站著八個人。');
     Stage.zoom('C');
-    await UI.say('審判長（王法官）', `主文：被告犯殺人罪，處有期徒刑${fmtM(F.res)}。`, { who: null });
-    Stage.flash(); UI.sfx('thud'); Stage.zoom(null);
+    await MOOD.verdict(`被告犯殺人罪，處有期徒刑${fmtM(F.res)}。`); Stage.zoom(null);
     await sp('C', 'defF', 's', '……謝謝。對不起。');
-    await sp('L', 'dau', 's', '媽，我等你。');
-    await nar('旁聽席另一側，被害人的家人安靜地站起來，走了出去。');
+    await nar('旁聽席的兩邊，都有人安靜地站起來，走了出去。');
     const w = await pick('宣判之後，你看著空了一半的旁聽席。', [
       { t: '「他也是有名字、有家人的人。判決裡，有寫到他。」', fx: { law: 1, emp: 1 } },
       { t: '「下一次有人求救，希望不用等到第十二次。」', fx: { emp: 1, rea: 1 } },

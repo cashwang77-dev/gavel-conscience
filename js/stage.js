@@ -15,6 +15,7 @@ const Stage = {
       this[k] = null;
     }
     this.clear(); this.now = name;
+    const ph = name === 'chambers' ? MOOD.phase() : 0; // 辦公室的窗外會從黃昏走到天亮
     const add = (key, depth, prop) => {
       if (!sc.textures.exists(key)) { // 圖還在路上：到了再補上
         if (prop === 'bgI') Stage.fetch(key, true).then(() => { if (this.now === name && !this.bgI && sc.textures.exists(key)) { add(key, depth, prop); if (name === 'street') this.drift(); } });
@@ -25,12 +26,14 @@ const Stage = {
       this[prop] = im;
     };
     UI.bgm?.(name);
-    add('bg_' + name, 0, 'bgI'); add('fg_' + name, 10, 'fgI');
+    add('bg_' + MOOD.key(name), 0, 'bgI'); add('fg_' + name, 10, 'fgI');
     const nightOn = name === 'night';
     if (nightOn) this.rain.start(); else this.rain.stop();
     sc.tweens.killTweensOf(this.glow);
     this.glow.setAlpha(0);
-    if (nightOn) sc.tweens.add({ targets: this.glow, alpha: { from: .55, to: .75 }, duration: 1800, yoyo: true, repeat: -1 });
+    if (ph === 1) this.steam.start(); else this.steam.stop();
+    this.glow.setPosition(nightOn ? 790 : 545, nightOn ? 300 : 285).setScale(nightOn ? .6 : .45);
+    if (nightOn || ph > 1) sc.tweens.add({ targets: this.glow, alpha: nightOn ? { from: .55, to: .75 } : { from: .16, to: .26 }, duration: 1800, yoyo: true, repeat: -1 });
     if (name === 'street') this.drift(); else this.stopDrift();
   },
 
@@ -109,6 +112,10 @@ class MainScene extends Phaser.Scene {
       frequency: RM ? 120 : 16, alpha: { start: .7, end: .15 }, scaleY: { min: .6, max: 1.3 }
     }).setDepth(1);
     Stage.rain.stop();
+    Stage.steam = this.add.particles(398, 352, 'glow', { // 熱茶的蒸氣，入夜後就沒有了
+      lifespan: 2600, speedY: { min: -14, max: -9 }, speedX: { min: -3, max: 3 }, frequency: RM ? 900 : 260, scale: { start: .02, end: .075 }, alpha: { start: .16, end: 0 }, tint: 0xffffff
+    }).setDepth(1);
+    Stage.steam.stop();
     Stage.fl = this.add.rectangle(480, 270, 960, 540, 0xffffff, 0).setDepth(50).setScrollFactor(0);
     Stage.sc = this;
     stageReady();
@@ -118,11 +125,11 @@ class MainScene extends Phaser.Scene {
 // 每一案用到的人物與場景；新增案件要在這裡補一行（漏了也不會壞，只是圖會晚一點出現）
 const NEED = {
   0: 'chen zhou wmom bg_chambers bg_court bg_street bg_care',
-  1: 'zhou chen pros defA defB def carer fam bg_street bg_chambers bg_court bg_night',
-  2: 'zhou chen pros defC def mom docA docB bg_street bg_chambers bg_court bg_night bg_station',
-  3: 'zhou chen pros defD defE def famD fam docF bg_street bg_chambers bg_court bg_night bg_ktv',
-  4: 'zhou chen pros defF def dau j1 j2 j3 j4 j5 j6 bg_street bg_chambers bg_court bg_night bg_room',
-  5: 'zhou chen pros defG def vic dad bg_street bg_chambers bg_court bg_night bg_care bg_stage'
+  1: 'zhou chen pros defA defB def carer fam bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night',
+  2: 'zhou chen pros defC def mom docA docB bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_station',
+  3: 'zhou chen pros defD defE def famD fam docF bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_ktv',
+  4: 'zhou chen pros defF def dau j1 j2 j3 j4 j5 j6 bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_room',
+  5: 'zhou chen pros defG def vic dad bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_care bg_stage'
 };
 Stage.fetch = (k, first) => ART.get(k, first).then(im => { if (im && !Stage.sc.textures.exists(k)) Stage.sc.textures.addImage(k, im); });
 Stage.boot = async () => {

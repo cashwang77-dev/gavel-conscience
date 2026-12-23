@@ -315,14 +315,12 @@ const ACTS2 = [
     await judgPanel('○○地方法院刑事判決', '羅○○（化名）', main, [...r.rs.map(i => RS[i].t),
       ...(r.ap === 'policy' ? ['本院亦盼相關機關健全司法精神醫療與社區照護，使病者得治、眾人得安。'] : r.ap === 'police' ? ['本院亦盼主管機關正視第一線員警執勤之風險，補足人力與裝備。'] : [])], '○○<br>地方法院', '理　由（節錄）');
     Stage.bg('court');
-    Stage.show('L', 'mom', 's'); Stage.show('R', 'def'); Stage.show('C', 'defC', 'n');
+    Stage.show('C', 'defC', 'n');
     await nar('宣判這天，旁聽席坐滿了穿制服的人。');
     Stage.zoom('C');
-    await UI.say('審判長（王法官）', `主文：${main.replace('羅○○', '被告').replace('扣案之刀械沒收。', '')}`, { who: null });
-    Stage.flash(); UI.sfx('thud'); Stage.zoom(null);
-    if (C.lv === 2) { Stage.shake(); await sp('L', 'mom', 'a', '無罪？……那我兒子，是怎麼死的？'); }
-    else await sp('L', 'mom', 's', '……');
-    const w = await pick('她還坐在原位，看著你。你要說什麼？', [
+    await MOOD.verdict(main.replace('羅○○', '被告').replace('扣案之刀械沒收。', '')); Stage.zoom(null);
+    await nar('沒有人出聲。旁聽席慢慢空了，第一排，那位母親還坐在原位。');
+    const w = await pick('隔著整個法庭，你看見她的背影。你要說什麼？', [
       { t: '「不罰，或減刑，都不代表您的兒子不重要。」', fx: { emp: 2 } },
       { t: '「判決理由很長。請您一定要看完。」', fx: { law: 1, emp: 1 } },
       { t: '（向她微微點頭，離開法庭。）', fx: { law: 1 } }]);
