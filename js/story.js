@@ -163,7 +163,7 @@ function sentencing(cfg) {
     <div class="seg big" id="ty">${cfg.noDeath ? '' : '<button data-t="death">死刑</button>'}<button data-t="life">無期徒刑</button><button data-t="term">有期徒刑</button></div>
     <div class="reds">${cfg.red.map(r => `<label class="rd${r.ok ? '' : ' no'}"><input type="checkbox" data-r="${r.id}" ${r.on ? 'checked' : ''} ${r.lock || !r.ok ? 'disabled' : ''}><span><b>${r.label}</b><small>${r.note}</small></span></label>`).join('')}</div>
     <div class="rng"><div class="trk"><i id="seg"></i><em id="pin"></em></div><div class="tks"><span>0</span><span>5年</span><span>10年</span><span>15年</span><span>20年</span></div></div>
-    <p id="rt" class="leanT"></p><input type="range" id="sl" step="1" aria-label="刑期（月）">
+    <p id="rt" class="leanT"></p><p id="why" class="law" aria-live="polite" hidden></p><input type="range" id="sl" step="1" aria-label="刑期（月）">
     <label class="rd" id="prw"><input type="checkbox" id="pr"><span><b>宣告緩刑</b><small>刑法第74條：受2年以下有期徒刑之宣告者，始得緩刑。</small></span></label>
     ${cfg.conf ? `<label class="rd"><input type="checkbox" id="cf" checked><span><b>${cfg.conf}</b><small>犯罪所用之物，得沒收。</small></span></label>` : ''}
     <p class="note">${cfg.note || ''}</p><div class="bar"><span></span><button class="pri" id="go">確定刑度</button></div></div>`, (p, done) => {
@@ -172,15 +172,24 @@ function sentencing(cfg) {
     const calc = () => {
       let r = ty === 'term' ? { type: 'term', lo: cfg.term[0], hi: cfg.term[1] } : { type: ty };
       const on = [...p.querySelectorAll('[data-r]')].filter(x => x.checked).map(x => x.dataset.r);
-      for (const _ of on) {
+      const why = [];
+      for (const id of on) {
+        const from = r.type;
         if (r.type === 'death') r = { type: 'life' };
         else if (r.type === 'life') r = { type: 'term', lo: 180, hi: 240 };
         else r = { type: 'term', lo: r.lo / 2, hi: r.hi / 2 };
+        const n = cfg.red.find(x => x.id === id).label.replace(/　.*/, '');
+        why.push(`因為${n}減輕，${from === 'death' ? '死刑依法減為無期徒刑' : from === 'life' ? '無期徒刑依法減為15～20年有期徒刑' : '刑期上下限再減至二分之一'}`);
       }
-      return { r, on };
+      return { r, on, why };
     };
     const draw = (reset) => {
-      const { r, on } = calc();
+      const { r, on, why } = calc(), w = p.querySelector('#why');
+      w.hidden = ty === 'term' || !why.length;
+      if (!w.hidden) {
+        const own = cfg.red.filter(x => on.includes(x.id)), free = own.filter(x => !x.lock).map(x => x.label.replace(/　.*/, '')), lock = own.filter(x => x.lock).map(x => x.label.replace(/　.*/, ''));
+        w.innerHTML = `你選了${fmt({ type: ty })} → ${why.join(' → ')}。<span class="ez">${free.length ? `不想減輕，可以取消勾選上面的「${free.join('、')}」。` : ''}${lock.length ? `「${lock.join('、')}」是你前面已經做的決定，這裡不能改。` : ''}</span>`;
+      }
       p.querySelectorAll('#ty button').forEach(b => b.classList.toggle('on', b.dataset.t === ty));
       const seg = p.querySelector('#seg'), pin = p.querySelector('#pin');
       if (r.type === 'term') {
