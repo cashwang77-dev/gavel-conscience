@@ -96,9 +96,12 @@ window.MOOD = { on: false };
     };
   };
 
+  MOOD.layer = layer; // 過場動畫（js/cut.js）共用
+
   // ── 宣判那一刻：音樂停、起立、逐字宣讀、蓋院印、安靜 ──
   const back = (x, s, low) => `<g class="bk${low ? ' low' : ''}" style="--d:${(x * 7 % 5) * .09}s"><g transform="translate(${x} ${low ? 118 : 60}) scale(${s})"><path d="M-64 420 L-62 150 Q-62 78 -22 62 Q-16 58 -16 34 L16 34 Q16 58 22 62 Q62 78 62 150 L64 420Z"/><ellipse cx="0" cy="14" rx="29" ry="36"/></g></g>`;
   MOOD.verdict = async (main, { seal = '○○<br>地方法院', sit = [] } = {}) => {
+    await PLAY.safe(() => CUT.play(G.case, 'v'));
     UI.duck(0, .5); UI.note('審判長（王法官）', '主文：' + main);
     const L = layer('vdt', `<svg class="vd-au" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${[70, 215, 350, 500, 640, 785, 930].map((x, i) => back(x, [1.05, .96, 1.1, 1, 1.08, .95, 1.06][i], sit.includes(i))).join('')}</svg>
       <div class="vd-in"><p class="vh" role="status"></p><p class="vd-h" aria-hidden="true">主　文</p><p class="vd-t" aria-hidden="true"></p><div class="vd-s" aria-hidden="true">${seal}</div></div>`);

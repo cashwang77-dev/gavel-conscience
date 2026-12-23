@@ -104,11 +104,11 @@ const ART = { list: [] };
     ['bg_night', uri(night)], ['fg_night', uri(nightFG)], ['bg_street', uri(street)], ['bg_title', uri(title)]);
 
   // 第二案角色／背景的備援：借用既有 SVG
-  for (const [a, b] of [['defC', 'defB'], ['mom', 'carer'], ['docA', 'zhou'], ['docB', 'chen'], ['defD', 'defB'], ['defE', 'defB'], ['famD', 'fam'], ['docF', 'chen'], ['defF', 'defA'], ['dau', 'fam'], ['j1', 'carer'], ['j2', 'defB'], ['j3', 'zhou'], ['j4', 'chen'], ['j5', 'defB'], ['j6', 'chen'], ['wmom', 'carer'], ['defG', 'defB'], ['vic', 'fam'], ['dad', 'defA']]) for (const ex of 'nsa') ART.list.push([a + '_' + ex, ART.list.find(x => x[0] === b + '_' + ex)[1]]);
+  for (const [a, b] of [['defC', 'defB'], ['mom', 'carer'], ['docA', 'zhou'], ['docB', 'chen'], ['defD', 'defB'], ['defE', 'defB'], ['famD', 'fam'], ['docF', 'chen'], ['defF', 'defA'], ['dau', 'fam'], ['j1', 'carer'], ['j2', 'defB'], ['j3', 'zhou'], ['j4', 'chen'], ['j5', 'defB'], ['j6', 'chen'], ['wmom', 'carer'], ['defG', 'defB'], ['vic', 'fam'], ['dad', 'defA'], ['cop', 'zhou']]) for (const ex of 'nsa') ART.list.push([a + '_' + ex, ART.list.find(x => x[0] === b + '_' + ex)[1]]);
   ART.list.push(['bg_station', uri(street)], ['bg_ktv', uri(street)], ['bg_room', uri(chambers)], ['bg_care', uri(night)], ['bg_chambers2', uri(chambers)], ['bg_chambers3', uri(chambers)], ['bg_stage', uri(night)]);
 
   // 2026-12 改版：角色與背景改用 Gemini 繪製的插畫（img/*.webp），SVG 只當載入失敗時的備援
-  const PIC = /^((zhou|chen|pros|def|defA|carer|fam|defB|defC|mom|docA|docB|defD|defE|famD|docF|defF|dau|wmom|defG|vic|dad|j[1-6])_[nsa]|bg_(court|chambers[23]?|night|street|title|station|ktv|room|care|stage))$/;
+  const PIC = /^((zhou|chen|pros|def|defA|carer|fam|defB|defC|mom|docA|docB|defD|defE|famD|docF|defF|dau|wmom|defG|vic|dad|cop|j[1-6])_[nsa]|bg_(court|chambers[23]?|night|street|title|station|ktv|room|care|stage))$/;
   ART.list = ART.list.filter(([k]) => !k.startsWith('fg_'));
   const img = (src, ok, bad) => { const i = new Image(), t = setTimeout(() => { i.onload = i.onerror = null; bad(); }, 10000); i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); bad(); }; i.src = src; }; // 單張圖逾 10 秒改用備用圖，避免整個遊戲卡在載入
   // 依需要載入：ART.get(圖名) 只抓一次；first=true 會插到隊伍前面。一次最多抓 10 張，避免排隊中的圖被誤判逾時

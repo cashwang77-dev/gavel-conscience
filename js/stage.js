@@ -55,7 +55,9 @@ const Stage = {
     const x = this.X[slot], img = sc.add.image(x, 540, key).setOrigin(.5, 1).setDepth(5).setAlpha(0);
     // 位置、大小、亮度都記在這裡，由 tick() 每格套用：呼吸、說話、視差才不會互相打架
     const c = this.slots[slot] = { id, ex, img, x: x + (x < 480 ? -60 : x > 480 ? 60 : 0), a: 0, s: 1, hop: 0, lit: 1, ph: Math.random() * 6 };
-    sc.tweens.add({ targets: c, x, a: 1, duration: this.d(480), ease: 'Cubic.easeOut' });
+    sc.tweens.add({ targets: c, x, a: 1, duration: this.d(620), ease: 'Cubic.easeOut' });
+    if (!RM) sc.tweens.add({ targets: c, hop: 5, duration: 105, yoyo: true, repeat: 2, onComplete: () => (c.hop = 0) }); // 走進來的腳步
+    this.face(c);
     this.put(c, key); this.look(slot);
   },
   put(cur, key) {
@@ -66,8 +68,35 @@ const Stage = {
   },
   hide(slot) {
     const cur = this.slots[slot]; if (!cur) return;
-    delete this.slots[slot];
-    this.sc.tweens.add({ targets: cur.img, alpha: 0, duration: this.d(300), onComplete: () => cur.img.destroy() });
+    delete this.slots[slot]; cur.eye?.destroy(); cur.mou?.destroy();
+    this.sc.tweens.add({ targets: cur.img, alpha: 0, x: cur.img.x + (RM ? 0 : slot === 'L' ? -34 : slot === 'R' ? 34 : 0), duration: this.d(340), ease: 'Sine.easeIn', onComplete: () => cur.img.destroy() });
+  },
+  // ── 臉：眨眼、說話時嘴巴動（貼片與位置由 tools/face.py 產生；還沒載到就只是不動）──
+  face(c) {
+    if (RM || c.eye || !this.faces) return;
+    const mk = () => this.sc.add.image(0, 0, 'face').setVisible(false);
+    c.eye = mk(); c.mou = mk(); c.nb = 0;
+  },
+  wear(o, img, key, k) { // 把貼片對到人物臉上
+    const f = k && FACE[key]?.[k]; if (!f || img.alpha < .98 || !img.visible) return o.setVisible(false);
+    o.setTexture('face', key + k).setPosition(img.x + f[4] * img.scaleX, img.y - f[5] * img.scaleY).setScale(img.scaleX / 2, img.scaleY / 2).setDepth(img.depth + .1).setTint(img.tintTopLeft).setVisible(true);
+  },
+  alive(q, t, talk) {
+    if (!q.eye) return this.face(q);
+    const key = q.img.texture.key;
+    if (!q.nb) q.nb = t + 600 + Math.random() * 2600;
+    if (t > q.nb + 130) q.nb = t + (Math.random() < .18 ? 160 : 2000 + Math.random() * 3600); // 偶爾連眨兩下
+    this.wear(q.eye, q.img, key, t > q.nb || q.shut > t ? 'e' : '');
+    if (talk && t > (q.nm || 0)) { const r = Math.random(); q.mo = q.mo ? (r < .45 ? '' : q.mo === 'm' ? 'M' : 'm') : r < .6 ? 'm' : 'M'; q.nm = t + 70 + Math.random() * 70; }
+    this.wear(q.mou, q.img, key, talk ? q.mo : '');
+  },
+  // 依台詞做一個小動作：答應時點頭，說不出口時低頭
+  gest(slot, t) {
+    const c = this.slots[slot]; if (!c || RM) return;
+    const to = (v, d, o) => c.gt = this.sc.tweens.add({ targets: c, dip: v, duration: d, ease: 'Sine.easeInOut', yoyo: true, ...o });
+    c.gt?.remove(); c.gt = null; c.dip = 0; // 只停點頭，不能停掉走進來的動畫
+    if (/^「?(……|⋯⋯)/.test(t) && c.ex !== 'a') { to(9, 620, { hold: 900 }); c.shut = this.sc.time.now + 520; }
+    else if (/^「?(是[。，的]|好[。，]|對[。，]|嗯|有[。，]|謝謝|了解|知道了)/.test(t)) to(6, 150, { repeat: 1, delay: 240 });
   },
   clear() { for (const s in this.slots) this.hide(s); this.at = null; },
   focus(slot) {
@@ -107,7 +136,8 @@ const Stage = {
       const q = this.slots[n], me = !this.who || n === this.who, br = sw * Math.sin(s * 1.7 + q.ph);
       q.lit += ((me ? 1 : .46) - q.lit) * (RM ? 1 : .12);
       const g = Math.round(q.lit * 255), up = this.talk && n === this.who && sw ? Math.abs(Math.sin(s * 8)) * 2.4 : 0;
-      q.img.setPosition(q.x - px * 14, 541 - q.hop - up - py * 5).setScale(q.s * (1 - br * .0015), q.s * (1.004 + br * .0045)).setAlpha(q.a).setDepth(me ? 6 : 5).setTint(g << 16 | g << 8 | g);
+      q.img.setPosition(q.x - px * 14, 541 - q.hop - up + (q.dip || 0) - py * 5).setScale(q.s * (1 - br * .0015), q.s * (1.004 + br * .0045)).setAlpha(q.a).setDepth(me ? 6 : 5).setTint(g << 16 | g << 8 | g);
+      if (sw) this.alive(q, t, this.talk && n === this.who);
     }
     this.dk += (this.dim - this.dk) * .05; this.vg.setAlpha(this.dk);
     if (this.beam.visible) this.beam.setAlpha(.1 + sw * Math.sin(s / 3) * .035);
@@ -168,7 +198,7 @@ const NEED = {
   0: 'chen zhou wmom bg_chambers bg_court bg_street bg_care',
   1: 'zhou chen pros defA defB def carer fam bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night',
   2: 'zhou chen pros defC def mom docA docB bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_station',
-  3: 'zhou chen pros defD defE def famD fam docF bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_ktv',
+  3: 'zhou chen pros defD defE def famD fam docF cop bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_ktv',
   4: 'zhou chen pros defF def dau j1 j2 j3 j4 j5 j6 bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_room',
   5: 'zhou chen pros defG def vic dad bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_care bg_stage'
 };
@@ -184,7 +214,16 @@ Stage.boot = async () => {
   });
   new ResizeObserver(() => { if (game.scale?.canvas) { game.scale.getParentBounds(); game.scale.refresh(); } }).observe($('#stage')); // 版面改變（橫放、轉向）時畫面跟著調整
   await Stage.ready;
-  Promise.all(ART.list.map(([k]) => Stage.fetch(k))).then(() => { Stage.done = true; UI.bgm(); });
+  Promise.all(ART.list.map(([k]) => Stage.fetch(k))).then(() => { Stage.done = true; UI.bgm(); Stage.loadFace(); });
+};
+Stage.loadFace = () => { // 眨眼與嘴型的合輯：人物都到齊了才抓
+  if (RM) return;
+  const im = new Image(); im.onload = () => {
+    const T = Stage.sc.textures, x = T.addImage('face', im);
+    for (const k in FACE) for (const p in FACE[k]) x.add(k + p, 0, ...FACE[k][p].slice(0, 4));
+    Stage.faces = true;
+  };
+  im.src = 'img/face.webp';
 };
 Stage.keys = (c, all) => { const a = NEED[c].split(' '), p = a.filter(k => !k.startsWith('bg_')); return [...a.filter(k => k.startsWith('bg_')), ...p.map(k => k + '_n'), ...(all ? p.flatMap(k => [k + '_s', k + '_a']) : [])]; };
 Stage.ahead = c => { for (const k of Stage.keys(c, true).reverse()) ART.get(k, true); }; // 選了案子就先抓那一案

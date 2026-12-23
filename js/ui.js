@@ -44,7 +44,7 @@ const UI = {};
     dlg.classList.toggle('inner', !!o.inner);
     nm.textContent = name || ''; log(name, text);
     opts.innerHTML = ''; tx.textContent = ''; LAW.hide(); dlg.classList.remove('next');
-    if ('who' in o) Stage.focus(o.who);
+    if ('who' in o) Stage.focus(o.who); if (o.who) Stage.gest(o.who, text);
     Stage.mood(o.inner ? .85 : .3); Stage.talk = !!Stage.who && !o.inner;
     let i = 0, done = false, au = 0; dlg.setAttribute('aria-busy', 'true'); // 逐字顯示時先不報讀，整句好了再念
     const fin = () => { done = true; clearInterval(t); Stage.talk = false; if (UI.auto) au = setTimeout(() => adv?.(), 1100 + text.length * 85); dlg.removeAttribute('aria-busy'); tx.innerHTML = LAW.html(text); LAW.dlg(tx); dlg.classList.add('next'); };
@@ -63,7 +63,7 @@ const UI = {};
     opts.innerHTML = ''; Stage.talk = false; if (o.inner) Stage.mood(.85);
     for (const it of list) {
       const b = document.createElement('button');
-      b.textContent = it.t; b.disabled = !!it.dis; b.style.setProperty('--i', opts.children.length);
+      b.textContent = it.t; if (it.cls) b.className = it.cls; b.disabled = !!it.dis; b.style.setProperty('--i', opts.children.length);
       b.onclick = e => { e.stopPropagation(); opts.innerHTML = ''; UI.sfx('tick'); log('你選擇', it.t); res(it); };
       opts.append(b);
     }
@@ -116,7 +116,7 @@ const UI = {};
     try {
       ac = ac || new AudioContext();
       const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-      const p = { tick: [520, .03, .04], mark: [880, .06, .08], thud: [70, .25, .5], stamp: [110, .4, .35], beat: [58, .35, .16], shot: [150, .3, .22] }[k];
+      const p = { tick: [520, .03, .04], mark: [880, .06, .08], thud: [70, .25, .5], stamp: [110, .4, .35], beat: [58, .35, .16], shot: [150, .3, .22], gavel: [190, .5, .2] }[k];
       o.frequency.setValueAtTime(p[0], t);
       if (k !== 'tick' && k !== 'mark') o.frequency.exponentialRampToValueAtTime(40, t + p[2]);
       g.gain.setValueAtTime(p[1], t); g.gain.exponentialRampToValueAtTime(.001, t + p[2]);
@@ -125,8 +125,8 @@ const UI = {};
   };
 
   // 背景音樂：Gemini 生成的兩首純演奏曲，依場景交叉淡入淡出；第一次點擊後才能播放（瀏覽器規定）
-  const TR = { court: 'audio/bgm_court.mp3', night: 'audio/bgm_night.mp3' };
-  const SCENE = { title: 'court', court: 'court', street: 'court', chambers: 'night', night: 'night', station: 'night', ktv: 'night', room: 'night', care: 'night', stage: 'night' };
+  const TR = { title: 'audio/theme.mp3', court: 'audio/bgm_court.mp3', night: 'audio/bgm_night.mp3' };
+  const SCENE = { title: 'title', court: 'court', street: 'court', chambers: 'night', night: 'night', station: 'night', ktv: 'night', room: 'night', care: 'night', stage: 'night' };
   const tr = {}; let want = null, muted = false;
   try { muted = localStorage.getItem('hcxz_mute') === '1'; } catch (e) { }
   const node = k => {
@@ -142,13 +142,13 @@ const UI = {};
   const apply = () => {
     if (!ac) return;
     MOOD.air();
-    if (!Stage.done || document.hidden) return; // 圖片優先，載完才抓音樂
-    if (want && !muted) node(want);
+    if (document.hidden) return;
+    if (want && !muted && (Stage.done || want === 'title')) node(want); // 圖片優先，載完才抓配樂；主題曲例外
     for (const k in tr) {
       const on = k === want && !muted, t = tr[k], now = ac.currentTime;
-      t.g.gain.cancelScheduledValues(now); t.g.gain.setTargetAtTime(on ? .32 * UI.duck.v : 0, now, dtc);
+      t.g.gain.cancelScheduledValues(now); t.g.gain.setTargetAtTime(on ? (k === 'title' ? .5 : .32) * UI.duck.v : 0, now, dtc);
       if (on) t.a.play().catch(() => { });
-      else setTimeout(() => { if (!(k === want && !muted)) t.a.pause(); }, 3000);
+      else setTimeout(() => { if (!(k === want && !muted)) { t.a.pause(); if (k === 'title' && tr[k] === t) { t.a.removeAttribute('src'); t.a.load(); delete tr[k]; } } }, 3000); // 主題曲沒播完就離開：不再占用下載
     }
   };
   UI.bgm = scene => { want = SCENE[scene] || want; apply(); };

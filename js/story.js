@@ -205,25 +205,30 @@ function scalePanel(ids, store, q, X = SCALE59) {
 // ── 面板：量刑 ──
 // 讓數字變成日子：今天出生的孩子，那時候幾歲
 const KID = m => '今天出生的孩子，到那天' + (m < 1 ? '，還在睡覺。' : m < 12 ? '，剛學會坐。' : m < 24 ? '，剛會走路。' : m < 42 ? '，會問「為什麼」了。' : m < 72 ? '，正在上幼兒園。' : m < 84 ? '，背著書包上小學。' : m < 144 ? `，讀小學${'一二三四五六'[Math.min(5, Math.floor((m - 72) / 12))]}年級。` : m < 180 ? '，已經是國中生。' : m < 216 ? '，已經在讀高中。' : m < 240 ? '，可以投公投、考駕照了。' : '，二十歲，可以投票了。');
+// red：ok＝有這個減輕事由；lock＝前面已經決定（on 是結論）；其餘由玩家按「減／不減」，不預設
 function sentencing(cfg) {
-  return UI.panel(`<div class="wrap snt"><p class="kick">量刑</p><h2>你要寫下的數字</h2>
+  const free0 = cfg.red.filter(r => r.ok && !r.lock), dec = Object.fromEntries(cfg.red.filter(r => r.lock).map(r => [r.id, r.on]));
+  return UI.panel(`<div class="wrap snt"><p class="kick">量刑</p><h2 id="sh">你要寫下的數字</h2>
+    ${free0.length ? '<p class="lead" id="dn">法律寫的是「得」減輕：可以減，也可以不減。沒有標準答案，由你決定。</p>' : ''}
+    <div class="reds">${cfg.red.map(r => `<div class="rd2${r.ok ? '' : ' no'}"><b>${r.label}</b><small>${r.note}</small>${r.ok && !r.lock ? `
+      <div class="yn"><button data-r="${r.id}" data-y="1" aria-pressed="false"><b>減</b><small>${r.yes}</small></button><button data-r="${r.id}" data-y="0" aria-pressed="false"><b>不減</b><small>${r.nah}</small></button></div>` : ''}</div>`).join('')}</div>
+    <div id="nb"${free0.length ? ' hidden' : ''}>
     <p id="rt" class="num" aria-live="polite"></p><p id="kid" class="kid"></p>
     <input type="range" id="sl" step="1" aria-label="刑期（月）">
     <div class="rng"><div class="trk"><i id="seg"></i><em id="pin"></em></div><div class="tks"><span>0</span><span>5年</span><span>10年</span><span>15年</span><span>20年</span></div><p class="note" id="rg"></p></div>
-    <div class="reds">${cfg.red.map(r => `<label class="rd${r.ok ? '' : ' no'}"><input type="checkbox" data-r="${r.id}" ${r.on ? 'checked' : ''} ${r.lock || !r.ok ? 'disabled' : ''}><span><b>${r.label}</b><small>${r.note}</small></span></label>`).join('')}</div>
     <p id="why" class="law" aria-live="polite" hidden></p>
     <label class="rd" id="prw"><input type="checkbox" id="pr"><span><b>宣告緩刑：先不關，期間沒再犯就不用關</b><small>判2年以下才可以（刑法第74條）。</small></span></label>
     <div class="seg big" id="ty" hidden><button data-t="term">有期徒刑</button><button data-t="life">無期徒刑</button>${cfg.noDeath ? '' : '<button data-t="death">死刑</button>'}</div>
     <button class="lk" id="hv">我想判更重：無期徒刑${cfg.noDeath ? '' : '、死刑'}</button>
     ${cfg.conf ? '<input type="checkbox" id="cf" checked hidden>' : ''}
     ${lawBox(cfg.base + '<br>' + cfg.crime + (cfg.conf ? '<br>' + cfg.conf + '：犯罪所用之物，得沒收。' : '') + (cfg.note ? '<br>' + cfg.note : ''))}
-    <div class="bar"><span></span><button class="pri" id="go">就寫這個數字</button></div></div>`, (p, done) => {
+    <div class="bar"><span></span><button class="pri" id="go">就寫這個數字</button></div></div></div>`, (p, done) => {
     p.querySelector('#hv').onclick = e => { e.target.hidden = true; p.querySelector('#ty').hidden = false; };
     let ty = 'term';
     const sl = p.querySelector('#sl');
     const calc = () => {
       let r = ty === 'term' ? { type: 'term', lo: cfg.term[0], hi: cfg.term[1] } : { type: ty };
-      const on = [...p.querySelectorAll('[data-r]')].filter(x => x.checked).map(x => x.dataset.r);
+      const on = cfg.red.filter(x => dec[x.id]).map(x => x.id);
       const why = [];
       for (const id of on) {
         const from = r.type;
@@ -240,7 +245,7 @@ function sentencing(cfg) {
       w.hidden = ty === 'term' || !why.length;
       if (!w.hidden) {
         const own = cfg.red.filter(x => on.includes(x.id)), free = own.filter(x => !x.lock).map(x => x.label.replace(/　.*/, '')), lock = own.filter(x => x.lock).map(x => x.label.replace(/　.*/, ''));
-        w.innerHTML = `你選了${fmt({ type: ty })} → ${why.join(' → ')}。<span class="ez">${free.length ? `不想減輕，可以取消勾選上面的「${free.join('、')}」。` : ''}${lock.length ? `「${lock.join('、')}」是你前面已經做的決定，這裡不能改。` : ''}</span>`;
+        w.innerHTML = `你選了${fmt({ type: ty })} → ${why.join(' → ')}。<span class="ez">${free.length ? `改變主意，可以回上面改按「不減」。` : ''}${lock.length ? `「${lock.join('、')}」是你前面已經做的決定，這裡不能改。` : ''}</span>`;
       }
       p.querySelectorAll('#ty button').forEach(b => b.classList.toggle('on', b.dataset.t === ty));
       const seg = p.querySelector('#seg'), pin = p.querySelector('#pin');
@@ -264,7 +269,13 @@ function sentencing(cfg) {
       return { r, on };
     };
     p.querySelectorAll('#ty button').forEach(b => b.onclick = () => { ty = b.dataset.t; draw(true); });
-    p.querySelectorAll('[data-r]').forEach(x => x.onchange = () => draw(true));
+    p.querySelectorAll('[data-r]').forEach(x => x.onclick = () => {
+      dec[x.dataset.r] = x.dataset.y === '1'; UI.sfx('tick');
+      p.querySelectorAll(`[data-r="${x.dataset.r}"]`).forEach(b => { b.classList.toggle('on', b === x); b.setAttribute('aria-pressed', b === x); });
+      const nb = p.querySelector('#nb'), was = nb.hidden;
+      nb.hidden = free0.some(r => !(r.id in dec)); draw(true);
+      if (was && !nb.hidden) nb.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+    });
     sl.oninput = () => draw();
     p.querySelector('#go').onclick = () => {
       const { r, on } = draw();
@@ -364,7 +375,7 @@ const ACTS = [
   { n: '第四幕　審理庭', async f() {
     Stage.bg('court');
     Stage.show('L', 'pros'); Stage.show('R', 'def');
-    await nar('開庭了，旁聽席坐滿記者。法警推著一張輪椅進來。');
+    await TRIAL.open({ name: '江阿嬤，涉嫌殺人一案', rise: ['旁聽席坐滿記者，椅子一張一張往後推。只有一個人沒有站起來。', { i: '她坐著輪椅。' }] });
     Stage.show('C', 'defA', 's');
     await inn('她的手背布滿老人斑——和母親的一樣。');
     const v = await pick('你——', [{ t: '移開視線，看向卷宗。', fx: { law: 1 } }, { t: '看著她。', fx: { emp: 1 } }]);
@@ -372,45 +383,57 @@ const ACTS = [
     await sp('L', 'pros', 'a', '她前一天就買了膠帶，等看護離開，把門反鎖。她想得很清楚。請法院依法判刑。');
     await sp('R', 'def', 's', '她照顧兒子五十年，連房子都賣了。那幾天，她自己也病得很重。法律給了法官一條路，可以再減一次。請您用它。');
     G.asked = [];
-    const Q = [
-      { id: 'q1', t: '問被告：「為什麼是那一天？」', c: 'fear', fx: { emp: 1 }, a: [['C', 'defA', 's', '那幾天……我一直咳、一直喘。'], ['C', 'defA', 's', '我想，我如果先走了，誰來顧他。']] },
-      { id: 'q2', t: '問被告：「你有想過其他辦法嗎？」', c: 'noway', a: [['C', 'defA', 's', '……'], ['C', 'defA', 's', '能想的，都想過了。']], i: '她沒有說是哪些辦法。卷裡，也沒有。' },
-      { id: 'q3', t: '問證人（看護）：「被告平常怎麼照顧他？」', c: 'nursing', w: 'carer', a: [['C', 'carer', 's', '阿嬤每天幫他擦身體、翻身。比我還仔細。']], imp: 1 },
-      { id: 'q4', t: '問證人（看護）：「案發那天早上，你看到什麼？」', c: 'lock', w: 'carer', a: [['C', 'carer', 'n', '我去洗臉。回來的時候，門已經鎖了。'], ['C', 'carer', 's', '我從陽台看進去……阿嬤在裡面哭。']] },
-      { id: 'q5', t: '問家屬：「你們希望法院怎麼判？」', c: 'forgive', w: 'fam', fx: { emp: 1 }, a: [['C', 'fam', 's', '他生過好幾次大病，都是她救回來的。她從來不要我們分擔。'], ['C', 'fam', 's', '我們都原諒她。請法院輕判。']] },
-      { id: 'q6', t: '問檢察官：「主張預謀，依據是什麼？」', c: 'tape', a: [['L', 'pros', 'a', '膠帶是前一天買的，門是她自己鎖的。這不是一時失控。']] },
-      { id: 'q7', t: '問辯護人：「被告目前的身體狀況？」', c: 'health', a: [['R', 'def', 'n', '心臟裝了好幾根支架，跌斷過骨頭，現在走路要人扶。']] }
-    ];
-    const [q1, q2, q3, q4, q5, q6, q7] = Q;
-    await PLAY.three([[q1, q2], [q3, q4], [q5, q6, q7]], async q => {
-      G.asked.push(q.id); save();
-      if (q.w) Stage.show('C', q.w, 'n');
-      for (const [s, id, ex, t] of q.a) await sp(s, id, ex, t);
-      UI.st(q.fx);
-      if (!G.marks.includes(q.c)) { G.marks.push(q.c); UI.sfx('mark'); UI.toast('獲得證據卡：' + CARDS[q.c].t); }
-      if (q.i) await inn(q.i);
-      if (q.imp) {
-        await nar('看護說到一半，眼眶紅了。');
-        const m = await pick('你怎麼看這段證詞？', [
-          { t: '眼淚說明她說的是真話。', k: 'tear', fx: { emp: 1 } },
-          { t: '眼淚不代表什麼，要看有沒有別的證據。', k: 'corro', fx: { law: 1 } },
-          { t: '先記下來，不急著判斷。', k: 'hold' }], true);
-        G.imp = m.k;
-      }
-      if (q.w) Stage.show('C', 'defA', 's');
-    });
+    await TRIAL.order(['旁聽席有人小聲說：「好可憐。」另一個人回他：「殺人就是殺人。」兩邊吵了起來。'], [
+      { t: '敲槌：「安靜。再有一次，就請離開。」', bang: 1, fx: { law: 1 }, a: ['沒有人再出聲。被告被槌聲嚇了一跳，縮了一下肩膀。'] },
+      { t: '「大家心裡都不好受。請讓該說話的人說話。」', fx: { emp: 1 }, a: ['吵架的兩個人，都坐了下來。'] },
+      { t: '不說話，看著他們，直到安靜。', fx: { rea: 1 }, a: ['過了很久，法庭裡只剩下冷氣的聲音。'] }]);
+    await TRIAL.judge('傳證人。');
     Stage.show('C', 'carer', 'n');
-    await sp('L', 'pros', 'a', '證人，依你看，被告是不是早就打算這麼做了？');
-    Stage.shake();
-    await sp('R', 'def', 'a', '異議！他在叫證人用猜的。');
-    const o = await pick('所有人都看向你。', [{ t: '「異議成立。檢察官，請換個問法。」', ok: true }, { t: '「異議駁回。證人，請回答。」', ok: false }]);
-    G.obj = o.ok;
-    if (o.ok) { UI.st({ law: 1 }); await sp('L', 'pros', 'n', '……問題撤回。'); }
-    else { await sp('C', 'carer', 's', '……我不知道。我真的不知道。'); }
+    await TRIAL.objection({
+      q: [['R', 'def', 'n', '證人，你在這個家做了好幾年。阿嬤很愛她的兒子，對不對？']],
+      by: ['L', 'pros', '他把答案都先講好了，證人只要點頭。'], yt: '請讓證人自己說。', nt: '證人，請回答。',
+      y: [['R', 'def', 'n', '那我換個問法。你平常看到的，是什麼樣子？'], ['C', 'carer', 's', '阿嬤每天起床，第一件事，就是先去看他。']],
+      n: [['C', 'carer', 'n', '……對。'], { i: '就一個字。而且這個答案，是辯護人給她的。' }] });
+    G.obj = await TRIAL.objection({
+      q: [['L', 'pros', 'a', '證人，依你看，被告是不是早就打算這麼做了？']],
+      by: ['R', 'def', '他在叫證人用猜的。'], nt: '證人，請回答。',
+      y: [['L', 'pros', 'n', '……那我問她看到的。門，是誰鎖的？'], ['C', 'carer', 's', '是阿嬤。']],
+      n: [['C', 'carer', 's', '……我不知道。我真的不知道。']] });
+    const imp = async () => {
+      await nar('看護說到一半，眼眶紅了。');
+      const m = await pick('你怎麼看這段證詞？', [
+        { t: '眼淚說明她說的是真話。', k: 'tear', fx: { emp: 1 } },
+        { t: '眼淚不代表什麼，要看有沒有別的證據。', k: 'corro', fx: { law: 1 } },
+        { t: '先記下來，不急著判斷。', k: 'hold' }], true);
+      G.imp = m.k;
+    };
+    await TRIAL.ask([
+      { nm: '被告', a: ['C', 'defA', 's'], q: [
+        { id: 'q1', t: '「為什麼是那一天？」', c: 'fear', fx: { emp: 1 }, a: [['C', 'defA', 's', '那幾天……我一直咳、一直喘。'], ['C', 'defA', 's', '我想，我如果先走了，誰來顧他。']],
+          fu: [{ t: '「膠帶是前一天買的。那時候，你就想好了嗎？」', need: 'tape', fx: { law: 1 }, a: [['C', 'defA', 's', '……有想。'], ['C', 'defA', 's', '買回來，放著，看了一個晚上。']], i: '她沒有躲開這個問題。對她不利的話，她也說了。' },
+            { t: '「那幾天，你有找人幫忙嗎？」', a: [['C', 'defA', 's', '……大家都有自己的家要顧。']] }] },
+        { id: 'q2', t: '「你有想過其他辦法嗎？」', c: 'noway', a: [['C', 'defA', 's', '能想的，都想過了。']], i: '她沒有說是哪些辦法。卷裡，也沒有。',
+          fu: [{ t: '（不說話，等她。）', fx: { emp: 1 }, mute: '十秒。二十秒。書記官的手停在鍵盤上。', a: [['C', 'defA', 's', '……法官，你有媽媽嗎？']], i: '在法庭上，應該是我問她。我沒有回答。' }] }] },
+      { nm: '證人　看護', a: ['C', 'carer', 'n'], q: [
+        { id: 'q3', t: '「被告平常怎麼照顧他？」', c: 'nursing', a: [['C', 'carer', 's', '阿嬤每天幫他擦身體、翻身。比我還仔細。']], fn: imp,
+          fu: [{ t: '「家裡有你幫忙。為什麼她還是撐不住？」', need: 'carer', a: [['C', 'carer', 's', '我可以幫忙做事。可是晚上他一出聲，先醒來的，都是阿嬤。']] }] },
+        { id: 'q4', t: '「案發那天早上，你看到什麼？」', c: 'lock', a: [['C', 'carer', 'n', '我去洗臉。回來的時候，門已經鎖了。'], ['C', 'carer', 's', '我從陽台看進去……阿嬤在裡面哭。']],
+          fu: [{ t: '「那天早上，她和平常有什麼不一樣？」', a: [['C', 'carer', 's', '……沒有。她和平常一樣，跟我說早安。']], i: '這句話，兩邊都可以拿去用。' }] }] },
+      { nm: '家屬', a: ['C', 'fam', 's'], q: [
+        { id: 'q5', t: '「你們希望法院怎麼判？」', c: 'forgive', fx: { emp: 1 }, a: [['C', 'fam', 's', '他生過好幾次大病，都是她救回來的。她從來不要我們分擔。'], ['C', 'fam', 's', '我們都原諒她。請法院輕判。']] }] },
+      { nm: '檢察官', a: ['L', 'pros'], q: [
+        { id: 'q6', t: '「主張預謀，依據是什麼？」', c: 'tape', a: [['L', 'pros', 'a', '膠帶是前一天買的，門是她自己鎖的。這不是一時失控。']],
+          fu: [{ t: '「但她請家人報警，也認罪了。這一點呢？」', need: 'self', a: [['L', 'pros', 'n', '所以法律已經可以減一次。她要的，是再減一次。那是例外。']] },
+            { t: '「檢察官，你認為她該關多久？」', a: [['L', 'pros', 's', '……法律給的，最少是十年。我站在這裡，只能說到這裡。']] }] }] },
+      { nm: '辯護人', a: ['R', 'def'], q: [
+        { id: 'q7', t: '「被告目前的身體狀況？」', c: 'health', a: [['R', 'def', 'n', '心臟裝了好幾根支架，跌斷過骨頭，現在走路要人扶。']],
+          fu: [{ t: '「身體不好，就可以判得比別人輕嗎？」', fx: { law: 1 }, a: [['R', 'def', 's', '不是比別人輕。是同樣的一年，對她來說，比別人長。']] }] }] }
+    ], { st: G, n: 6, back: ['defA', 's'] });
     Stage.show('C', 'defA', 's');
     await UI.say('審判長（王法官）', '被告，最後還有什麼話要說？', { who: null });
     await sp('C', 'defA', 's', '……我認罪。');
     await inn('八十多年的人生，最後在法庭上，只剩這三個字。');
+    await TRIAL.close(['所有人又站了起來。輪椅轉過去的時候，她回頭，對你點了點頭。']);
   } },
   { n: '第五幕　第二夜', async f() {
     Stage.bg('night');
@@ -467,7 +490,7 @@ const ACTS = [
       crime: '罪名：刑法第271條第1項　殺人罪', base: '法定刑：死刑、無期徒刑或10年以上有期徒刑（有期徒刑上限15年）。減輕時，有期徒刑上下限各減至二分之一；死刑減為無期，無期減為15～20年。<span class="ez">白話：不減，最少關10年。減一次，最低5年。減兩次，最低2年6月。</span>',
       term: [120, 180],
       red: [
-        { id: '62', label: '自首，減一次　（刑法第62條）', ok: self, on: self, note: self ? '她請家人報警，坐著等警察來。減不減，由你決定。' : '你沒有讀她的筆錄，不知道她自首。' },
+        { id: '62', label: '自首，減一次　（刑法第62條）', ok: true, note: self ? '她請家人報警，坐著等警察來。' : '你沒有讀她的筆錄。開庭時你才知道，她請家人報了警。', yes: '她沒有逃，也沒有要別人替她瞞。', nah: '有人會問：做完再說出來，就能判輕嗎？' },
         { id: '59', label: '很值得同情，再減一次　（刑法第59條）', ok: true, on: G.ap59, lock: true, note: '三位法官剛才的結論：' + (G.ap59 ? '再減一次。' : '不再減。') }],
       conf: '扣案膠帶沒收'
     });
@@ -678,11 +701,12 @@ UI.where = () => {
 UI.leave = () => { if (snap) try { localStorage.setItem('hcxz1', snap); } catch (e) { } location.reload(); };
 async function run(from) {
   const acts = CASES[G.case].acts;
-  await Stage.full(G.case); UI.logReset(); MOOD.on = true;
+  UI.bgm('chambers'); await Stage.full(G.case); UI.logReset(); MOOD.on = true; CUT.ahead(G.case);
   if (!from) await MOOD.thing(G.case, 0);
   for (let i = from; i < acts.length; i++) {
     if (i === 1 && !ME.set) await ME.ask();
     G.act = i; save(); snap = JSON.stringify(G);
+    await PLAY.safe(() => CUT.play(G.case, i));
     await UI.card(acts[i].n, CASES[G.case].t.replace('｜', '　'), i && !/判決|揭曉/.test(acts[i].n));
     await acts[i].f();
     await PLAY.safe(() => PLAY.after(G.case, acts[i].n));
@@ -708,7 +732,7 @@ function title() {
   $('#dlg').classList.add('hide');
   const cont = G.act > 0, dn = LIFE.G.done;
   UI.panel(`<div class="ttl"><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
-    <p class="lead">如果你是法官，你會怎麼判？</p>
+    <p class="lead">如果你是法官，你會怎麼判？</p><p class="nth" id="nth"></p>
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
     ${!cont && !dn.length ? '<div class="col"><button class="pri" id="st1">開始第一案</button></div>' : ''}
     ${!cont && !dn.length ? QK : ''}
@@ -718,9 +742,10 @@ function title() {
       ${REC.list().length ? `<button class="mo wide${REC.fresh ? ' new' : ''}" id="rc"><b>我的心證紀錄　${REC.list().length}/${Object.keys(CASES).length}</b><span>${REC.list().length > 1 ? '把你判過的案子放在一起，看看前後的標準一不一樣。' : '你的直覺、判決和理由都留在這裡。再判一案，就能開始比較。'}</span></button>` : ''}
       ${PLAY.ready() ? `<button class="mo wide${localStorage.getItem('hcxz_let') === null ? ' new' : ''}" id="lt"><b>十年後的信</b><span>${localStorage.getItem('hcxz_let') === null ? '五個案子都判完了。有一封信，寄到你的辦公室。' : '再讀一次那封信。'}</span></button>` : ''}
       ${cont || dn.length ? QK.replace('mo q1', 'mo wide') : ''}</div></details>
-    <div class="lks"><button class="lk" id="nm1">你是王法官（改名字）</button><button class="lk" id="ab">關於本作</button></div>
+    <div class="lks"><button class="lk" id="sg"></button><button class="lk" id="nm1">你是王法官（改名字）</button><button class="lk" id="ab">關於本作</button></div>
     <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
-    p.classList.add('tp');
+    p.classList.add('tp'); NTH.show(p.querySelector('#nth'));
+    const sg = p.querySelector('#sg'), ps = () => { sg.textContent = `♪ 主題曲〈心證〉：${UI.sound.on() ? '開' : '關'}`; }; ps(); sg.onclick = () => { UI.sound(); ps(); };
     p.querySelectorAll('[data-case]').forEach(b => b.onclick = () => done({ from: 0, c: +b.dataset.case }));
     if (p.querySelector('#st1')) p.querySelector('#st1').onclick = () => done({ from: 0, c: 1 });
     if (cont) p.querySelector('#c').onclick = () => done({ from: G.act });
@@ -743,7 +768,7 @@ function title() {
   });
 }
 // 故事線與快審：玩完回標題，不動到進行中的案件存檔
-const QK = '<button class="mo q1" id="qk"><b>五分鐘版</b><span>先試一個決定：第一案，要不要再減一次刑？</span></button>';
+const QK = '<button class="mo q1" id="qk"><b>五分鐘版</b><span>先試第一案：法律說「可以減刑」，減不減由你決定。</span></button>';
 async function open1(c) {
   if (!await notice(c)) return title();
   G = G0(); G.case = c; UI.hud(); run(0);
@@ -790,10 +815,10 @@ function about() {
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
     <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」，第五案談「法律的上限不夠用時，怎麼判」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。這兩個部分的人物與案件全部是虛構的。</p>
-    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題與留言是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。' : ''}</p>
+    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題與留言是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。標題上的「第幾位法官」，是第一次打開時向同一個服務領的號碼，它只把總數加一，不記錄你是誰。' : ''}</p>
     <p>你是審判長王法官（名字可以在標題改）。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。真實判決也不是標準答案，它是另一個人簽下的名字。</p>
-    <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；遊戲中的宣判，以宣讀主文與蓋院印呈現。</p>
+    <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；開庭和散庭時讓你親手敲的那一下，是遊戲的安排；宣判仍以宣讀主文與蓋院印呈現。</p>
     <p class="note">人名皆為化名；法庭對話、筆錄與留言為改編，判決結果依公開判決與新聞。本作不構成法律意見。</p>
     <p>本作想談的是審判的重量，不是評價任何一個真實的人。請不要搜尋、公開或打擾案件中的當事人與家屬。如果您是相關當事人或家屬，覺得內容不妥，請到<a href="https://github.com/cashwang77-dev/gavel-conscience/issues" target="_blank" rel="noopener">專案留言區</a>告訴我們（留言是公開的，請不要寫下個人資料）。</p>
     <p class="note">長照專線 1966｜家庭照顧者關懷專線 0800-507-272｜安心專線 1925（24小時）｜家暴與保護 113</p>

@@ -593,3 +593,56 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 /* 一次一件事的頁面：放在畫面中央，手機拇指也好按 */
 .wrap.dayw{min-height:82vh;min-height:82dvh;display:flex;flex-direction:column;justify-content:center}
 .dayw>*{width:100%}
+/* 法庭：法槌、卷證、出示證據 */
+#opts button.gvb{justify-content:center;background:linear-gradient(#3a2a1a,#241a10);border-color:var(--gold);color:#f3dfb4;text-align:center;font-weight:700;min-height:56px;letter-spacing:.08em}
+#opts button.gvb:hover:not(:disabled){background:linear-gradient(#4a3622,#2d2014);border-color:#f0cf8a}
+#opts button.ev{border-left:4px solid var(--gold);background:#231f16e6}
+#gavel{position:absolute;left:50%;top:63%;width:min(220px,44%);transform:translate(-50%,-50%);z-index:18;pointer-events:none;filter:drop-shadow(0 12px 22px #000a);animation:gvin .18s}
+#gavel svg{display:block;width:100%;overflow:visible}#gavel rect{fill:#6d4526;stroke:#1c110a;stroke-width:2.5}#gavel .gd{fill:#d9b56a}#gavel .gb{fill:#4a2d18}
+#gavel .gh{transform-origin:212px 88px;animation:gvhit .42s cubic-bezier(.5,0,.9,.5)}#gavel.two .gh{animation-iteration-count:2}
+@keyframes gvhit{0%{transform:rotate(6deg)}22%{transform:rotate(34deg)}55%{transform:rotate(-9deg)}66%{transform:rotate(-3deg)}78%,100%{transform:rotate(-9deg)}}
+@keyframes gvin{from{opacity:0}}
+.exh{position:absolute;left:50%;top:15%;transform:translateX(-50%) rotate(-1.2deg);z-index:7;width:min(420px,80%);box-sizing:border-box;padding:10px 18px 12px;background:#efe6cf;color:#2a2318;border-left:5px solid #a33;box-shadow:0 10px 26px #000a;font-size:calc(16px*var(--z));line-height:1.6;animation:exin .4s cubic-bezier(.2,.9,.3,1.2)}
+.exh small{display:block;color:#8a2f2a;letter-spacing:.2em;font-size:calc(12px*var(--z))}
+@keyframes exin{from{opacity:0;transform:translate(-50%,-30px) rotate(3deg)}}
+/* 標題：第幾位法官 */
+.nth{margin:2px 0 6px;min-height:1.7em;color:#cfd3dc;font-size:calc(15px*var(--z));opacity:0;transition:opacity .9s}.nth.on{opacity:1}.nth b{color:var(--gold);font-size:1.35em;padding:0 .1em}
+/* 過場動畫 */
+#cut{position:absolute;inset:0;z-index:42;overflow:hidden;background:#05060a;cursor:pointer;animation:bkin .6s;transition:opacity .5s}#cut.bye{opacity:0}
+.cv{--u:9.6px;position:absolute;left:50%;top:50%;width:calc(100*var(--u));height:calc(56.25*var(--u));margin:calc(-28.125*var(--u)) 0 0 calc(-50*var(--u));overflow:hidden}
+.cv .im{position:absolute;inset:0;background-size:100% 100%}
+.cv>i,.cv>b{position:absolute;inset:0;pointer-events:none}
+#cut .ct{position:absolute;left:0;right:0;bottom:0;margin:0;padding:60px 24px max(34px,7vh);text-align:center;color:#f1ece0;font-family:"Noto Serif TC",serif;font-size:calc(20px*var(--z));letter-spacing:.08em;line-height:1.7;text-wrap:balance;background:linear-gradient(transparent,#05060acc 60%);animation:ctin 1.2s .5s both}
+#cut .sk{position:absolute;right:16px;top:14px;color:#fff9;font-style:normal;font-size:calc(12px*var(--z));text-shadow:0 1px 4px #000;animation:ctin 1s 1.2s both}
+@keyframes ctin{from{opacity:0;transform:translateY(8px)}}
+.k-hall{animation:push 6.8s ease-in both;transform-origin:50% 52%}@keyframes push{to{transform:scale(1.28)}}
+.k-hall .dr{inset:auto;left:calc(44.42*var(--u));top:calc(20.83*var(--u));width:calc(5.58*var(--u));height:calc(16.04*var(--u));background:url(img/cn_hall.webp) calc(-44.42*var(--u)) calc(-20.83*var(--u))/calc(100*var(--u)) calc(56.25*var(--u));transform-origin:0 50%;animation:door 1.3s 4.1s ease-in-out both}
+.k-hall .dr.r{left:calc(50*var(--u));width:calc(5.54*var(--u));background-position:calc(-50*var(--u)) calc(-20.83*var(--u));transform-origin:100% 50%}
+@keyframes door{to{transform:scaleX(.2);filter:brightness(.55)}}
+.k-hall .gl{inset:auto;left:calc(44.42*var(--u));top:calc(20.83*var(--u));width:calc(11.12*var(--u));height:calc(16.04*var(--u));background:linear-gradient(#fff6df,#ffe2a6)}
+.k-hall .sun{opacity:0;background:radial-gradient(circle at 50% 52%,#ffeec2cc,#ffdf9a55 16%,transparent 42%);animation:sun 1.6s 4.3s both}@keyframes sun{to{opacity:1}}
+.k-hall .wk{--h:90;--y:130;position:absolute;left:50%;top:calc(var(--y)*.5625*var(--u));height:calc(var(--h)*.5625*var(--u));aspect-ratio:216/560;transform:translate(-50%,-100%);background:url(img/walk.webp) 0 0/400% 100%}
+.k-hall .wh{position:absolute;inset:0;background:#fff4d8;opacity:0;animation:sun 1s 5.6s ease-in both}
+.k-file{animation:push2 6.6s ease-out both}@keyframes push2{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+.k-file .im{background-image:url(img/cn_file.webp);background-size:200% 200%}
+.k-file .lamp{background:radial-gradient(circle at 50% 42%,transparent 34%,#05060acc 92%);animation:lamp 6.4s both}@keyframes lamp{from{opacity:.35}to{opacity:1}}
+.k-arch{animation:arch 7s ease-in-out both;transform-origin:50% 26%}@keyframes arch{from{transform:scale(1.02)}to{transform:scale(1.55)}}
+.k-arch .yr{background:linear-gradient(#0a1230,#060a1c);mix-blend-mode:multiply;animation:yr 1.15s ease-in-out infinite alternate}@keyframes yr{from{opacity:0}to{opacity:.82}}
+.k-arch .ray{background:radial-gradient(ellipse at 50% 26%,#ffe9b888,transparent 46%);mix-blend-mode:screen;animation:yr 1.15s ease-in-out infinite alternate-reverse}
+.k-nine{animation:push2 6s ease-out both;transform-origin:50% 60%}
+.k-nine .off{background:#04060c;animation:off 1.5s linear both}@keyframes off{0%,44%{opacity:.93}46%{opacity:.25}52%{opacity:.88}62%{opacity:.88}64%{opacity:.1}70%{opacity:.4}100%{opacity:0}}
+.k-cart{animation:cart 6.4s ease-in-out both}@keyframes cart{from{transform:scale(1.45) translateX(-14%)}to{transform:scale(1.06) translateX(1%)}}
+.k-train{animation:train 6s ease-out both;transform-origin:72% 60%}@keyframes train{from{transform:scale(1.02)}to{transform:scale(1.3)}}
+.k-train .rn{inset:-60% 0 0;background:repeating-linear-gradient(97deg,transparent 0 34px,#cfe0ff30 34px 35px,transparent 35px 61px);-webkit-mask:repeating-linear-gradient(#000 0 40px,transparent 40px 120px);mask:repeating-linear-gradient(#000 0 40px,transparent 40px 120px);animation:rn .5s linear infinite}
+.k-train .rn.b{opacity:.55;animation-duration:.34s;left:-20px}@keyframes rn{to{transform:translate(-14px,120px)}}
+.k-rise .im{filter:brightness(.7)}.k-rise{animation:push2 5.4s ease-out both}
+.k-rise .up{position:absolute;left:50%;bottom:0;height:82%;transform:translate(-50%,46%);animation:upp 1.25s .55s cubic-bezier(.3,.1,.3,1) both}
+.k-rise .u0{margin-left:calc(-24*var(--u));animation-delay:.75s}.k-rise .u2{margin-left:calc(24*var(--u));animation-delay:.9s}
+@keyframes upp{0%{transform:translate(-50%,46%)}30%{transform:translate(-50%,48%)}100%{transform:translate(-50%,6%)}}
+.k-rise .desk{background:linear-gradient(transparent 62%,#05060ae0)}
+.k-rise .sit{animation:none;transform:translate(-50%,14%)}
+@media(max-aspect-ratio:3/4){.k-rise .up{height:46%}.k-rise .u0{margin-left:calc(-8.6*var(--u))}.k-rise .u2{margin-left:calc(8.6*var(--u))}.k-file{-webkit-mask:linear-gradient(transparent,#000 14% 86%,transparent);mask:linear-gradient(transparent,#000 14% 86%,transparent)}}
+/* 量刑：得減輕＝由玩家決定 */
+.rd2{border:1px solid #3a4250;border-radius:10px;padding:10px 14px;margin:8px 0;background:#1a1f28cc}.rd2>small{display:block;color:var(--mut);margin-top:2px}.rd2.no{opacity:.6}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.yn button{min-height:64px;padding:8px 12px;border-radius:8px;border:1px solid #465064;background:#1c2128;color:#e8e6e1;text-align:left;cursor:pointer}
+.yn button b{display:block;font-size:calc(17px*var(--z))}.yn button small{display:block;color:#b9bfca;line-height:1.5}.yn button:hover{border-color:var(--gold)}.yn button.on{border-color:var(--gold);background:#3a2f18;box-shadow:inset 0 0 0 1px var(--gold)}
