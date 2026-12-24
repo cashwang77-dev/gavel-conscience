@@ -744,7 +744,7 @@ function title() {
       ${REC.list().length ? `<button class="mo wide${REC.fresh ? ' new' : ''}" id="rc"><b>我的心證紀錄　${REC.list().length}/${Object.keys(CASES).length}</b><span>${REC.list().length > 1 ? '把你判過的案子放在一起，看看前後的標準一不一樣。' : '你的直覺、判決和理由都留在這裡。再判一案，就能開始比較。'}</span></button>` : ''}
       ${PLAY.ready() ? `<button class="mo wide${localStorage.getItem('hcxz_let') === null ? ' new' : ''}" id="lt"><b>十年後的信</b><span>${localStorage.getItem('hcxz_let') === null ? '五個案子都判完了。有一封信，寄到你的辦公室。' : '再讀一次那封信。'}</span></button>` : ''}
       ${cont || dn.length ? QK.replace('mo q1', 'mo wide') : ''}</div></details>
-    <div class="lks"><button class="lk" id="sg"></button><button class="lk" id="nm1">你是王法官（改名字）</button><button class="lk" id="ab">關於本作</button></div>
+    <div class="lks"><button class="lk" id="sg"></button><button class="lk" id="nm1">你是王法官（改名字）</button><button class="lk" id="ab">關於本作</button><a class="lk" href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" style="display:inline-flex;align-items:center">☕ 贊助作者</a></div>
     <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
     p.classList.add('tp'); NTH.show(p.querySelector('#nth'));
     const sg = p.querySelector('#sg'), ps = () => { sg.textContent = `♪ 主題曲〈心證〉：${UI.sound.on() ? '開' : '關'}`; }; ps(); sg.onclick = () => { UI.sound(); ps(); };
