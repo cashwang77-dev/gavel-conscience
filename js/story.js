@@ -700,6 +700,7 @@ UI.where = () => {
 };
 UI.leave = () => { if (snap) try { localStorage.setItem('hcxz1', snap); } catch (e) { } location.reload(); };
 async function run(from) {
+  window.GSTAT&&GSTAT('start');
   const acts = CASES[G.case].acts;
   UI.bgm('chambers'); await Stage.full(G.case); UI.logReset(); MOOD.on = true; CUT.ahead(G.case);
   if (!from) await MOOD.thing(G.case, 0);
@@ -709,7 +710,7 @@ async function run(from) {
     await PLAY.safe(() => CUT.play(G.case, i));
     await UI.card(acts[i].n, CASES[G.case].t.replace('｜', '　'), i && !/判決|揭曉/.test(acts[i].n));
     await acts[i].f();
-    await PLAY.safe(() => PLAY.after(G.case, acts[i].n));
+    await PLAY.safe(() => PLAY.after(G.case, acts[i].n)); window.GSTAT&&GSTAT('first'); // 第一幕完成
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
@@ -717,7 +718,7 @@ async function run(from) {
   try { await EYES.play(G); } catch (e) { console.error(e); } // 隔天早上：出錯也不能擋住結案
   MOOD.on = false;
   try { REC.add(G); } catch (e) { console.error(e); }
-  LIFE.finish(G); snap = null;
+  window.GSTAT&&GSTAT('clear'); LIFE.finish(G); snap = null;
   try { localStorage.setItem('hcxz1', JSON.stringify(G0())); } catch (e) { } // 已記入，重新整理也不會再算一次
   const nx = lifeNext(); let on = false;
   try { on = await CARD.show(G, nx); } catch (e) { console.error(e); on = !!nx; } // 圖卡出錯也不能擋住結案
@@ -815,7 +816,7 @@ function about() {
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
     <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」，第五案談「法律的上限不夠用時，怎麼判」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。這兩個部分的人物與案件全部是虛構的。</p>
-    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題與留言是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。標題上的「第幾位法官」，是第一次打開時向同一個服務領的號碼，它只把總數加一，不記錄你是誰。' : ''}</p>
+    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題與留言是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。標題上的「第幾位法官」，是第一次打開時向同一個服務領的號碼，它只把總數加一，不記錄你是誰。' : ''}另外有匿名次數統計（開始、過第一幕、結案、停留時間），不含你的選擇、名字或裝置資料，第一次進來時可以按「關閉統計」。</p>
     <p>你是審判長王法官（名字可以在標題改）。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。真實判決也不是標準答案，它是另一個人簽下的名字。</p>
     <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；開庭和散庭時讓你親手敲的那一下，是遊戲的安排；宣判仍以宣讀主文與蓋院印呈現。</p>
