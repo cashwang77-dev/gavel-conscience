@@ -75,7 +75,7 @@ const NTH = {
   html(n) { return `你是第 <b>${n.toLocaleString('en-US')}</b> 位坐上這個位子的法官`; },
   async show(el) {
     let n = this.no();
-    if (!n && CROWD.url()) try {
+    if (!n && !navigator.webdriver && CROWD.url()) try { // 自動測試不算人數
       n = +(await (this.p = this.p || CROWD.call('j', { j: 1 }))).no || 0;
       if (n) localStorage.setItem('hcxz_no', n);
     } catch (e) { this.p = null; }
