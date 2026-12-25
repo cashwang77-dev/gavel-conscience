@@ -667,3 +667,11 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 .hw{font-size:calc(13px*var(--z));line-height:1.6;color:#c3c7cf;margin:8px 2px}
 .wl2{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:420px}.wl2 i{height:22px;border-radius:7px 7px 3px 3px;border:1px solid #4a5361}.wl2 i.on{background:var(--gold);border-color:var(--gold)}
 @media(max-height:500px){.ttl.fr{padding-top:8px}.ttl.fr .kick{display:none}.ttl.fr h1{font-size:28px;margin:.2em 0}.ttl.fr h1 span{display:inline;font-size:15px}.ttl.fr .lead{margin:.2em 0}.ttl.fr .nth{margin:.2em 0}}
+/* 路口的大螢幕（eyes.js VOX） */
+#panel.pl-road{background:linear-gradient(rgba(10,12,16,.62),rgba(10,12,16,.9) 70%),#0d1015 url(img/bg_street.webp) 50% 40%/cover no-repeat}
+.vxs{background:#0b1018;border:1px solid #3a4658;border-radius:8px;padding:12px 16px 0;margin:14px 0;box-shadow:0 0 46px #7fb0ff22;overflow:hidden}
+.vxl{margin:0 0 6px}.vxl b{font-size:calc(12px*var(--z));background:var(--red);color:#fff;padding:2px 8px;border-radius:3px}
+.vxp{margin:10px 0;line-height:1.65;font-size:calc(17px*var(--z));animation:vxi .5s var(--d) both}.vxp small{display:block;color:#9fb3cf;font-size:calc(13px*var(--z))}
+@keyframes vxi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vxc{display:flex;flex-wrap:wrap;gap:4px 22px;margin:12px -16px 0;padding:9px 16px;background:#1a2230;color:#ffd9a0;font-size:calc(14px*var(--z))}.vxc span::before{content:"💬 "}
+@media(prefers-reduced-motion:reduce){.vxp{animation:none}}

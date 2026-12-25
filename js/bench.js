@@ -218,7 +218,7 @@ const REC = {
         ${r.ch.length ? `<h4>途中，你改變過</h4><ul>${r.ch.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
         ${r.ask.length ? `<h4>上級審問你的</h4><ul class="ak">${r.ask.map(q => `<li><em class="k-${q.k}">${{ hold: '堅持', own: '承認', mute: '沒回答' }[q.k]}</em>${q.s}</li>`).join('')}</ul>` : ''}
         ${r.nq?.length ? `<h4>開庭時，你沒有問的</h4><ul>${r.nq.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
-        ${r.ey?.r ? `<h4>隔天早上，滑手機的你</h4><p>看到標題，你想的是「${r.ey.r}」。車窗上的第一句話：${r.ey.w || ''}</p>` : ''}${r.ey?.nt ? '<h4>你對另一個自己說</h4><p class="ntt"></p>' : ''}
+        ${r.ey?.r ? `<h4>隔天早上，滑手機的你</h4><p>看到標題，你想的是「${r.ey.r}」。車窗上的第一句話：${r.ey.w || ''}${r.ey.vx ? `　麥克風遞過來時：${r.ey.vx}` : ''}</p>` : ''}${r.ey?.nt ? '<h4>你對另一個自己說</h4><p class="ntt"></p>' : ''}
         ${r.hd ? `<h4>最難決定的一刻</h4><p class="hdt"></p>` : ''}
         ${r.sw?.length ? `<h4>只換一件事，你會判</h4><ul>${r.sw.map(x => `<li>${x.s}：${x.v}（${x.d}）</li>`).join('')}</ul>` : ''}
         <button class="opt swg" data-sw="${c}">${r.sw?.length ? '再換一次：' : ''}只換一個條件，你還會這樣判嗎？</button>${CROWD.url() ? `<button class="opt swg" data-cw="${c}">看看別人怎麼判這一案</button>` : ''}</section>`; }).join('')}
