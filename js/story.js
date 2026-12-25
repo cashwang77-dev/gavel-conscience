@@ -732,7 +732,7 @@ function title() {
   Stage.bg('title');
   $('#dlg').classList.add('hide');
   const cont = G.act > 0, dn = LIFE.G.done;
-  UI.panel(`<div class="ttl"><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
+  UI.panel(`<div class="ttl"><p class="nth cnt" id="cnt"></p><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
     <p class="lead">如果你是法官，你會怎麼判？</p><p class="nth" id="nth"></p>
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
     ${!cont && !dn.length ? '<div class="col"><button class="pri" id="st1">開始第一案</button></div>' : ''}
@@ -746,7 +746,7 @@ function title() {
       ${cont || dn.length ? QK.replace('mo q1', 'mo wide') : ''}</div></details>
     <div class="lks"><button class="lk" id="sg"></button><button class="lk" id="nm1">你是王法官（改名字）</button><button class="lk" id="ab">關於本作</button><a class="lk" href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" style="display:inline-flex;align-items:center">☕ 贊助作者</a></div>
     <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
-    p.classList.add('tp'); NTH.show(p.querySelector('#nth'));
+    p.classList.add('tp'); NTH.show(p.querySelector('#nth'), p.querySelector('#cnt'));
     const sg = p.querySelector('#sg'), ps = () => { sg.textContent = `♪ 主題曲〈心證〉：${UI.sound.on() ? '開' : '關'}`; }; ps(); sg.onclick = () => { UI.sound(); ps(); };
     p.querySelectorAll('[data-case]').forEach(b => b.onclick = () => done({ from: 0, c: +b.dataset.case }));
     if (p.querySelector('#st1')) p.querySelector('#st1').onclick = () => done({ from: 0, c: 1 });

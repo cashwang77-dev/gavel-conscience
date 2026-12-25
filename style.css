@@ -607,6 +607,7 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 @keyframes exin{from{opacity:0;transform:translate(-50%,-30px) rotate(3deg)}}
 /* 標題：第幾位法官 */
 .nth{margin:2px 0 6px;min-height:1.7em;color:#cfd3dc;font-size:calc(15px*var(--z));opacity:0;transition:opacity .9s}.nth.on{opacity:1}.nth b{color:var(--gold);font-size:1.35em;padding:0 .1em}
+.cnt{margin:0 0 12px;padding:3px 16px;border:1px solid #d9b56a66;border-radius:99px;background:#0b0d1199}
 /* 過場動畫 */
 #cut{position:absolute;inset:0;z-index:42;overflow:hidden;background:#05060a;cursor:pointer;animation:bkin .6s;transition:opacity .5s}#cut.bye{opacity:0}
 .cv{--u:9.6px;position:absolute;left:50%;top:50%;width:calc(100*var(--u));height:calc(56.25*var(--u));margin:calc(-28.125*var(--u)) 0 0 calc(-50*var(--u));overflow:hidden}

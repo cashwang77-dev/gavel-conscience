@@ -73,12 +73,18 @@ const CUT = {
 const NTH = {
   no() { try { return +localStorage.getItem('hcxz_no') || 0; } catch (e) { return 0; } },
   html(n) { return `你是第 <b>${n.toLocaleString('en-US')}</b> 位坐上這個位子的法官`; },
-  async show(el) {
-    let n = this.no();
+  // 目前玩過的總人數：剛領號的人，號碼就是總數；其他人只讀不加
+  async all(el, t) {
+    if (!t && CROWD.url()) try { t = +(await CROWD.call('j')).no || 0; } catch (e) { }
+    if (t && el.isConnected) { el.innerHTML = `目前 <b>${t.toLocaleString('en-US')}</b> 人玩過`; el.classList.add('on'); }
+  },
+  async show(el, top) {
+    let n = this.no(), t = 0;
     if (!n && !navigator.webdriver && CROWD.url()) try { // 自動測試不算人數
       n = +(await (this.p = this.p || CROWD.call('j', { j: 1 }))).no || 0;
-      if (n) localStorage.setItem('hcxz_no', n);
+      t = n; if (n) localStorage.setItem('hcxz_no', n);
     } catch (e) { this.p = null; }
+    this.all(top, t);
     if (n && el.isConnected) { el.innerHTML = this.html(n); el.classList.add('on'); }
   }
 };
