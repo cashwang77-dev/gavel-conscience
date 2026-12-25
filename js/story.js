@@ -316,12 +316,12 @@ function reasonsPanel(RS, AP, def) {
     upd();
   });
 }
-function judgPanel(court, who, main, paras, seal, h = '量刑理由（節錄）') {
+function judgPanel(court, who, main, paras, seal, h = '量刑理由（節錄）', foot = '') {
   return UI.panel(`<div class="wrap"><article class="judg"><p class="ct">${court}</p><p>被　告　${who}</p>
     <h3>主　文</h3><p class="main">${main}</p>
     <h3>${h}</h3>${paras.map(t => `<p>${t}</p>`).join('')}
     <p class="sig">審判長法官　${ME.sign()}</p><div class="seal" id="seal">${seal}</div></article>
-    <p class="note">本判決書為遊戲模擬，不是真實的司法文書。</p>
+    ${foot ? `<p class="dnf">${foot}</p>` : ''}<p class="note">本判決書為遊戲模擬，不是真實的司法文書。</p>
     <div class="bar"><span></span><button class="pri" id="go">宣判</button></div></div>`, (p, done) => {
     setTimeout(() => { const s = p.querySelector('#seal'); if (s) { s.classList.add('on'); UI.sfx('stamp'); } }, RM ? 0 : 500);
     p.querySelector('#go').onclick = () => done();

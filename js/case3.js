@@ -107,6 +107,26 @@ function triPanel(c) {
   });
 }
 
+// ── 面板：評議簿。評議輸了的人，把話留在這裡（法院組織法第106條）──
+// S：這一案的狀態，選的那句存在 S.dn（空字串＝留白）
+async function dissentPanel(S, rows, L) {
+  S.dn = await UI.panel(`<div class="wrap evk"><p class="kick">評議簿</p><h2>你的名字後面，還空著一格</h2>
+    <article class="judg"><h3>評議簿</h3>${rows.map(r => `<p class="evr"><b>${r[0]}</b><span>${r[1]}</span></p>`).join('')}<p class="evr me"><b>王法官</b><span id="dw">　</span></p></article>
+    <div class="bar col" id="os">${L.map((t, i) => `<button class="pri alt" data-i="${i}">「${t}」</button>`).join('')}<button class="pri alt" data-i="-1">（留白。）</button></div>
+    <div id="cost" hidden><p class="cst"></p><div class="bar"><span></span><button class="pri" id="go">闔上評議簿</button></div></div></div>`, (p, done) => {
+    p.querySelectorAll('#os > [data-i]').forEach(b => b.onclick = () => {
+      const t = L[+b.dataset.i] || ''; UI.sfx('mark');
+      p.querySelector('#os').hidden = true; const w = p.querySelector('#dw'); w.textContent = t || '（空白）'; w.classList.add('on');
+      const k = p.querySelector('#cost'); k.hidden = false;
+      k.querySelector('.cst').innerHTML = `<b>${t ? '這一句，不會印在判決書上' : '那一格，就這樣空著'}</b>${t ? '判決書上只有結論，和三個名字。要等全案確定，當事人、被害人或家屬才能申請來看這本簿子。' : '以後翻開這本簿子的人，會知道你不同意，但不會知道為什麼。'}`;
+      k.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+      p.querySelector('#go').onclick = () => done(t);
+    });
+  });
+  logS('dn', S.dn ? `評議簿裡，你留下一句：「${S.dn}」` : '評議簿上，你的那一格是空白的。');
+}
+const DNOTE = S => S.dissent && S.dn != null ? (S.dn ? '你寫在評議簿裡的那一句，沒有印在這裡。' : '你不同意這件事，沒有印在這裡。') : '';
+
 // ── 面板：長按簽名 ──
 function signPanel({ h, main, lines, ms, alt }) {
   return UI.panel(`<div class="wrap sgn"><h2>${h}</h2><article class="judg"><p class="main">${main}</p>
@@ -508,6 +528,7 @@ const ACTS3 = [
       await sp('L', 'zhou', 's', '王法官，我一向不喜歡翻案。但這一次，我也沒辦法說是他。');
       await nar('表決。1 比 2。你輸了。無罪。');
       D.v2 = 'acquit'; D.dissent = true;
+      await dissentPanel(D, [['棒法官', '無罪。'], ['咪法官', '無罪。']], ['疑點我都看到了。只是對我來說，還不夠推翻當年的結論。', '那三槍是怎麼開的，我說不出來。可是那份自白，我也還放不下。', '當年也有人看完整本卷宗，簽了名。要推翻他們，我需要更多。']);
       await inn('我要簽下一份自己不同意的判決。原來，是這種滋味。');
     } else {
       G.zhou = 1;
@@ -520,7 +541,13 @@ const ACTS3 = [
   { n: '第十七幕　無罪，要怎麼寫', async f() {
     Stage.bg('chambers'); Stage.show('L', 'zhou', 'n'); Stage.show('R', 'chen', 's');
     const D = G.D;
-    D.write = await triPanel({
+    if (D.dissent) {
+      await sp('R', 'chen', 'n', '王法官，這是我和棒法官的結論。要你替我們寫理由，不公平。我來寫吧。');
+      D.by = (await pick('無罪的理由，誰來寫？', [{ t: '「麻煩你了。我只簽名。」', k: 'chen', fx: { tired: -1 } }, { t: '「我來寫。寫一次，也許我會懂。」', k: 'me', fx: { rea: 1 } }])).k;
+      logS('by', D.by === 'chen' ? '自己不同意的那份判決，你請咪法官執筆。' : '自己不同意的那份判決，你還是親手寫了理由。');
+    }
+    if (D.by === 'chen') { D.write = 'sorry'; await nar('咪法官寫到很晚。最後一段，是向他道歉。你讀了兩遍，沒有改任何一個字。'); }
+    else D.write = await triPanel({
       k: 'd3', q: '無罪，兩個字。可是，理由要怎麼寫？',
       law: '只能寫「不能證明是他」。沒有被審判過的人，我們不能說他有罪，就算他已經死了。',
       emp: '他被關了十幾年，等的不是「不能證明」。他想聽到的是：不是你做的。',
@@ -534,10 +561,10 @@ const ACTS3 = [
       { t: '他的自白，不是自願說的，也和現場對不起來，不能拿來定罪。' }, { t: '三槍方向相同，而且是連著開的。原來的判決說他走過去補槍，和鑑定不合。' },
       { t: '證人所述交槍時點在槍戰之前，不足以證明槍戰時槍枝在被告持有中。' }, { t: '包廂內射擊多發，火藥殘跡有交互沾染之可能，不能據此認定被告開槍。' },
       { t: '只要還有合理的懷疑，就不能判一個人有罪。' }, { t: '被害人依法執行職務而殉職，其犧牲不因本判決而稍減。' }];
-    const r = { rs: [0, 1, 4], ap: 'none' }; G.reasons = r.rs; G.rt = r.rs.map(i => RS[i].t); G.appx = r.ap; // 這一案的理由，剛才那個決定就是；不再請玩家挑一次
+    const r = { rs: [0, 1, 4], ap: 'none' }; G.reasons = r.rs; G.rt = r.rs.map(i => RS[i].t); G.appx = r.ap; if (D.by === 'chen') G.reasons = G.rt = []; // 不是玩家寫的，上級審就不問。這一案的理由，剛才那個決定就是；不再請玩家挑一次
     const main = '原確定判決關於殺人部分撤銷。簡○○被訴殺人部分無罪。';
     await judgPanel('高等法院○○分院刑事判決', '簡○○（化名）', main, [...r.rs.map(i => RS[i].t), { min: '沒有辦法證明是他，所以，無罪。', name: '開槍的應該是石○○，不是他。', sorry: '對他失去的這些年，本院深感抱歉。' }[D.write],
-      ...(r.ap === 'fam' ? ['本院亦盼相關機關持續查明真相，並協助被害人家屬。'] : r.ap === 'sys' ? ['本院亦盼相關機關檢討偵訊與鑑識程序，避免憾事重演。'] : [])], '高等<br>法　院', '理　由（節錄）');
+      ...(r.ap === 'fam' ? ['本院亦盼相關機關持續查明真相，並協助被害人家屬。'] : r.ap === 'sys' ? ['本院亦盼相關機關檢討偵訊與鑑識程序，避免憾事重演。'] : [])], '高等<br>法　院', '理　由（節錄）', DNOTE(D));
     await signPanel({ h: '十一年後，同一個姓', main: '無罪。', ms: 3500, alt: '先停一下', lines: ['同一個位置，同一個姓。', '上一個名字的最後一筆，有一點抖。', '你簽得很慢。'] });
     Stage.bg('court'); Stage.show('C', 'defE', 'n');
     await nar('2017年10月26日。宣判庭。'); Stage.zoom('C');
@@ -566,7 +593,7 @@ function revealD() {
   n.push(row(clue.length >= 3, '當年的你，看到了多少疑點？', `你在 2005 年收下了 ${clue.length} 張有疑點的證據卡` + (clue.length ? '：' + clue.map(x => CARDS[x].t).join('；') + '。' : '。卷裡的小字，很容易被一份自白蓋過去。') + (clue.length >= 3 && D.s1 !== 'acquit' ? '你看到了，還是判了有罪。知道有疑問，和敢寫出來，是兩件事。' : '')));
   n.push(row(!(D.lean1 > 1 && D.gut1 === 'guilty') && !(D.lean1 < -1 && D.gut1 === 'acquit'), '天平和結論一致嗎？', D.lean1 > 1 && D.gut1 === 'guilty' ? '你的天平偏向「有疑」，結論卻是有罪。讓你跨過去的，是證據，還是那盞燈？' : D.lean1 < -1 && D.gut1 === 'acquit' ? '你的天平偏向「就是他」，卻判了無罪。理由要能說服別人，不能只靠不安。' : '你的天平和 2005 年的結論一致。'));
   if (D.s1 === 'life' || D.s1 === 'term') n.push(row(false, '「有疑問，所以判輕一點」', '這是很多人的直覺，也很像慈悲。但有合理懷疑時，法律要的答案是無罪，不是打折。'));
-  if (D.dissent) n.push(row(false, '2017 年，你是少數', '你維持有罪，但必須解釋：接連的三槍、同一個方向，他怎麼做到？'));
+  if (D.dissent) n.push(row(false, '2017 年，你是少數', '你維持有罪，但必須解釋：接連的三槍、同一個方向，他怎麼做到？' + (D.dn ? `你在評議簿裡寫的是：「${D.dn}」` : '')));
   const nc = Object.values(D.conf).filter(x => x < 0).length;
   n.push(row(!(D.want2 === 'acquit' && nc === 0), '自白', `他的 ${CONF.length} 句自白，你有 ${nc} 句不信` + '。' + ({ use: '2005 年你採用了它。', delay: '2005 年你選擇延後再查。', out: '2005 年你沒查清楚就排除了它。' }[D.useConf] || '')));
   let cross = ''; const r1 = rec1();

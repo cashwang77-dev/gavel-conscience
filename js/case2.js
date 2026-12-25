@@ -261,6 +261,7 @@ const ACTS2 = [
       await nar('表決。1 比 2。你輸了。');
       await sp('L', 'zhou', 'n', '結論是：他病了，可以判輕。王法官，這次你是少數。');
       C.lv = 1; C.dissent = true;
+      await dissentPanel(C, [['棒法官', '生病影響了他，但沒有到完全分不清。'], ['咪法官', '他病了。可以判輕。']], ['他買刀、藏刀，也聽得懂警察的話。我認為，他知道自己在做什麼。', '他病了，這一點我沒有懷疑。我只是認為，那一刻他還停得下來。', '你們的理由我都聽懂了。可是，我沒有被說服。']);
       await inn('我要在一份自己不同意的判決上，簽下名字。');
     }
     save();
@@ -310,12 +311,19 @@ const ACTS2 = [
       { t: '醫生的意見很重要。但最後要下判斷的，是法院。', l: 0 },
       { t: '他不覺得自己有病，藥也停了。沒有人盯著治療，可能會再發生。', l: 0 }];
     const AP = [{ k: 'none', t: '不多寫' }, { k: 'policy', t: '多寫一句：請接住停了藥的人' }, { k: 'police', t: '多寫一句：請保護第一線的警察' }];
-    const r = await reasonsPanel(RS, AP, 'none');
-    G.reasons = r.rs; G.appx = r.ap;
+    if (C.dissent) {
+      Stage.bg('chambers'); Stage.show('L', 'zhou', 'n');
+      await sp('L', 'zhou', 'n', '結論是我和咪法官的。沒有道理要你替我們找理由。這份，我來寫。');
+      C.by = (await pick('判決理由，誰來寫？', [{ t: '「麻煩你了。我只簽名。」', k: 'zhou', fx: { tired: -1 } }, { t: '「我來寫。少數，也可以把多數的理由寫清楚。」', k: 'me', fx: { law: 1 } }])).k;
+      logS('by', C.by === 'zhou' ? '自己不同意的那份判決，你請棒法官執筆。' : '自己不同意的那份判決，你還是親手寫了理由。');
+      Stage.clear();
+    }
+    const own = C.by !== 'zhou', r = own ? await reasonsPanel(RS, AP, 'none') : { rs: [0, 1, 4], ap: 'none' };
+    G.reasons = own ? r.rs : []; if (!own) G.rt = []; G.appx = r.ap; // 不是玩家寫的理由，上級審就不問
     const s = C.sent, cust = custT(C);
     const main = C.lv === 2 ? `羅○○無罪。${cust ? cust + '。' : ''}` : `羅○○犯殺人罪，處${fmt(s)}。${cust ? '於刑之執行完畢或赦免後，' + cust + '。' : ''}${s.conf ? '扣案之刀械沒收。' : ''}`;
     await judgPanel('○○地方法院刑事判決', '羅○○（化名）', main, [...r.rs.map(i => RS[i].t),
-      ...(r.ap === 'policy' ? ['本院亦盼相關機關健全司法精神醫療與社區照護，使病者得治、眾人得安。'] : r.ap === 'police' ? ['本院亦盼主管機關正視第一線員警執勤之風險，補足人力與裝備。'] : [])], '○○<br>地方法院', '理　由（節錄）');
+      ...(r.ap === 'policy' ? ['本院亦盼相關機關健全司法精神醫療與社區照護，使病者得治、眾人得安。'] : r.ap === 'police' ? ['本院亦盼主管機關正視第一線員警執勤之風險，補足人力與裝備。'] : [])], '○○<br>地方法院', '理　由（節錄）', DNOTE(C));
     Stage.bg('court');
     Stage.show('C', 'defC', 'n');
     await nar('宣判這天，旁聽席坐滿了穿制服的人。');
@@ -346,7 +354,7 @@ function revealC() {
   else if (C.want === 0 && L > 1) notes.push('你的天平偏向「分不清」，結論卻是要他負全部的責任。說服你的，是證據，還是那身制服？');
   else notes.push('你的天平和結論，站在同一邊。');
   if (!C.opened.eva || !C.opened.evb) notes.push('兩位醫生的報告，你沒有全部讀完。沒讀的那一份，結論不一樣。');
-  if (C.dissent) notes.push('你是少數。判決書上，看不到你的不同意。');
+  if (C.dissent) notes.push('你是少數。判決書上，看不到你的不同意。' + (C.dn ? `它留在評議簿裡：「${C.dn}」` : ''));
   if (C.lv === 1 && !C.sent.red.includes('19')) notes.push('你認為他病得不輕，卻沒有因此減輕。讓你停住的，是病，還是那身制服？');
   if (C.lv === 0) notes.push('兩位醫生都說他病了，你都沒有採信。很多滑手機的人，會和你站在一起。');
   if (C.lv > 0 && !C.cust) notes.push('你沒有要他接受治療。他出來之後要去哪裡，判決書沒有寫。');
