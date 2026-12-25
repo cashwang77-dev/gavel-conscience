@@ -69,10 +69,11 @@ const NEWS = [
   { k: 'B', h: '男子涉殺害中風母親　又一起長照悲歌？', s: '50多歲男子照顧中風母親，案發後稱長期照顧壓力大、一時失控。', c: ['我也在照顧中風的爸爸，看了好難過', '先別急著同情，等調查結果', '她生病，不是她的錯', '他有沒有找人幫過忙？'] }
 ];
 // 一次一則，像在滑手機；點了直覺就滑到下一則
+const gutBtns = k => `<p class="q">憑直覺，該判多重？</p><div class="gut" data-k="${k}">${GUT.map(g => `<button data-v="${g.v}">${g.t}</button>`).join('')}</div>`;
 function newsPanel(list = NEWS, kick = '2025年5月27日　晚上十點', lead = '你看得到的，只有標題和留言。') {
   const card = (n, i) => `<article class="nw" ${i ? 'hidden' : ''}><span class="src">新聞快訊${list.length > 1 ? '　' + (i + 1) + '／' + list.length : ''}</span><h3>${n.h}</h3><p>${n.s}</p>
     <ul class="cm">${n.c.map((x, i) => `<li style="animation-delay:${.3 + i * .4}s">${x}</li>`).join('')}</ul>
-    <p class="q">憑直覺，該判多重？</p><div class="gut" data-k="${n.k}">${GUT.map(g => `<button data-v="${g.v}">${g.t}</button>`).join('')}</div></article>`;
+    ${gutBtns(n.k)}</article>`;
   return UI.panel(`<div class="wrap phw"><p class="kick">${kick}</p><h2>此刻的你，是滑著手機的一般民眾。</h2>
     <p class="lead">${lead}</p><div class="feed one">${list.map(card).join('')}</div>
     <button class="pri" id="go" hidden>放下手機</button></div>`, (p, done) => {
@@ -330,9 +331,14 @@ function judgPanel(court, who, main, paras, seal, h = '量刑理由（節錄）'
 // ── 各幕 ──
 const ACTS = [
   { n: '序　民眾之眼', async f() {
-    Stage.bg('street');
-    await nar('深夜的捷運上，你滑著手機。兩則新聞同時跳了出來。');
-    await newsPanel();
+    Stage.bg('metro');
+    if ('A' in G.gut) { // 在標題頁已經答過第一則，直接滑到第二則
+      await nar('深夜的捷運上，你把手機往下滑。又是一則照顧者的新聞。');
+      await newsPanel([NEWS[1]], '2025年5月27日　晚上十點', '同一天，另一個法院。');
+    } else {
+      await nar('深夜的捷運上，你滑著手機。兩則新聞同時跳了出來。');
+      await newsPanel();
+    }
     await nar('你關掉螢幕。明天，大家就會忘了。');
     await nar('——但如果，要判這件案子的人，就是你呢？');
   } },
@@ -710,7 +716,7 @@ async function run(from) {
     await PLAY.safe(() => CUT.play(G.case, i));
     await UI.card(acts[i].n, CASES[G.case].t.replace('｜', '　'), i && !/判決|揭曉/.test(acts[i].n));
     await acts[i].f();
-    await PLAY.safe(() => PLAY.after(G.case, acts[i].n)); window.GSTAT&&GSTAT('first'); // 第一幕完成
+    await PLAY.safe(() => PLAY.after(G.case, acts[i].n)); window.GSTAT&&(GSTAT('first'), GSTAT(`a${G.case}-${i}`)); // 完成第幾幕：看玩家在哪裡離開
   }
   // 留下第一案的紀錄，第二案終章做跨案比較
   if (G.case === 1) try { localStorage.setItem('hcxz_rec1', JSON.stringify({ a: !!G.ap59, m: fmt(G.sent) })); } catch (e) { }
@@ -731,13 +737,12 @@ async function life(f) { await Stage.full(0); UI.logReset(); $('#app').classList
 function title() {
   Stage.bg('title');
   $('#dlg').classList.add('hide');
-  const cont = G.act > 0, dn = LIFE.G.done;
-  UI.panel(`<div class="ttl"><p class="nth cnt" id="cnt"></p><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
+  const cont = G.act > 0, dn = LIFE.G.done, fresh = !cont && !dn.length;
+  UI.panel(`<div class="ttl${fresh ? ' fr' : ''}"><p class="nth cnt" id="cnt"></p><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
     <p class="lead">如果你是法官，你會怎麼判？</p><p class="nth" id="nth"></p>
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
-    ${!cont && !dn.length ? '<div class="col"><button class="pri" id="st1">開始第一案</button></div>' : ''}
-    ${!cont && !dn.length ? QK + DJ : ''}
-    <details class="all" ${cont || dn.length ? 'open' : ''}><summary>${cont || dn.length ? '所有案件' : '其他案件和故事'}</summary><div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
+    ${fresh ? HOOK() : ''}
+    <details class="all" ${cont || dn.length ? 'open' : ''}><summary class="nolw">${cont || dn.length ? '所有案件' : '五分鐘版、雙人評議、其他案件'}</summary>${fresh ? QK + DJ : ''}<div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
     <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿各案的故事。每判完一案，解開一章。'}</span></button>
       <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button>
       ${cont || dn.length ? DJ.replace('mo q1', 'mo wide') : ''}
@@ -745,11 +750,11 @@ function title() {
       ${PLAY.ready() ? `<button class="mo wide${localStorage.getItem('hcxz_let') === null ? ' new' : ''}" id="lt"><b>十年後的信</b><span>${localStorage.getItem('hcxz_let') === null ? '五個案子都判完了。有一封信，寄到你的辦公室。' : '再讀一次那封信。'}</span></button>` : ''}
       ${cont || dn.length ? QK.replace('mo q1', 'mo wide') : ''}</div></details>
     <div class="lks"><button class="lk" id="sg"></button><button class="lk" id="nm1">你是王法官（改名字）</button><button class="lk" id="ab">關於本作</button><a class="lk" href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" style="display:inline-flex;align-items:center">☕ 贊助作者</a></div>
-    <p class="warn">內容提醒：第一案涉及照顧者殺人；第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
+    <p class="warn">${fresh ? '其他案件的內容提醒' : '內容提醒'}：${fresh ? '' : '第一案涉及照顧者殺人；'}第二案涉及殺人與精神疾病；第三案涉及殺人、死刑與刑求主張；第四案涉及家庭暴力與殺人；第五案涉及火災與多人傷亡。</p></div>`, (p, done) => {
     p.classList.add('tp'); NTH.show(p.querySelector('#nth'), p.querySelector('#cnt'));
     const sg = p.querySelector('#sg'), ps = () => { sg.textContent = `♪ 主題曲〈心證〉：${UI.sound.on() ? '開' : '關'}`; }; ps(); sg.onclick = () => { UI.sound(); ps(); };
     p.querySelectorAll('[data-case]').forEach(b => b.onclick = () => done({ from: 0, c: +b.dataset.case }));
-    if (p.querySelector('#st1')) p.querySelector('#st1').onclick = () => done({ from: 0, c: 1 });
+    p.querySelectorAll('.hk .gut button').forEach(b => b.onclick = () => { UI.sfx('tick'); b.classList.add('on'); Stage.ahead(1); setTimeout(() => done({ c: 1, gut: +b.dataset.v }), RM ? 0 : 420); });
     if (cont) p.querySelector('#c').onclick = () => done({ from: G.act });
     p.querySelector('#lf').onclick = () => done({ x: 'life' });
     p.querySelector('#du').onclick = () => done({ x: 'duty' });
@@ -766,20 +771,25 @@ function title() {
     if (v.x === 'name') return ME.ask().then(title);
     if (v.x) return extra(v.x);
     $('#dlg').classList.remove('hide');
-    if (v.c) return open1(v.c);
+    if (v.c) return open1(v.c, v.gut);
     UI.hud(); run(v.from);
   });
 }
 // 故事線與快審：玩完回標題，不動到進行中的案件存檔
 const QK = '<button class="mo q1" id="qk"><b>五分鐘版</b><span>先試第一案：法律說「可以減刑」，減不減由你決定。</span></button>';
 const DJ = '<button class="mo q1" id="dj"><b>雙人評議</b><span>和身邊的人判同一件案子，再試著說服對方。</span></button>';
-async function open1(c) {
-  if (!await notice(c)) return title();
-  G = G0(); G.case = c; UI.hud(); run(0);
+// 第一次來：標題頁就是那則新聞，選了直覺直接開庭。提醒與求助專線放在新聞前後，取代另開的提醒頁
+const HOOK = () => `<section class="hk"><p class="hw"><b>內容提醒：</b>${WARN[1]}。改編自真實案件，人名是化名，對話與留言是虛構。請不要搜尋或打擾任何一方的當事人與家屬。</p>
+    <article class="nw"><span class="src">新聞快訊</span><h3>${NEWS[0].h}</h3>${gutBtns('A')}</article>
+    <p class="hw">選一個，故事就開始。隨時可以關掉，下次再繼續。<br>${HELP[1]}｜安心專線 1925（24小時）</p></section>`;
+async function open1(c, gut) {
+  if (gut === undefined && !await notice(c)) return title();
+  G = G0(); G.case = c; if (gut !== undefined) G.gut.A = gut; UI.hud(); run(0);
 }
 async function recs() {
   const c = await REC.show();
   if (!c) return title();
+  if (typeof c === 'string') { const k = +c[1], r = REC.d[k]; await PLAY.safe(async () => { let d = null; try { d = await CROWD.call(k); } catch (e) { } await CROWD.show(k, d, CROWD.bk(r.g), CROWD.bk(r.m)); }); return recs(); } // 只讀取，不送出
   $('#dlg').classList.remove('hide'); await life(() => PLAY.safe(() => SWAP.again(c))); $('#dlg').classList.add('hide');
   return recs();
 }
@@ -820,7 +830,7 @@ function about() {
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
     <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」，第五案談「法律的上限不夠用時，怎麼判」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。「雙人評議」是兩個人一起判同一件案子。這三個部分的人物與案件全部是虛構的。</p>
-    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題與留言是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。標題上的「第幾位法官」，是第一次打開時向同一個服務領的號碼，它只把總數加一，不記錄你是誰。' : ''}另外有匿名次數統計（開始、過第一幕、結案、停留時間），不含你的選擇、名字或裝置資料，第一次進來時可以按「關閉統計」。</p>
+    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題與留言是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。標題上的「第幾位法官」，是第一次打開時向同一個服務領的號碼，它只把總數加一，不記錄你是誰。' : ''}另外有匿名次數統計（開始、玩到第幾案第幾幕、結案、停留時間），不含你的選擇、名字或裝置資料，第一次進來時可以按「關閉統計」。</p>
     <p>你是審判長王法官（名字可以在標題改）。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。真實判決也不是標準答案，它是另一個人簽下的名字。</p>
     <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；開庭和散庭時讓你親手敲的那一下，是遊戲的安排；宣判仍以宣讀主文與蓋院印呈現。</p>

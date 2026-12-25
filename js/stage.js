@@ -196,11 +196,11 @@ class MainScene extends Phaser.Scene {
 // 每一案用到的人物與場景；新增案件要在這裡補一行（漏了也不會壞，只是圖會晚一點出現）
 const NEED = {
   0: 'chen zhou wmom bg_chambers bg_court bg_street bg_care',
-  1: 'zhou chen pros defA defB def carer fam bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night',
-  2: 'zhou chen pros defC def mom docA docB bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_station',
-  3: 'zhou chen pros defD defE def famD fam docF cop bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_ktv',
-  4: 'zhou chen pros defF def dau j1 j2 j3 j4 j5 j6 bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_room',
-  5: 'zhou chen pros defG def vic dad bg_street bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_care bg_stage'
+  1: 'zhou chen pros defA defB def carer fam bg_street bg_metro bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night',
+  2: 'zhou chen pros defC def mom docA docB bg_street bg_metro bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_station',
+  3: 'zhou chen pros defD defE def famD fam docF cop bg_street bg_metro bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_ktv',
+  4: 'zhou chen pros defF def dau j1 j2 j3 j4 j5 j6 bg_street bg_metro bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_room',
+  5: 'zhou chen pros defG def vic dad bg_street bg_metro bg_chambers bg_chambers2 bg_chambers3 bg_court bg_night bg_care bg_stage'
 };
 Stage.fetch = (k, first) => ART.get(k, first).then(im => { if (im && !Stage.sc.textures.exists(k)) Stage.sc.textures.addImage(k, im); });
 Stage.boot = async () => {

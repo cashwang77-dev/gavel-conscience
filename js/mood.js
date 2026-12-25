@@ -58,7 +58,7 @@ window.MOOD = { on: false };
     rain: [['highpass', 1500, .011], ['bandpass', 700, .012], ['lowpass', 110, .07]],
     street: [['lowpass', 240, .1]]
   };
-  const PLACE = { court: 'hall', title: 'hall', chambers: 'office', night: 'rain', station: 'rain', street: 'street', room: 'office', care: 'office', ktv: '', stage: '' };
+  const PLACE = { court: 'hall', title: 'hall', chambers: 'office', night: 'rain', station: 'rain', street: 'street', metro: 'street', room: 'office', care: 'office', ktv: '', stage: '' };
   MOOD.air = () => {
     const a = ctx(); if (!a) return;
     const k = amb ? PLACE[Stage.now] || '' : '';

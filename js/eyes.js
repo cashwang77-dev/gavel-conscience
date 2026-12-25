@@ -45,8 +45,8 @@ const EYES = {
   async play(g) {
     const D = this.C[g.case]?.(g); if (!D) return;
     const s = REC.sum(g), R = D.r || this.R, E = g.ey = {};
-    Stage.bg('street'); Stage.clear();
-    await nar('隔天早上，車廂很擠。昨天簽名的人是你，這裡沒有人知道。你拿出手機。');
+    Stage.bg('metro'); Stage.clear();
+    await nar('隔天，你搭最早的一班車。昨天簽名的人是你，這裡沒有人知道。你拿出手機。');
     const r = await UI.panel(`<div class="wrap mrn"><div class="trn" aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="kick">隔天早上</p><h2>你又是滑著手機的一般民眾了。</h2>
       <article class="nw phn"><span class="src">新聞快訊</span><h3 class="nolw">${D.h}</h3><ul class="cm">${D.c.map((x, i) => `<li style="animation-delay:${.6 + i * .7}s">${x}</li>`).join('')}</ul></article>
@@ -105,7 +105,7 @@ const CROWD = {
   show(c, d, g, v) {
     const end = '<div class="bar"><span></span><button class="pri" id="go">下車</button></div>', ok = (p, done) => p.querySelector('#go').onclick = () => done();
     if (!d) return UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>進了隧道，收不到訊號。</h2><p>現在連不上。你的判決還在，下次再看。</p>${end}</div>`, ok);
-    if (!d.gv) return UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>車廂還很空。</h2><p>這一案目前有 ${d.n} 個人放了答案。滿 ${d.min} 個人，才會打開來看，免得有人被認出來。</p>${end}</div>`, ok);
+    if (!d.gv) return UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>再 ${d.min - d.n} 位法官，就會揭曉。</h2><p class="wl2" role="img" aria-label="${d.min} 個座位，坐了 ${d.n} 個">${Array.from({ length: d.min }, (_, i) => `<i${i < d.n ? ' class="on"' : ''}></i>`).join('')}</p><p>這一案目前有 ${d.n} 個人放了答案。滿 ${d.min} 個人才會打開來看，免得有人被認出來。之後到標題頁的「我的心證紀錄」，隨時可以回來看。</p>${end}</div>`, ok);
     const n = d.n, K = this.B.length, A = Array(K).fill(0), J = Array(K).fill(0); let lo = 0, hi = 0;
     d.gv.forEach((x, i) => { const a = i / K | 0, b = i % K; A[a] += x; J[b] += x; if (b < a) lo += x; if (b > a) hi += x; });
     const pc = x => Math.round(x / n * 100), mx = Math.max(...A, ...J), same = d.gv[g * K + v];

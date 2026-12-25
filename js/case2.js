@@ -89,7 +89,7 @@ const resM = c => c.lv === 2 ? 0 : c.sent.type === 'term' ? c.sent.m : 999;
 
 const ACTS2 = [
   { n: '序　民眾之眼', async f() {
-    Stage.bg('street');
+    Stage.bg('station');
     await nar('七月，深夜。你在月台上等末班車，手機跳出一則快訊。');
     await newsPanel(NEWS_C, '七月　深夜', '第二則，是幾個月後的新聞。');
     if (G.gut.C !== G.gut.C2) await inn('多了一個病名，我的答案就變了。');

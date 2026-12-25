@@ -660,3 +660,10 @@ i.me{display:flex!important;align-items:center;justify-content:center;font:700 2
 .duo blockquote{margin:8px 0 18px;padding:10px 14px;border-left:3px solid var(--mut);background:#1a1e24cc;line-height:1.7}.duo .dq{font:700 calc(21px*var(--z))/1.6 "Noto Serif TC",serif;color:#f1e3c2;margin:6px 0 18px}
 .duo .sand{height:4px;background:#262b33;margin-top:22px}.duo .sand i{display:block;height:100%;background:var(--gold);transform-origin:left;animation:sand 60s linear forwards}@keyframes sand{to{transform:scaleX(0)}}
 .duo .dlk{width:100%;margin-top:14px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #3a4250;background:#12151a;color:#b9c4dc;font-size:16px}
+
+/* 標題頁直接放新聞（第一次來的人） */
+.ttl.fr{padding-top:18px}.ttl.fr h1{font-size:clamp(30px,6vw,52px)}.ttl.fr .lead{margin:.4em 0}.hk{width:min(520px,100%);text-align:left}
+.hk .nw{margin:10px 0;padding:16px;border-radius:14px}.hk .nw h3{font-size:calc(20px*var(--z));line-height:1.45;margin:.5em 0}.hk .gut button{min-height:46px}
+.hw{font-size:calc(13px*var(--z));line-height:1.6;color:#c3c7cf;margin:8px 2px}
+.wl2{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:420px}.wl2 i{height:22px;border-radius:7px 7px 3px 3px;border:1px solid #4a5361}.wl2 i.on{background:var(--gold);border-color:var(--gold)}
+@media(max-height:500px){.ttl.fr{padding-top:8px}.ttl.fr .kick{display:none}.ttl.fr h1{font-size:28px;margin:.2em 0}.ttl.fr h1 span{display:inline;font-size:15px}.ttl.fr .lead{margin:.2em 0}.ttl.fr .nth{margin:.2em 0}}

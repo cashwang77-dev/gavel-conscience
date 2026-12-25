@@ -221,13 +221,14 @@ const REC = {
         ${r.ey?.r ? `<h4>隔天早上，滑手機的你</h4><p>看到標題，你想的是「${r.ey.r}」。車窗上的第一句話：${r.ey.w || ''}</p>` : ''}${r.ey?.nt ? '<h4>你對另一個自己說</h4><p class="ntt"></p>' : ''}
         ${r.hd ? `<h4>最難決定的一刻</h4><p class="hdt"></p>` : ''}
         ${r.sw?.length ? `<h4>只換一件事，你會判</h4><ul>${r.sw.map(x => `<li>${x.s}：${x.v}（${x.d}）</li>`).join('')}</ul>` : ''}
-        <button class="opt swg" data-sw="${c}">${r.sw?.length ? '再換一次：' : ''}只換一個條件，你還會這樣判嗎？</button></section>`; }).join('')}
+        <button class="opt swg" data-sw="${c}">${r.sw?.length ? '再換一次：' : ''}只換一個條件，你還會這樣判嗎？</button>${CROWD.url() ? `<button class="opt swg" data-cw="${c}">看看別人怎麼判這一案</button>` : ''}</section>`; }).join('')}
       ${old.length ? `<p class="note">${old.sort().map(c => `第${NO[c]}案`).join('、')}是在有這個功能之前判的，再判一次就會留下紀錄。</p>` : ''}
       <p class="note">同一案重玩，會換成最新的一次。紀錄只存在這台裝置的瀏覽器裡。</p>
       <div class="bar"><button class="pri alt" id="rm">清除紀錄</button><button class="pri" id="go">返回</button></div></div>`, (p, done) => {
       p.querySelector('#go').onclick = () => done();
       p.querySelectorAll('.hdt').forEach((e, i) => e.textContent = L.filter(c => d[c].hd).map(c => d[c].hd)[i]); // 玩家自己打的字，只當純文字放
       p.querySelectorAll('.ntt').forEach((e, i) => e.textContent = L.filter(c => d[c].ey?.nt).map(c => d[c].ey.nt)[i]);
+      p.querySelectorAll('[data-cw]').forEach(b => b.onclick = () => done('w' + b.dataset.cw));
       p.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => done(+b.dataset.sw));
       const b = p.querySelector('#rm'); let sure = false;
       b.onclick = () => { if (!sure) { sure = true; b.textContent = '再按一次，就會清除'; return; } this.d = {}; this.put(); done(); };

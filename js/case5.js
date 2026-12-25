@@ -153,8 +153,8 @@ const fineH = H => H.fine ? `，併科罰金新臺幣${{ 3: '參', 6: '陸', 9: 
 
 const ACTS5 = [
   { n: '序　民眾之眼', async f() {
-    Stage.bg('street');
-    await nar('六月的星期六，晚上九點。你在家裡切水果，手機開始震動，停不下來。');
+    Stage.bg('metro');
+    await nar('六月的星期六，晚上九點。你在回家的捷運上，手機開始震動，停不下來。');
     await newsPanel(NEWS_H, '某年夏天', '第一則，是那天晚上。第二則，是幾個月後。');
         await nar('那一整夜，城市裡都是救護車的聲音。');
   } },
