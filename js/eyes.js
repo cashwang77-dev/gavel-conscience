@@ -106,12 +106,13 @@ const VOX = {
     ['「不好意思，趕時間。」', '低頭，快步走過去', '背後，記者已經在問下一個人了。沒有人認出你。']],
   async play(g, E) {
     const D = this.C[g.case]; if (!D) return;
+    const no = { 2: g.C, 3: g.D }[g.case]?.dissent; // 評議輸了的人，連「我反對」都不能說
     const x = D.v[D.lv(g)]; Stage.bg('street');
     E.vx = await UI.panel(`<div class="wrap vxw"><p class="kick">出了車站</p><h2>路口的大螢幕，正在問路人：這樣判，你服氣嗎？</h2>
       <section class="vxs nolw"><p class="vxl nolw"><b>街頭訪問</b></p>${x.s.map((a, i) => `<p class="vxp" style="--d:${.3 + i * .8}s"><small>${a[0]}</small>「${a[1]}」</p>`).join('')}
       <p class="vxc">${x.c.map(t => `<span>${t}</span>`).join('')}</p></section>
       <p class="q">麥克風遞到你面前。記者不知道你是誰。</p><div class="tlo nolw">${this.A.map((a, i) => `<button class="opt" data-x="${i}">${a[0]}<small>${a[1]}</small></button>`).join('')}</div>
-      <div id="re" role="status" hidden><p class="cst tinT"></p><p>法官不能站在路口，替自己的判決說話。你能說的，都已經寫在判決書裡了。</p><div class="bar"><span></span><button class="pri" id="go">走進法院</button></div></div></div>`, (p, done) => {
+      <div id="re" role="status" hidden><p class="cst tinT"></p>${no ? `<p class="vxn">${g.case === 3 ? '再審那張無罪，' : ''}我投的是反對票。但我不能說。</p>` : ''}<p>法官不能站在路口，替自己的判決說話。你能說的，都已經寫在判決書裡了。</p><div class="bar"><span></span><button class="pri" id="go">走進法院</button></div></div></div>`, (p, done) => {
       let k = 0;
       p.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
         k = +b.dataset.x; UI.sfx('tick');

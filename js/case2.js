@@ -318,7 +318,9 @@ const ACTS2 = [
       logS('by', C.by === 'zhou' ? '自己不同意的那份判決，你請棒法官執筆。' : '自己不同意的那份判決，你還是親手寫了理由。');
       Stage.clear();
     }
-    const own = C.by !== 'zhou', r = own ? await reasonsPanel(RS, AP, 'none') : { rs: [0, 1, 4], ap: 'none' };
+    const own = C.by !== 'zhou', r = own ? await reasonsPanel(C.dissent ? [...RS,
+      { t: '他分得清對錯，也停得下來。', no: '咪法官劃掉了：「這是你的意見，不是我們的結論。」' },
+      { t: '生病不是減輕的理由。他要負全部的責任。', no: '棒法官劃掉了：「這一句，寫在評議簿裡。這裡不行。」' }] : RS, AP, 'none', C.dissent && '最多 3 句。要寫的，是他們兩位的理由。') : { rs: [0, 1, 4], ap: 'none' };
     G.reasons = own ? r.rs : []; if (!own) G.rt = []; G.appx = r.ap; // 不是玩家寫的理由，上級審就不問
     const s = C.sent, cust = custT(C);
     const main = C.lv === 2 ? `羅○○無罪。${cust ? cust + '。' : ''}` : `羅○○犯殺人罪，處${fmt(s)}。${cust ? '於刑之執行完畢或赦免後，' + cust + '。' : ''}${s.conf ? '扣案之刀械沒收。' : ''}`;

@@ -175,7 +175,8 @@ const REC = {
   },
   add(g) {
     const s = this.sum(g); s.ch = s.ch.filter(Boolean);
-    this.d[g.case] = { ...s, r: g.reasons, rt: g.rt || [], nq: g.unq || [], ey: g.ey || null, ask: g.ask || [], sw: g.sw?.r || [], st: { emp: g.st.emp, rea: g.st.rea, law: g.st.law } };
+    const S = { 2: g.C, 3: g.D }[g.case], ds = S?.dissent ? { by: S.by === 'me' ? '' : S.by === 'zhou' ? '棒法官' : '咪法官', dn: S.dn || '' } : null;
+    this.d[g.case] = { ...s, ds, r: g.reasons, rt: g.rt || [], nq: g.unq || [], ey: g.ey || null, ask: g.ask || [], sw: g.sw?.r || [], st: { emp: g.st.emp, rea: g.st.rea, law: g.st.law } };
     this.fresh = true; this.put();
   },
   // 跨案的觀察：只說看得到的事，不下評價
@@ -214,7 +215,8 @@ const REC = {
       ${L.map(c => { const r = d[c], a = dir(r); return `<section class="rec"><h3>${CASES[c].t.replace('｜', '　')}</h3>
         <div class="gv"><div><small>第一直覺</small><b>${r.g >= 999 ? '無期或死刑' : fmtM(r.g)}</b></div><i aria-hidden="true">${a[0]}</i><div class="y"><small>${c === 3 ? '第一次判決' : c === 4 ? '你寫下的數字' : '你的判決'}・${a[1]}</small><b>${r.v}</b></div></div>
         ${r.x ? `<p class="note">${r.x}</p>` : ''}
-        ${r.rt.length ? `<h4>你寫下的理由</h4><ul>${r.rt.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+        ${r.ds ? `<h4>評議輸了的那一次</h4><div class="dsv"><div><small>判決書上，大家看得到</small>${r.ds.by ? `<p>理由是${r.ds.by}寫的。你簽了名。</p>` : r.rt.map(t => `<p>${t}</p>`).join('')}</div><div class="in"><small>評議簿裡，只有你知道</small><p>${r.ds.dn || '（空白）'}</p></div></div>` : ''}
+        ${r.rt.length && !r.ds ? `<h4>你寫下的理由</h4><ul>${r.rt.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
         ${r.ch.length ? `<h4>途中，你改變過</h4><ul>${r.ch.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
         ${r.ask.length ? `<h4>上級審問你的</h4><ul class="ak">${r.ask.map(q => `<li><em class="k-${q.k}">${{ hold: '堅持', own: '承認', mute: '沒回答' }[q.k]}</em>${q.s}</li>`).join('')}</ul>` : ''}
         ${r.nq?.length ? `<h4>開庭時，你沒有問的</h4><ul>${r.nq.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}

@@ -304,14 +304,20 @@ async function argue(id, t, good, mid, extra, W = {}) {
 }
 
 // ── 面板：判決理由、判決書 ──
-function reasonsPanel(RS, AP, def) {
-  return UI.panel(`<div class="wrap"><h2>撰寫判決理由</h2><p class="lead">最多 3 句。社會讀到的你，就是這幾句。</p>
+// RS 裡有 no 的句子＝少數意見的人自己的看法：一選就被同事劃掉，不能寫進判決書
+function reasonsPanel(RS, AP, def, lead) {
+  return UI.panel(`<div class="wrap"><h2>撰寫判決理由</h2><p class="lead">${lead || '最多 3 句。社會讀到的你，就是這幾句。'}</p>
     <div class="rs pap">${RS.map((x, i) => `<label class="rd"><input type="checkbox" data-i="${i}"><span>${x.t}</span></label>`).join('')}</div>
     <h3>要不要多寫一句？</h3><div class="rs">${AP.map(a => `<label class="rd"><input type="radio" name="ap" value="${a.k}" ${a.k === def ? 'checked' : ''}><span>${a.t}</span></label>`).join('')}</div>
     <div class="bar"><span id="c"></span><button class="pri" id="go" disabled>完成判決書</button></div></div>`, (p, done) => {
     const cb = [...p.querySelectorAll('[data-i]')];
-    const upd = () => { const n = cb.filter(x => x.checked).length; cb.forEach(x => x.disabled = !x.checked && n >= 3); p.querySelector('#go').disabled = !n; p.querySelector('#c').textContent = `已選 ${n}/3`; };
-    cb.forEach(x => x.onchange = () => { if (x.checked) MOOD.hit('pen'); upd(); });
+    const upd = () => { const n = cb.filter(x => x.checked).length; cb.forEach(x => x.disabled = x.dataset.no || !x.checked && n >= 3); p.querySelector('#go').disabled = !n; p.querySelector('#c').textContent = `已選 ${n}/3`; };
+    cb.forEach(x => x.onchange = () => {
+      const no = RS[+x.dataset.i].no;
+      if (no) { x.checked = false; x.dataset.no = 1; UI.sfx('mark'); const l = x.closest('.rd'); l.classList.add('cut'); l.insertAdjacentHTML('beforeend', `<small role="status">${no}</small>`); }
+      else if (x.checked) MOOD.hit('pen');
+      upd();
+    });
     p.querySelector('#go').onclick = () => done({ rs: (G.rt = [], cb.filter(x => x.checked).map(x => { G.rt.push(RS[+x.dataset.i].t); return +x.dataset.i; })), ap: p.querySelector('[name=ap]:checked').value });
     upd();
   });

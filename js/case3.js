@@ -94,7 +94,9 @@ function triPanel(c) {
       if (q === 1) { clearInterval(t); p.querySelector('#fm').textContent = '沒有人說話。牆上的時鐘很大聲。……還是得由你決定。'; UI.st({ tired: 1 }); }
     }, 80);
     p.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
-      clearInterval(t); const o = c.opts[+b.dataset.i];
+      const o = c.opts[+b.dataset.i];
+      if (o.no) { b.disabled = true; b.classList.add('cut'); b.insertAdjacentHTML('afterend', `<p class="cutn" role="status">${o.no}</p>`); return UI.sfx('mark'); } // 少數意見，不能寫進判決書
+      clearInterval(t);
       G.tri[o.drop]++; const fx = { emp: 1, rea: 1, law: 1 }; delete fx[o.drop]; UI.st(fx);
       logS('tri_' + c.k, `你選了「${o.t.replace(/。$/, '')}」，放下了「${TRIK[o.drop][0]}」。`);
       p.querySelector(`[data-k=${o.drop}]`).classList.add('off'); UI.sfx('thud');
@@ -553,6 +555,7 @@ const ACTS3 = [
       emp: '他被關了十幾年，等的不是「不能證明」。他想聽到的是：不是你做的。',
       rea: '最說得通的解釋，是石先生開的槍。明明看到了，為什麼不寫？',
       opts: [
+        ...(D.dissent ? [{ t: '寫明：那份自白，我還是放不下。', no: '咪法官劃掉了：「這是你的意見，不是我們的結論。」' }] : []),
         { t: '只寫「不能證明是他」，其他不多說。', drop: 'emp', v: 'min', cost: '他讀完判決書，問律師：「所以……法官覺得是我，只是沒有證據嗎？」' },
         { t: '寫明：開槍的就是石先生。', drop: 'law', v: 'name', cost: '石先生的家人打電話來：「他死了，沒有律師，沒有開過庭。你們就這樣判他殺人？」' },
         { t: '寫「不是你」，並向被告致歉，但不交代是誰。', drop: 'rea', v: 'sorry', cost: '員警家屬把判決書翻到最後一頁：「那是誰？為什麼你們不說，還有一個問題沒解開？」' }]
