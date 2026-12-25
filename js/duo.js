@@ -1,6 +1,6 @@
 // 雙人評議：兩個人讀同一份卷宗，各自判 → 選最放不下的一句 → 猜對方在意哪一句 → 攤牌 → 互相說服 → 再判一次。
 // 三件案子全部虛構（不用真實案件，見企劃書「雙方家屬保護原則」）。
-// 兩種玩法：同一支手機輪流；或傳連結。連結只帶選項編號，放在 # 後面，不會送到任何伺服器。
+// 三種玩法：一個人和棒法官／咪法官評議（J）；同一支手機輪流；或傳連結。連結只帶選項編號，放在 # 後面，不會送到任何伺服器。
 const DUO = {
   URL: 'https://cashwang77-dev.github.io/gavel-conscience/',
   // s：刻度（輕→重）；f：六句話，[內容, 說服時可以問對方的問題]
@@ -39,6 +39,36 @@ const DUO = {
         ['男學生說：「我以為大家只是覺得好笑。」', '他十八歲。你十八歲的時候，知道會有多痛嗎？'],
         ['女兒說：「爸，現在大家看我，是因為你打人。」', '他是為了女兒。如果女兒不要呢？'] ] }
   ],
+  // ── 一個人玩時的同事 ── C 依案件順序：v 判、f 放不下、g 猜玩家放不下、why 理由
+  // r：玩家拿第幾句回他 → [往哪邊動（-1 輕、1 重、0 不動）, 他的反應]。只有方向和玩家的判決一致才會真的改判
+  J: {
+    zhou: { n: '棒法官', o: '他', d: '他先看規矩。做過的事，一件一件算。', C: [
+      { v: 3, f: 3, g: 0, why: '忙不過來，我可以理解。先打勾，我沒辦法當作沒看見。那一格是要給家屬看的。', r: {
+        0: [-1, '二十八個人。這個數字我剛才唸過去了，沒有停下來。'], 1: [-1, '她不是在偷懶，她在止血。這一點要寫進理由。'],
+        2: [0, '門是別人沒修，勾是她打的。這兩件事，我分開看。'], 4: [1, '這一句最難回答。我沒辦法對她說，大家都很忙。'],
+        5: [0, '我相信她難過。可是難過要怎麼量？我不會量。'] } },
+      { v: 3, f: 1, g: 0, why: '第一次，我會想幫她。一百四十幾次，每一次她都可以停下來。', r: {
+        0: [-1, '這筆開銷，不會等她想清楚。我剛才只數了次數。'], 2: [0, '老闆這樣說，我相信他。可是她當時不知道。'],
+        3: [1, '這兩個人什麼都沒做錯。卷宗裡，他們只有一行。'], 4: [0, '老闆欠她的，可以去討。不能自己從收銀機拿。'],
+        5: [-1, '每一筆都寫了日期。存心要瞞的人，多半不會留這個。'] } },
+      { v: 3, f: 3, g: 0, why: '第一拳，我可以說是氣昏了。人已經蹲下，後面兩拳就不是了。', r: {
+        0: [-1, '三個星期。這個傷沒有診斷書，但是我聽見了。'], 1: [-1, '他先走了該走的路，是那條路沒有人應。這要寫進去。'],
+        2: [1, '四十分鐘。夠他打一通電話，也夠他回家。'], 4: [0, '他知不知道有多痛，是另一件事。今天要判的是這位爸爸。'],
+        5: [0, '她說得比我們都清楚。可是我不想拿她的話，去罰她爸爸。'] } } ] },
+    chen: { n: '咪法官', o: '她', d: '她先看人。每一個名字後面，都有一個家。', C: [
+      { v: 1, f: 0, g: 3, why: '二十八個人，只有她一個。換成我值那個班，我不敢說我做得到。', r: {
+        1: [-1, '對。那一個小時，她也在救一個人。'], 2: [-1, '她說過兩次，沒有人聽。最後坐在這裡的是她。'],
+        3: [1, '……這一格，我也看了很久。再怎麼忙，都不該先打勾。'], 4: [1, '我一直在看她。你提醒我，還有一個女兒在等答案。'],
+        5: [0, '她去坐一個下午，不是為了讓我們看見。所以我沒有算進去。'] } },
+      { v: 1, f: 4, g: 1, why: '十九年，沒有人問過她過得好不好。出了事，大家才第一次看她。', r: {
+        0: [-1, '那是一個人的命。我很難只看金額。'], 1: [1, '一百四十幾次……到後來，可能連她自己都不覺得是在拿了。'],
+        2: [0, '這一句讓我很難過。兩個人都以為，對方不會懂。'], 3: [1, '我心疼她，卻漏了那兩個員工。他們也要付房租。'],
+        5: [-1, '她每寫一筆，就跟自己承認了一次。'] } },
+      { v: 2, f: 5, g: 3, why: '他想保護女兒。可是女兒要什麼，他沒有先問。', r: {
+        0: [-1, '三個星期。那個家裡，沒有一天是好過的。'], 1: [-1, '去了兩次，聽了兩次會再了解。換成我，也會覺得沒有人要管。'],
+        2: [1, '四十分鐘……不是一時衝動。這一點，我得承認。'], 3: [1, '那個孩子已經蹲下來了。這一行，我剛才看得太快。'],
+        4: [0, '十八歲，以為大家在笑，就是好笑。他也需要有人告訴他。'] } } ] }
+  },
   // ── 連結編碼：檢查碼＋鹽＋打散的選項，只是讓人不會一眼看到答案，不是加密 ──
   K: [3, 7, 1, 9, 4, 6, 2, 8, 5, 3],
   enc(a) { const r = Math.floor(Math.random() * 10), s = a.map((d, i) => (d + r + this.K[i]) % 10).join(''); return '' + a.reduce((x, d, i) => (x + d * (i + 3)) % 10, r) + r + s; },
@@ -59,7 +89,8 @@ const DUO = {
     Stage.bg('night'); Stage.clear();
     const way = await this.page(`<p class="kick">雙人評議</p><h2>同一份卷宗，兩個人判。</h2>
       <p class="lead">你和身邊的人，會判得一樣嗎？各自決定，再想辦法說服對方。</p>
-      <div class="col"><button class="opt big" data-w="1"><b>就在旁邊</b><span>兩個人用這支手機，輪流判。大約 6 分鐘。</span></button>
+      <div class="col"><button class="opt big" data-w="3"><b>現在只有我</b><span>和棒法官或咪法官評議。大約 3 分鐘。</span></button>
+      <button class="opt big" data-w="1"><b>就在旁邊</b><span>兩個人用這支手機，輪流判。大約 6 分鐘。</span></button>
       <button class="opt big" data-w="2"><b>傳給對方</b><span>你先判，再把連結傳給他。他判完，會傳回來給你。</span></button></div>
       <p class="note">三件案子都是虛構的，和任何真實的人無關。沒有標準答案，也不計分。</p>
       <div class="bar"><button class="opt" id="no">返回</button><span></span></div>`, (p, done) => {
@@ -71,7 +102,32 @@ const DUO = {
       p.querySelectorAll('[data-n]').forEach(b => b.onclick = () => done(+b.dataset.n)); p.querySelector('#no').onclick = () => done(-1);
     });
     if (c < 0) return this.play();
-    return way === 1 ? this.near(c) : this.far(c);
+    return way === 3 ? this.solo(c) : way === 1 ? this.near(c) : this.far(c);
+  },
+
+  // ── 一個人：和同事評議 ──
+  face(k, x = 'n') { return `<img class="jf" src="img/${k}_${x}.webp" alt="" onerror="this.remove()">`; },
+  async solo(c) {
+    const k = await this.page(`<p class="kick">雙人評議</p><h2>辦公室還有兩個人沒走。</h2><p class="lead">你想和誰評議？</p>
+      <div class="col">${Object.entries(this.J).map(([k, j]) => `<button class="opt big jb" data-j="${k}">${this.face(k)}<i><b>${j.n}</b><span>${j.d}</span></i></button>`).join('')}</div>
+      <div class="bar"><button class="opt" id="no">返回</button><span></span></div>`, (p, done) => {
+      p.querySelectorAll('[data-j]').forEach(b => b.onclick = () => done(b.dataset.j)); p.querySelector('#no').onclick = () => done('');
+    });
+    if (!k) return this.play();
+    const J = this.J[k], j = J.C[c], x = this.C[c], N = ['你', J.n], O = J.o;
+    await this.file(c, `${J.n}也在看同一份。先不要問${O}怎麼想。`);
+    const a = [c, ...await this.vote(c, '你', J.n, J.d), j.v, j.f, j.g];
+    await this.show(a, N, `聽${O}說`);
+    await this.tap(`<p class="kick">評議　${x.t}</p><div class="jt">${this.face(k)}<h2>${J.n}放不下的是：</h2></div><blockquote class="nolw">${x.f[j.f][0]}</blockquote>
+      <p class="lead">「${j.why}」</p><p>${O}看著你，問：</p><p class="dq">${x.f[j.f][1]}</p>`, '換我說');
+    const i = await this.page(`<p class="kick">評議　${x.t}</p><h2>你想請${O}再看哪一句？</h2><p class="lead">只能選一句。</p>
+      <div class="col">${x.f.map((f, i) => i === j.f ? '' : `<button class="opt nolw" data-f="${i}">${f[0]}</button>`).join('')}</div>`, (p, done) =>
+      p.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.sfx('mark'); done(+b.dataset.f); }));
+    const [m, say] = j.r[i], go = m && m === Math.sign(a[1] - j.v);
+    await this.tap(`<p class="kick">評議　${x.t}</p><div class="jt">${this.face(k)}<h2>${O}又看了一次那一行。</h2></div><blockquote class="nolw">${x.f[i][0]}</blockquote>
+      <p class="lead">「${say}」</p><p>${go ? `${O}拿起筆，把自己寫的刑度劃掉。` : `${O}的筆沒有動。`}</p>`, '輪到我再判一次');
+    a[7] = j.v + (go ? m : 0); a[8] = await this.again(a, 0, '你');
+    return this.end(a, N, false, J);
   },
 
   // ── 同一支手機 ──
@@ -94,6 +150,11 @@ const DUO = {
     await this.file(c, '你先判。判完之後，再把連結傳給對方。');
     const a = [c, ...await this.vote(c, '你')];
     return this.send(a, '你判完了。換他。', '把連結傳給對方。他要自己判完，才看得到你的判決。', `我判了一件案子「${this.C[c].t}」。換你判，看我們一不一樣：`);
+  },
+  // 和同事評議完，再把同一件案子傳給真的人：用自己最後的判決，只補猜一次對方
+  async hand(c, v, f) {
+    const g = await this.six(c, '你', '你猜，他最放不下哪一句？', '想想你要傳給誰。');
+    return this.send([c, v, f, g], '換他。', '把連結傳給對方。他要自己判完，才看得到你的判決。', `我判了一件案子「${this.C[c].t}」。換你判，看我們一不一樣：`);
   },
   // 從連結進來；看不懂的連結就當作沒有
   async open(code) {
@@ -145,9 +206,9 @@ const DUO = {
     await this.tap(`<p class="kick">卷宗　${x.t}</p><h2>六句話</h2><ol class="six">${x.f.map(f => `<li>${f[0]}</li>`).join('')}</ol><p class="lead">最後，被告說：${x.say}</p>`, '看完了');
     Stage.bg('night');
   },
-  async vote(c, who) {
+  async vote(c, who, to, tip) {
     const x = this.C[c], v = await this.scale(c, who, null);
-    const f = await this.six(c, who, '哪一句，你最放不下？', '只能選一句。'), g = await this.six(c, who, `你猜，${who === '你' ? '對方' : who === '第一位' ? '第二位' : '第一位'}最放不下哪一句？`, '想想他平常是什麼樣的人。');
+    const f = await this.six(c, who, '哪一句，你最放不下？', '只能選一句。'), g = await this.six(c, who, `你猜，${to ? to : who === '你' ? '對方' : who === '第一位' ? '第二位' : '第一位'}最放不下哪一句？`, tip || '想想他平常是什麼樣的人。');
     return [v, f, g];
   },
   scale(c, who, old) {
@@ -179,12 +240,12 @@ const DUO = {
     const n = this.C[c].s.length, L = i => 4 + i / (n - 1) * 92;
     return `<div class="ruler dr2"><div class="rk">${this.C[c].s.map((_, i) => `<i style="left:${L(i)}%"></i>`).join('')}<b class="p1" style="left:${L(x)}%">${N[0]}</b><b class="p2" style="left:${L(y)}%">${N[1]}</b></div><div class="tks"><span>輕</span><span>重</span></div></div>`;
   },
-  show(a, N) {
+  show(a, N, go) {
     const [c, v1, f1, g1, v2, f2, g2] = a, x = this.C[c], d = Math.abs(v1 - v2);
     UI.sfx('thud');
     return this.tap(`<p class="kick">攤牌　${x.t}</p><h2>${d === 0 ? '你們判得一樣。' : d === 1 ? '你們只差一格。' : `你們差了 ${d} 格。`}</h2>${this.pins(c, v1, v2, N)}
       <div class="two2">${[[v1, f1, g1, f2], [v2, f2, g2, f1]].map((r, i) => `<div class="side s${i + 1}"><b>${N[i]}</b><p class="nolw">${x.s[r[0]]}</p><small>最放不下</small><q class="nolw">${x.f[r[1]][0]}</q><small>${r[2] === r[3] ? `猜中了${N[1 - i]}放不下的那一句` : `沒猜中${N[1 - i]}放不下的那一句`}</small></div>`).join('')}</div>
-      <p class="lead">${f1 === f2 ? d ? '你們放不下的是同一句話，卻判得不一樣。' : '連放不下的都是同一句話。' : d ? '你們看的，是同一份卷宗。' : '判得一樣，理由卻不一樣。'}</p>`, N.includes('你') ? '試著說服他' : '輪流說服對方');
+      <p class="lead">${f1 === f2 ? d ? '你們放不下的是同一句話，卻判得不一樣。' : '連放不下的都是同一句話。' : d ? '你們看的，是同一份卷宗。' : '判得一樣，理由卻不一樣。'}</p>`, go ? go : N.includes('你') ? '試著說服他' : '輪流說服對方');
   },
   talk(a, i, N) {
     const x = this.C[a[0]], me = a[i ? 5 : 2], he = a[i ? 2 : 5], far = N.includes('你'), O = far ? '他' : N[1 - i];
@@ -195,7 +256,7 @@ const DUO = {
       ${far ? '<p class="note">可以打電話，也可以傳訊息。聊完再回來這一頁。</p>' : '<div class="sand"><i></i></div><p class="note">大約一分鐘。時間到了也可以繼續說。</p>'}
       <div class="bar"><span></span><button class="pri" id="go">${far ? '聊完了，再判一次' : '我說完了'}</button></div>`, (p, done) => p.querySelector('#go').onclick = () => done());
   },
-  end(a, N, back) {
+  end(a, N, back, J) {
     const [c, v1, f1, g1, v2, f2, g2, w2, w1] = a, x = this.C[c], m1 = w1 !== v1, m2 = w2 !== v2, same = w1 === w2;
     const near = Math.abs(w1 - w2) < Math.abs(v1 - v2);
     const h = same ? '評議結束，答案相同。' : '評議結束，答案不同。';
@@ -204,12 +265,12 @@ const DUO = {
     UI.sfx('stamp');
     return this.page(`<p class="kick">評議簿　${x.t}</p><h2>${h}</h2>${this.pins(c, w1, w2, N)}
       <div class="two2">${[[v1, w1, f1], [v2, w2, f2]].map((r, i) => `<div class="side s${i + 1}"><b>${N[i]}</b><p class="nolw">${r[0] === r[1] ? `${x.s[r[1]]}` : `<s>${x.s[r[0]]}</s><br>${x.s[r[1]]}`}</p><small>${r[0] === r[1] ? '沒有改' : '改判了'}</small></div>`).join('')}</div>
-      <p class="lead">${t}</p><p>${m1 || m2 ? '聊聊看：讓你改變的，是那句話，還是說那句話的人？' : '聊聊看：對方說的哪一句，你到現在還在想？'}</p>
-      ${back ? '<div class="col"><button class="opt" id="bk">把最後的結果傳給他</button></div>' : ''}
+      <p class="lead">${t}</p><p>${J && m2 && !m1 ? `你選的那一句，${J.n}會記著。` : m1 || m2 ? `${J ? '' : '聊聊看：'}讓你改變的，是那句話，還是說那句話的人？` : `${J ? '' : '聊聊看：'}對方說的哪一句，你到現在還在想？`}</p>
+      ${back ? '<div class="col"><button class="opt" id="bk">把最後的結果傳給他</button></div>' : J ? '<div class="col"><button class="opt big" id="bk"><b>這件案子，傳給一個人判</b><span>家人、朋友都可以。他判完，你們再攤牌。</span></button></div>' : ''}
       <p class="note">案件與人物都是虛構的，刻度為遊戲簡化。</p>
       <div class="bar"><button class="opt" id="no">回標題</button><button class="pri" id="go">再判一件</button></div>`, (p, done) => {
       p.querySelector('#no').onclick = () => done(0); p.querySelector('#go').onclick = () => done(1);
-      if (back) p.querySelector('#bk').onclick = () => done(2);
-    }).then(r => r === 2 ? this.send(a, '最後的結果', '他打開就會看到你們兩個人的最後決定。', `「${x.t}」評議結束了，這是我們的結果：`) : r ? this.play() : 0);
+      if (back || J) p.querySelector('#bk').onclick = () => done(2);
+    }).then(r => r === 2 && J ? this.hand(c, w1, f1) : r === 2 ? this.send(a, '最後的結果', '他打開就會看到你們兩個人的最後決定。', `「${x.t}」評議結束了，這是我們的結果：`) : r ? this.play() : 0);
   }
 };
