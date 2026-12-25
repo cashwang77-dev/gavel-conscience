@@ -5,21 +5,22 @@ const ME = {
   // 只留文字，之後放進畫面就不必再跳脫
   ok: (t, k) => [...String(t || '').replace(/[^\p{L}\p{N}·]/gu, '')].slice(0, k).join(''),
   load() { try { const d = JSON.parse(localStorage.getItem('hcxz_name') || 'null'); if (d) this.put(d.s, d.n); } catch (e) { } },
-  put(s, n) { this.s = this.ok(s, 2) || '王'; this.n = this.ok(n, 3); this.set = true; try { localStorage.setItem('hcxz_name', JSON.stringify({ s: this.s, n: this.n })); } catch (e) { } },
+  // 名字那一格填了全名時，去掉重複的姓（王＋王大明 → 王大明）
+  nm(s, n) { n = this.ok(n, 5); return [...(n.startsWith(s) ? n.slice(s.length) : n)].slice(0, 3).join(''); },
+  put(s, n) { this.s = this.ok(s, 2) || '王'; this.n = this.nm(this.s, n); this.set = true; try { localStorage.setItem('hcxz_name', JSON.stringify({ s: this.s, n: this.n })); } catch (e) { } },
   get j() { return this.s + '法官'; },
   get full() { return this.s + this.n; },
-  t(x) { return typeof x === 'string' && this.s !== '王' ? x.replaceAll('王法官', this.j) : x; },
-  // 第三案的兩位法官只有同姓，不同名
-  sign() { return G.case === 3 || !this.n ? this.s + '（你）' : this.full; },
+  t(x) { return typeof x === 'string' && this.s !== '王' ? x.replace(new RegExp(`(?:${this.s.endsWith('王') ? this.s.slice(0, -1) : ''})?王法官`, 'g'), this.j) : x; },
+  sign() { return !this.n ? this.s + '（你）' : this.full; },
   ask() {
     return UI.panel(`<div class="wrap nam"><p class="kick">穿上法袍之前</p><h2>你叫什麼名字？</h2>
       <p class="lead">同事會這樣叫你，判決書的最後一行，也會簽上這個名字。</p>
-      <div class="nmf"><label>姓<input id="ns" maxlength="2" autocomplete="off" value="${this.set ? this.s : ''}" placeholder="王"></label><label>名（可以不填）<input id="nn" maxlength="3" autocomplete="off" value="${this.n}" placeholder=""></label></div>
+      <div class="nmf"><label>姓<input id="ns" maxlength="2" autocomplete="off" value="${this.set ? this.s : ''}" placeholder="王"></label><label>名（可以不填）<input id="nn" maxlength="5" autocomplete="off" value="${this.n}" placeholder=""></label></div>
       <p class="nmp nolw" id="pv" aria-live="polite"></p>
       <p class="note">名字只存在這台裝置裡，沒有上傳。不想用真名，取一個也可以。請不要用真實案件當事人的名字。</p>
       <div class="bar"><button class="opt" id="no">${this.set ? '不改了' : '先不取，就叫王法官'}</button><button class="pri" id="go">就用這個名字</button></div></div>`, (p, done) => {
       const s = p.querySelector('#ns'), n = p.querySelector('#nn'), pv = p.querySelector('#pv');
-      const draw = () => { const a = this.ok(s.value, 2) || '王', b = this.ok(n.value, 3); pv.innerHTML = `「<b>${a}法官</b>，開庭了。」<span>審判長法官　${a}${b}</span>`; };
+      const draw = () => { const a = this.ok(s.value, 2) || '王', b = this.nm(a, n.value); pv.innerHTML = `「<b>${a}法官</b>，開庭了。」<span>審判長法官　${a}${b}</span>`; };
       s.oninput = n.oninput = draw; draw();
       const go = () => { this.put(s.value, n.value); UI.sfx('stamp'); done(); };
       p.querySelector('#go').onclick = go;

@@ -110,7 +110,7 @@ function triPanel(c) {
 // ── 面板：長按簽名 ──
 function signPanel({ h, main, lines, ms, alt }) {
   return UI.panel(`<div class="wrap sgn"><h2>${h}</h2><article class="judg"><p class="main">${main}</p>
-    <div class="sgl"><span>審判長法官</span>${ME.s !== '王' ? `<b class="sgf" aria-label="簽名：${ME.s}">${ME.s}</b>` : `<svg viewBox="0 0 100 100" aria-label="簽名：王">${['M18 20 L82 17', 'M24 48 L77 46', 'M50 19 L50 81', 'M10 84 L91 80'].map(d => `<path d="${d}" pathLength="1"/>`).join('')}</svg>`}</div></article>
+    <div class="sgl"><span>審判長法官</span>${ME.full !== '王' ? `<b class="sgf" style="font-size:${[84, 84, 68, 54, 44, 36][[...ME.full].length]}px" aria-label="簽名：${ME.full}">${ME.full}</b>` : `<svg viewBox="0 0 100 100" aria-label="簽名：王">${['M18 20 L82 17', 'M24 48 L77 46', 'M50 19 L50 81', 'M10 84 L91 80'].map(d => `<path d="${d}" pathLength="1"/>`).join('')}</svg>`}</div></article>
     <p class="sgt" aria-live="polite">按住不放，簽下你的名字。</p>
     <div class="bar col"><button class="pri" id="pen">🖋 按住簽名</button><button class="pri alt" id="alt">${alt}</button><button class="lk" id="tap">不方便長按？改用點一下</button></div></div>`, (p, done) => {
     const pen = p.querySelector('#pen'), tx = p.querySelector('.sgt'), ps = [...p.querySelectorAll('path')], ar = p.querySelector('.judg');
