@@ -17,7 +17,7 @@ const CARD = {
       lean: top.length === 1 ? `這一次，我心裡最重的是「${top[0][1]}」` : top.length === 2 ? `我卡在「${top[0][1]}」和「${top[1][1]}」之間` : '情、理、法，我一個都放不下'
     };
   },
-  text(d, show) { return `《法槌之下－心證》${d.t}\n${show ? `${d.lb}：${d.v}\n` : ''}${d.lean}。\n如果你是法官，你會怎麼判？\n${this.URL}`; },
+  text(d, show) { return `《法槌之下－心證》${d.t}\n${show ? `${d.lb}：${d.v}\n` : ''}${d.lean}。\n如果你是法官，你會怎麼判？\n${this.URL}?from=share`; },
   async draw(d, show) {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
     const x = c.getContext('2d'), F = '"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif', S = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';

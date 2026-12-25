@@ -50,7 +50,7 @@ const DUO = {
     const J = c.s.length, max = [this.C.length, J, 6, 6, J, 6, 6, J, J];
     return a.every((d, i) => d < max[i]) ? a : null;
   },
-  link(a) { return this.URL + '#duo=' + this.enc(a); },
+  link(a) { return this.URL + '?from=duo#duo=' + this.enc(a); },
   page(h, m) { return UI.panel(`<div class="wrap duo">${h.replace('<p class="kick">', '<p class="kick nolw">').replace('<h2>', '<h2 class="nolw">')}</div>`, m); },
   tap(h, b = '繼續') { return this.page(`${h}<div class="bar"><span></span><button class="pri" id="go">${b}</button></div>`, (p, done) => p.querySelector('#go').onclick = () => done(true)); },
 
