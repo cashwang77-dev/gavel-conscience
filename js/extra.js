@@ -281,6 +281,7 @@ async function duty(story) {
   const o1 = shuf([0, 1, 2]); let o2 = shuf([0, 1, 2]); while (o2[0] === o1[2]) o2 = shuf([0, 1, 2]);
   const q = [...o1.map(i => [i, first[i]]), ...o2.map(i => [i, first[i] === 'a' ? 'b' : 'a'])];
   const got = ps.map(() => ({}));
+  window.GSTAT && GSTAT('start');
   for (let n = 0; n < q.length; n++) { const [i, s] = q[n]; got[i][s] = await dutyCase(ps[i], s, n, q.length, lim); }
   const res = ps.map((p, i) => ({ p, a: got[i].a, b: got[i].b, g: Math.abs(got[i].a - got[i].b) }));
   const bias = res.filter(r => r.p.k === 'no').reduce((s, r) => s + r.g, 0);

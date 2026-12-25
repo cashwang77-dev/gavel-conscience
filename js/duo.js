@@ -139,7 +139,7 @@ const DUO = {
   },
 
   // ── 卷宗與三個決定（一頁只問一件事）──
-  async file(c, tip) {
+  async file(c, tip) { window.GSTAT && GSTAT('start');
     const x = this.C[c]; Stage.bg('court');
     await this.tap(`<p class="kick">卷宗　${x.c}</p><h2>${x.t}</h2>${x.p.map(t => `<p class="fp">${t}</p>`).join('')}<p class="note">${tip}</p>`, '看卷宗裡的六句話');
     await this.tap(`<p class="kick">卷宗　${x.t}</p><h2>六句話</h2><ol class="six">${x.f.map(f => `<li>${f[0]}</li>`).join('')}</ol><p class="lead">最後，被告說：${x.say}</p>`, '看完了');

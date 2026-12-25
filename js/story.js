@@ -785,7 +785,7 @@ async function recs() {
 }
 async function extra(x, code) {
   if (x === 'quick') {
-    if (!await notice(1, true)) return title();
+    if (!await notice(1, true)) return title(); window.GSTAT && GSTAT('start');
     $('#dlg').classList.remove('hide'); let r = 0;
     await life(async () => { r = await PLAY.safe(() => PLAY.quick()); });
     return r ? open1(1) : title();
