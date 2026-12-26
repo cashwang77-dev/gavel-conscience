@@ -58,7 +58,8 @@ const CARD = {
         <button class="opt" id="sh" hidden>分享圖片</button><button class="opt" id="dl">存成圖片</button><button class="opt" id="cp">複製文字和網址</button>
         <p class="note" id="ms" role="status">手機也可以長按圖片儲存。</p>
         <p class="note">圖上只有你自己的選擇，沒有案情。分享時，也請體諒真實案件中的雙方家屬。</p></div></div>
-      ${nx ? `<p class="nxt">${nx.t}</p><div class="bar"><button class="opt" id="no">先回標題</button><button class="pri" id="go">${nx.b}</button></div>` : '<div class="bar"><span></span><button class="pri" id="go">回標題</button></div>'}</div>`, (p, done) => {
+      ${nx ? `<p class="nxt">${nx.t}</p><div class="bar"><button class="opt" id="no">先回標題</button><button class="pri" id="go">${nx.b}</button></div>` : '<div class="bar"><span></span><button class="pri" id="go">回標題</button></div>'}
+      <p class="cofe nolw">這個遊戲免費玩。覺得值得，可以<a href="https://ko-fi.com/cash703856" target="_blank" rel="noopener">請作者喝杯咖啡 ☕</a></p></div>`, (p, done) => {
       const q = s => p.querySelector(s), msg = t => { q('#ms').textContent = t; };
       const im = q('#im'); let n = 0;
       const paint = async () => {
