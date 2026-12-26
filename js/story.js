@@ -747,8 +747,8 @@ function title() {
   UI.panel(`<div class="ttl${fresh ? ' fr' : ''}"><p class="nth cnt" id="cnt"></p><p class="kick">依真實案件改編</p><h1>法槌之下<span>－心證－</span></h1>
     <p class="lead">如果你是法官，你會怎麼判？</p><p class="nth" id="nth"></p>
     ${cont ? `<div class="col"><button class="pri" id="c">繼續：第${'　一二三四五'[G.case]}案・${CASES[G.case].acts[G.act].n}</button></div>` : ''}
-    ${fresh ? HOOK() : ''}
-    <details class="all" ${cont || dn.length ? 'open' : ''}><summary class="nolw">${cont || dn.length ? '所有案件' : '五分鐘版、雙人評議、其他案件'}</summary>${fresh ? QK + DJ : ''}<div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
+    ${fresh ? HOOK() + QK : ''}
+    <details class="all" ${cont || dn.length ? 'open' : ''}><summary class="nolw">${cont || dn.length ? '所有案件' : '雙人評議、其他案件'}</summary>${fresh ? DJ : ''}<div class="cases">${Object.entries(CASES).map(([k, c]) => `<button class="case" data-case="${k}"><b>${c.t}${dn.includes(+k) ? '<em>已判過</em>' : !dn.length && !cont && k === '1' ? '<em class="fst">第一次玩，建議從這裡開始</em>' : ''}</b><span>${c.d}</span></button>`).join('')}</div>
     <div class="more"><button class="mo${LIFE.open() ? ' new' : ''}" id="lf"><b>法官的日常　${LIFE.G.read}/${CHAP.length}</b><span>${LIFE.open() ? '新的一章可以看了。' : LIFE.G.read >= CHAP.length ? '故事已經走完，可以重看，換一種選擇。' : '貫穿各案的故事。每判完一案，解開一章。'}</span></button>
       <button class="mo" id="du"><b>同一把尺</b><span>${LIFE.G.duty ? `值日 ${LIFE.G.duty.n} 次，最小落差 ${LIFE.G.duty.best} 格。再來一天？` : '六件小案子，每件四十秒。你判得一致嗎？'}</span></button>
       ${cont || dn.length ? DJ.replace('mo q1', 'mo wide') : ''}
@@ -787,7 +787,7 @@ const DJ = '<button class="mo q1" id="dj"><b>雙人評議</b><span>和身邊的�
 // 第一次來：標題頁就是那則新聞，選了直覺直接開庭。提醒與求助專線放在新聞前後，取代另開的提醒頁
 const HOOK = () => `<section class="hk"><p class="hw"><b>內容提醒：</b>${WARN[1]}。改編自真實案件，人名是化名，對話與留言是虛構。請不要搜尋或打擾任何一方的當事人與家屬。</p>
     <article class="nw"><span class="src">新聞快訊</span><h3>${NEWS[0].h}</h3>${gutBtns('A')}</article>
-    <p class="hw">選一個，故事就開始。隨時可以關掉，下次再繼續。<br>${HELP[1]}｜安心專線 1925（24小時）</p></section>`;
+    <p class="hw">選一個，故事就開始。全程約 20 分鐘，隨時可以關掉，下次再繼續。<br>${HELP[1]}｜安心專線 1925（24小時）</p></section>`;
 async function open1(c, gut) {
   if (gut === undefined && !await notice(c)) return title();
   G = G0(); G.case = c; if (gut !== undefined) G.gut.A = gut; UI.hud(); run(0);
@@ -795,6 +795,7 @@ async function open1(c, gut) {
 async function recs() {
   const c = await REC.show();
   if (!c) return title();
+  if (c?.[0] === 't') { const k = +c[1]; await PLAY.safe(() => TALK.open(k, CROWD.bk(REC.d[k].m))); return recs(); }
   if (typeof c === 'string') { const k = +c[1], r = REC.d[k]; await PLAY.safe(async () => { let d = null; try { d = await CROWD.call(k); } catch (e) { } await CROWD.show(k, d, CROWD.bk(r.g), CROWD.bk(r.m)); }); return recs(); } // 只讀取，不送出
   $('#dlg').classList.remove('hide'); await life(() => PLAY.safe(() => SWAP.again(c))); $('#dlg').classList.add('hide');
   return recs();
@@ -836,7 +837,7 @@ function about() {
     <p>《法槌之下－心證》讓你先用一般民眾的眼光看新聞，再穿上法袍，從閱卷、訊問、心證、合議到量刑，重新判一次，最後和真實判決比對。</p>
     <p>第一案談「處境能不能減輕刑度」，第二案談「生病的人要負多少責任」，第三案談「你有多確定」，第四案談「九個人怎麼一起決定」，第五案談「法律的上限不夠用時，怎麼判」。玩過第一案，後面的案子會多一項跨案對照。</p>
     <p>每判完一案，會解開一章「法官的日常」。「同一把尺」則是六件小案子的快審，看看自己判得一不一致。「雙人評議」是兩個人一起判同一件案子，只有一個人時，可以和棒法官或咪法官評議。這三個部分的人物與案件全部是虛構的。</p>
-    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題、留言與街頭訪問都是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。標題上的「第幾位法官」，是第一次打開時向同一個服務領的號碼，它只把總數加一，不記錄你是誰。' : ''}另外有匿名次數統計（開始、玩到第幾案第幾幕、結案、停留時間），不含你的選擇、名字或裝置資料，第一次進來時可以按「關閉統計」。</p>
+    <p>宣判之後，「上級審的提問」會針對你寫的理由追問，這一段是模擬。「隔天早上」的新聞標題、留言與街頭訪問都是虛構的，它想問的是：滑手機的你和簽名的你，各看見了什麼？「換一個字」放在「我的心證紀錄」裡，每次只換掉一個條件，條件都是虛構的假設。「證據能不能看」裡的東西，是用來說明規則的虛構例子；「當面說給他們聽」是模擬，旁聽席的反應不代表任何真實的人。每一案的選擇會留在「我的心證紀錄」，只存在你的裝置裡。${CROWD.url() ? '只有你在「車廂裡的其他人」按下「放進去」，才會送出一份不記名的選項：哪一案、直覺和判決的區間、一個開場白的編號。不包含名字和你寫的字。標題上的「第幾位法官」，是第一次打開時向同一個服務領的號碼，它只把總數加一，不記錄你是誰。' : ''}${TALK.url() ? '「判後評議」只有你按下「放上評議桌」才會送出你寫的那段話、哪一案、判決的區間和日期，作者看過才公開，你可以在原本的裝置收回。按「有道理」或「檢舉」，只會讓那一則的次數加一。連線位址只用來防止洗版，不寫進資料庫。' : ''}另外有匿名次數統計（開始、玩到第幾案第幾幕、結案、停留時間），不含你的選擇、名字或裝置資料，第一次進來時可以按「關閉統計」。</p>
     <p>你是審判長王法官（名字可以在標題改）。身邊的棒法官守著「法」，咪法官看著「情」，「理」要靠你自己找。三個聲音，常常不能同時聽。</p>
     <p>本作沒有標準答案。真實判決也不是標準答案，它是另一個人簽下的名字。</p>
     <p>台灣的法庭其實不使用法槌。書名裡的法槌，是審判責任的象徵；開庭和散庭時讓你親手敲的那一下，是遊戲的安排；宣判仍以宣讀主文與蓋院印呈現。</p>

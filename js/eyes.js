@@ -152,8 +152,9 @@ const CROWD = {
     let d = null; try { d = await this.call(c, a === 2 ? { c, g: G1, v: V, e: E.k } : null); if (a === 2) this.sent(c); } catch (e) { }
     return this.show(c, d, G1, V);
   },
-  show(c, d, g, v) {
-    const end = '<div class="bar"><span></span><button class="pri" id="go">下車</button></div>', ok = (p, done) => p.querySelector('#go').onclick = () => done();
+  async show(c, d, g, v) { if (await this.pane(c, d, g, v) === 't') await TALK.open(c, v); },
+  pane(c, d, g, v) {
+    const end = `<div class="bar">${d && TALK.url() ? '<button class="opt" id="tk">聽聽他們的理由</button>' : '<span></span>'}<button class="pri" id="go">下車</button></div>`, ok = (p, done) => { p.querySelector('#go').onclick = () => done(); const t = p.querySelector('#tk'); if (t) t.onclick = () => done('t'); };
     if (!d) return UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>進了隧道，收不到訊號。</h2><p>現在連不上。你的判決還在，下次再看。</p>${end}</div>`, ok);
     if (!d.gv) return UI.panel(`<div class="wrap mrn"><p class="kick">車廂裡的其他人</p><h2>再 ${d.min - d.n} 位法官，就會揭曉。</h2><p class="wl2" role="img" aria-label="${d.min} 個座位，坐了 ${d.n} 個">${Array.from({ length: d.min }, (_, i) => `<i${i < d.n ? ' class="on"' : ''}></i>`).join('')}</p><p>這一案目前有 ${d.n} 個人放了答案。滿 ${d.min} 個人才會打開來看，免得有人被認出來。之後到標題頁的「我的心證紀錄」，隨時可以回來看。</p>${end}</div>`, ok);
     const n = d.n, K = this.B.length, A = Array(K).fill(0), J = Array(K).fill(0); let lo = 0, hi = 0;
