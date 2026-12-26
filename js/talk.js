@@ -35,7 +35,7 @@ const TALK = {
         if (!a.length) $l.append(el('p', 'note', L.length ? '這一邊，還沒有人說話。' : '評議室還空著。你可以第一個說。'));
         for (const x of a.slice(0, max)) {
           const r = el('article', 'tk-i'), b = el('div', 'tk-b'), done1 = this.mem().up[x[0]];
-          r.append(el('small', '', '判 ' + CROWD.B[x[1]][1]), el('p', '', x[2]), b);
+          r.append(el('small', '', `判 ${CROWD.B[x[1]][1]}・${x[4]}`), el('p', '', x[2]), b);
           const u = btn('opt', `有道理 ${x[3] || ''}`, async () => { u.disabled = true; try { await this.call('/u', { id: x[0] }); x[3]++; this.mem(d => d.up[x[0]] = 1); u.textContent = `有道理 ${x[3]}`; UI.sfx('tick'); } catch (e) { u.disabled = false; say('沒有送出去，等一下再試。'); } });
           u.disabled = !!done1; b.append(u);
           let sure = 0; const h = btn('tk-r', '檢舉', async () => { if (!sure) { sure = 1; h.textContent = '再按一次檢舉'; return; } h.disabled = true; try { await this.call('/r', { id: x[0] }); L.splice(L.indexOf(x), 1); list(); say('謝謝。作者會再看一次。'); } catch (e) { h.disabled = false; say('沒有送出去，等一下再試。'); } });
@@ -46,7 +46,7 @@ const TALK = {
       p.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { f = +b.dataset.f; max = 6; p.querySelectorAll('[data-f]').forEach(y => y.setAttribute('aria-pressed', y === b)); list(); });
       const mine = (m, s) => {
         $m.textContent = ''; const r = el('article', 'tk-i me'), b = el('div', 'tk-b');
-        r.append(el('small', '', `你寫的・${this.S[s]}`), el('p', '', m.t), b); let sure = 0;
+        r.append(el('small', '', `你寫的・${m.d ? m.d + '・' : ''}${this.S[s]}`), el('p', '', m.t), b); let sure = 0;
         b.append(btn('opt', s === 2 ? '重新寫一則' : '收回', async x => {
           if (s !== 2) { if (!sure) { sure = 1; x.textContent = '再按一次收回'; return; } x.disabled = true; try { await this.call('/d', { id: m.id, k: m.k }); } catch (e) { x.disabled = false; return say('現在連不上，還沒有收回。'); } L = L.filter(y => y[0] !== m.id); list(); say('收回了，那一則已經刪除。'); }
           this.mem(d => delete d.my[c]); form();
@@ -57,12 +57,12 @@ const TALK = {
         $m.append(btn('opt tk-o', '我也說說，我為什麼這樣判', () => {
           $m.innerHTML = `<label class="fbl">我這樣判，是因為<textarea id="tkt" maxlength="200" rows="3"></textarea></label><p class="note tk-n">0／100</p>
             <p class="note">談你的理由就好。請不要寫任何人的真名，也不要責罵當事人或家屬，他們都還在生活。</p>
-            <p class="note">會送出：哪一案、判決的區間、你寫的字和日期。沒有名字。作者看過才公開，每個人都看得到；你可以在這台裝置收回。</p>
+            <p class="note">會送出：哪一案、判決的區間、你寫的字和送出的日期時間。沒有名字。作者看過才公開，每個人都看得到；你可以在這台裝置收回。</p>
             <p class="note">如果這一案讓你想起自己的事：${HELP[c]}｜安心專線 1925（24小時）</p>`;
           const t = $m.querySelector('#tkt'), n = $m.querySelector('.tk-n'), len = () => [...t.value.trim()].length;
           const go = btn('pri', '放上評議桌', async () => {
             const x = t.value.trim(); go.disabled = true; say('');
-            try { const r = await this.call('/w', { c, v, t: x }), m = { id: r.id, k: r.k, t: r.t }; this.mem(d => d.my[c] = m); mine(m, 0); say('放好了。作者看過之後，其他人就看得到。'); }
+            try { const r = await this.call('/w', { c, v, t: x }), m = { id: r.id, k: r.k, t: r.t, d: r.d }; this.mem(d => d.my[c] = m); mine(m, 0); say('放好了。作者看過之後，其他人就看得到。'); }
             catch (e) { go.disabled = false; say(this.ER[e.e] || '沒有送出去。你寫的字還在，等一下再試。'); }
           }); go.disabled = true; $m.append(go);
           t.oninput = () => { say(''); n.textContent = `${len()}／100`; n.classList.toggle('ov', len() > 100); go.disabled = len() < 2 || len() > 100; };
